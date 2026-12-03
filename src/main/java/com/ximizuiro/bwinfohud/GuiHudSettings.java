@@ -3,6 +3,7 @@ package com.ximizuiro.bwinfohud;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Mouse;
 
@@ -14,17 +15,20 @@ import java.util.List;
  */
 public class GuiHudSettings extends GuiScreen {
 
+    private static final int PANEL_HEIGHT = 120;
+    private static final long BUTTON_FADE_TIME_MS = 160L;
+
     private final HudConfig cfg;
 
-    private GuiButton btnEnabled;
-    private GuiButton btnBackground;
-    private GuiButton btnAnchor;
-    private GuiButton btnTracking;
-    private GuiButton btnLayout;
-    private GuiButton btnLabels;
+    private FadingButton btnEnabled;
+    private FadingButton btnBackground;
+    private FadingButton btnAnchor;
+    private FadingButton btnTracking;
+    private FadingButton btnLayout;
+    private FadingButton btnLabels;
     private GuiScaleSlider btnScale;
-    private GuiButton btnReset;
-    private GuiButton btnDone;
+    private FadingButton btnReset;
+    private FadingButton btnDone;
 
     private boolean dragging;
     private int dragOffsetX;
@@ -36,6 +40,10 @@ public class GuiHudSettings extends GuiScreen {
     private int previewY;
     private int previewWidth;
     private int previewHeight;
+
+    private int panelTop;
+    private float buttonAlpha = 1.0F;
+    private long lastFadeTime;
 
     public GuiHudSettings() {
         this.cfg = BedwarsInfoHud.config;
@@ -50,18 +58,21 @@ public class GuiHudSettings extends GuiScreen {
         int gap = 4;
         int left = width / 2 - buttonWidth - gap / 2;
         int right = width / 2 + gap / 2;
-        int top = height - 128;
+        // Center the whole control panel vertically instead of pinning it to
+        // the bottom, where it used to sit exactly on top of the HUD.
+        panelTop = Math.max(28, (height - PANEL_HEIGHT) / 2);
+        int top = panelTop;
 
-        btnEnabled = new GuiButton(1, left, top, buttonWidth, buttonHeight, "");
-        btnBackground = new GuiButton(2, right, top, buttonWidth, buttonHeight, "");
-        btnAnchor = new GuiButton(3, left, top + 24, buttonWidth, buttonHeight, "");
-        btnTracking = new GuiButton(4, right, top + 24, buttonWidth, buttonHeight, "");
-        btnLayout = new GuiButton(8, left, top + 48, buttonWidth, buttonHeight, "");
-        btnLabels = new GuiButton(9, right, top + 48, buttonWidth, buttonHeight, "");
+        btnEnabled = new FadingButton(1, left, top, buttonWidth, buttonHeight, "");
+        btnBackground = new FadingButton(2, right, top, buttonWidth, buttonHeight, "");
+        btnAnchor = new FadingButton(3, left, top + 24, buttonWidth, buttonHeight, "");
+        btnTracking = new FadingButton(4, right, top + 24, buttonWidth, buttonHeight, "");
+        btnLayout = new FadingButton(8, left, top + 48, buttonWidth, buttonHeight, "");
+        btnLabels = new FadingButton(9, right, top + 48, buttonWidth, buttonHeight, "");
         btnScale = new GuiScaleSlider(5, width / 2 - (buttonWidth * 2 + gap) / 2, top + 72,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
-        btnReset = new GuiButton(7, left, top + 100, buttonWidth, buttonHeight, "");
-        btnDone = new GuiButton(0, right, top + 100, buttonWidth, buttonHeight, "");
+        btnReset = new FadingButton(7, left, top + 100, buttonWidth, buttonHeight, "");
+        btnDone = new FadingButton(0, right, top + 100, buttonWidth, buttonHeight, "");
 
         buttonList.add(btnEnabled);
         buttonList.add(btnBackground);
@@ -73,6 +84,9 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnScale);
         buttonList.add(btnDone);
 
+        buttonAlpha = 1.0F;
+        lastFadeTime = System.currentTimeMillis();
+        applyButtonAlpha();
         updateLabels();
     }
 
@@ -151,6 +165,14 @@ public class GuiHudSettings extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
 
+        // Guard against a lost mouse-up (alt-tab, focus change) leaving the
+        // controls invisible.
+        if (dragging && !Mouse.isButtonDown(0)) {
+            dragging = false;
+            cfg.save();
+        }
+        updateButtonFade();
+
         // Poll the mouse while the slider is held: some GUI layers do not forward
         // mouseClickMove to buttons, which made the slider feel click-only.
         if (btnScale != null && btnScale.isDragging()) {
@@ -179,16 +201,21 @@ public class GuiHudSettings extends GuiScreen {
         previewWidth = box[2];
         previewHeight = box[3];
 
+        // Controls first, HUD last: the preview is the top layer, so its click
+        // target always matches what the user sees. While dragging, the
+        // controls fade out underneath it.
+        super.drawScreen(mouseX, mouseY, partialTicks);
+
+        int hintY = Math.min(height - 12, panelTop + PANEL_HEIGHT + 8);
+        drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.hint"), width / 2, hintY, 0xA0A0A0);
+
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         boolean hovered = isInside(mouseX, mouseY);
         int outline = (hovered || dragging) ? 0x80FFD24A : 0x40FFFFFF;
         drawRect(previewX - 1, previewY - 1,
                 previewX + previewWidth + 1, previewY + previewHeight + 1, outline);
 
         HudRenderer.drawEntries(fontRendererObj, cfg, entries, previewX, previewY, textWidth);
-
-        drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.hint"), width / 2, height - 144, 0xA0A0A0);
-
-        super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
     private boolean isInside(int mouseX, int mouseY) {
@@ -196,14 +223,48 @@ public class GuiHudSettings extends GuiScreen {
                 && mouseY >= previewY - 2 && mouseY <= previewY + previewHeight + 2;
     }
 
+    private void updateButtonFade() {
+        long now = System.currentTimeMillis();
+        if (lastFadeTime == 0L) {
+            lastFadeTime = now;
+        }
+        long elapsed = Math.max(0L, Math.min(100L, now - lastFadeTime));
+        lastFadeTime = now;
+
+        float target = dragging ? 0.0F : 1.0F;
+        float step = elapsed / (float) BUTTON_FADE_TIME_MS;
+        if (buttonAlpha < target) {
+            buttonAlpha = Math.min(target, buttonAlpha + step);
+        } else if (buttonAlpha > target) {
+            buttonAlpha = Math.max(target, buttonAlpha - step);
+        }
+        applyButtonAlpha();
+    }
+
+    private void applyButtonAlpha() {
+        for (GuiButton button : buttonList) {
+            if (button instanceof FadingButton) {
+                ((FadingButton) button).setAlpha(buttonAlpha);
+            }
+        }
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (dragging) {
+            return;
+        }
         if (mouseButton == 0 && isInside(mouseX, mouseY)) {
             dragging = true;
             dragOffsetX = mouseX - previewX;
             dragOffsetY = mouseY - previewY;
             dragBoxWidth = previewWidth;
             dragBoxHeight = previewHeight;
+            return;
+        }
+        // Controls are fading out / back in; don't let a click land on a
+        // nearly invisible button.
+        if (buttonAlpha < 0.95F) {
             return;
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
@@ -256,6 +317,7 @@ public class GuiHudSettings extends GuiScreen {
 
     @Override
     public void onGuiClosed() {
+        dragging = false;
         cfg.save();
         super.onGuiClosed();
     }

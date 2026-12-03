@@ -1,7 +1,6 @@
 package com.ximizuiro.bwinfohud;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 
@@ -13,7 +12,7 @@ import net.minecraft.client.resources.I18n;
  *
  * GuiOptionSlider itself cannot be reused because it is bound to GameSettings.
  */
-public class GuiScaleSlider extends GuiButton {
+public class GuiScaleSlider extends FadingButton {
 
     public static final float MIN_SCALE = 0.3F;
     public static final float MAX_SCALE = 3.0F;
@@ -76,7 +75,7 @@ public class GuiScaleSlider extends GuiButton {
         }
 
         mc.getTextureManager().bindTexture(buttonTextures);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, this.getAlpha());
         float ratio = (this.cfg.scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE);
         int knobX = this.xPosition + (int) (ratio * (float) (this.width - 8));
         this.drawTexturedModalRect(knobX, this.yPosition, 0, 66, 4, this.height);
