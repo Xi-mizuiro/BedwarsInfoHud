@@ -1,0 +1,35 @@
+key.bwinfohud.toggle=Toggle Info HUD
+key.bwinfohud.settings=Open Info HUD Settings
+key.categories.bwinfohud=Bedwars Info HUD
+
+bwinfohud.prot=Protection
+bwinfohud.sharp=Sharpness
+bwinfohud.mining=Mining
+bwinfohud.forge=Forge
+bwinfohud.prot.short=P
+bwinfohud.sharp.short=S
+bwinfohud.mining.short=H
+bwinfohud.forge.short=R
+
+bwinfohud.gui.title=Bedwars Info HUD
+bwinfohud.gui.hint=Drag the preview to move the HUD
+bwinfohud.gui.enabled=HUD: %s
+bwinfohud.gui.background=Background: %s
+bwinfohud.gui.on=ON
+bwinfohud.gui.off=OFF
+bwinfohud.gui.anchor=Anchor: %s
+bwinfohud.gui.anchor.0=Top Left
+bwinfohud.gui.anchor.1=Top Right
+bwinfohud.gui.anchor.2=Bottom Left
+bwinfohud.gui.anchor.3=Bottom Right
+bwinfohud.gui.anchor.custom=Custom
+bwinfohud.gui.labels=Labels: %s
+bwinfohud.gui.labels.full=Full
+bwinfohud.gui.labels.short=Short
+bwinfohud.gui.tracking=Team Tracking: %s
+bwinfohud.gui.layout=Layout: %s
+bwinfohud.gui.layout.horizontal=Horizontal
+bwinfohud.gui.layout.vertical=Vertical
+bwinfohud.gui.scale=Scale: %s
+bwinfohud.gui.reset=Reset Settings
+bwinfohud.gui.done=Done

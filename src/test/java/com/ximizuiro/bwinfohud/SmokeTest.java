@@ -1,0 +1,238 @@
+package com.ximizuiro.bwinfohud;
+
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
+
+/**
+ * Headless smoke test: runs the scanner against real 1.8.9 classes.
+ * Bootstrap/FML is not started here, so items are created directly and every
+ * stack carries an explicit display name (avoids the localization lookup).
+ */
+public class SmokeTest {
+
+    public static void main(String[] args) {
+        int failures = 0;
+        Item swordItem = new ItemSword(Item.ToolMaterial.EMERALD);
+
+        failures += check("sharpness from NBT", 1,
+                EnchantScanner.sharpness(enchanted(namedStack(swordItem, "Test Sword"), Enchantment.sharpness, 1)));
+        failures += check("protection from NBT", 3,
+                EnchantScanner.protection(enchanted(namedStack(swordItem, "Test Sword"), Enchantment.protection, 3)));
+        failures += check("no enchant -> 0", 0, EnchantScanner.protection(namedStack(swordItem, "Plain")));
+        failures += check("null stack -> 0", 0, EnchantScanner.sharpness(null));
+
+        ItemStack loreStack = namedStack(swordItem, "Lore Sword");
+        NBTTagCompound tag = loreStack.getTagCompound();
+        NBTTagCompound display = tag.getCompoundTag("display");
+        NBTTagList lore = new NBTTagList();
+        lore.appendTag(new NBTTagString("\u00a77Sharpness II"));
+        display.setTag("Lore", lore);
+        failures += check("sharpness from lore fallback", 2, EnchantScanner.sharpness(loreStack));
+
+        ItemStack loreArmor = namedStack(swordItem, "Lore Armor");
+        NBTTagCompound tag2 = loreArmor.getTagCompound();
+        NBTTagCompound display2 = tag2.getCompoundTag("display");
+        NBTTagList lore2 = new NBTTagList();
+        lore2.appendTag(new NBTTagString("\u00a77Protection: 4"));
+        display2.setTag("Lore", lore2);
+        failures += check("protection from lore fallback", 4, EnchantScanner.protection(loreArmor));
+
+        ItemStack zhArmor = namedStack(swordItem, "钻石护甲");
+        NBTTagList zhLore = new NBTTagList();
+        zhLore.appendTag(new NBTTagString("\u00a77保护 IV"));
+        zhArmor.getTagCompound().getCompoundTag("display").setTag("Lore", zhLore);
+        failures += check("chinese protection lore", 4, EnchantScanner.protection(zhArmor));
+
+        ItemStack zhSword = namedStack(swordItem, "钻石剑");
+        NBTTagList zhSwordLore = new NBTTagList();
+        zhSwordLore.appendTag(new NBTTagString("\u00a77锋利 2"));
+        zhSword.getTagCompound().getCompoundTag("display").setTag("Lore", zhSwordLore);
+        failures += check("chinese sharpness lore", 2, EnchantScanner.sharpness(zhSword));
+
+        ItemStack zhPlain = namedStack(swordItem, "木剑");
+        NBTTagList zhPlainLore = new NBTTagList();
+        zhPlainLore.appendTag(new NBTTagString("\u00a77保护你的床，别掉下去"));
+        zhPlain.getTagCompound().getCompoundTag("display").setTag("Lore", zhPlainLore);
+        failures += check("chinese lore without level -> 0", 0, EnchantScanner.protection(zhPlain));
+
+        ItemStack plain = namedStack(swordItem, "Diamond Sword");
+        failures += checkFloat("diamond sword base damage", 7.0F, EnchantScanner.attackDamage(plain));
+        failures += checkFloat("diamond sword sharp 1 damage", 8.25F,
+                EnchantScanner.sharpenedDamage(enchanted(namedStack(swordItem, "Diamond Sword"), Enchantment.sharpness, 1), 1));
+        failures += checkFloat("item without attack damage -> -1", -1.0F,
+                EnchantScanner.attackDamage(namedStack(new Item(), "Stick")));
+        System.out.println("[info] base damage = " + EnchantScanner.attackDamage(plain));
+        System.out.println("[info] sharp 1 damage = "
+                + EnchantScanner.sharpenedDamage(enchanted(namedStack(swordItem, "Diamond Sword"), Enchantment.sharpness, 1), 1));
+        System.out.println("[info] clean name = " + EnchantScanner.cleanName(plain));
+
+        failures += parserTests();
+        failures += trackerTests();
+        failures += layoutTests();
+        failures += colorTests();
+        failures += sliderTests();
+        failures += anchorTests();
+
+        System.out.println(failures == 0 ? "SMOKE TEST PASSED" : ("SMOKE TEST FAILED: " + failures));
+        if (failures != 0) {
+            System.exit(1);
+        }
+    }
+
+    private static int anchorTests() {
+        int failures = 0;
+        failures += check("anchor 0 left", 7, HudRenderer.anchorX(0, 800, 100, 3, 4));
+        failures += check("anchor 1 right", 693, HudRenderer.anchorX(1, 800, 100, 3, 4));
+        failures += check("anchor 2 left", 7, HudRenderer.anchorX(2, 800, 100, 3, 4));
+        failures += check("anchor 3 right", 693, HudRenderer.anchorX(3, 800, 100, 3, 4));
+        failures += check("anchor 0 top", 7, HudRenderer.anchorY(0, 600, 20, 3, 4));
+        failures += check("anchor 1 top", 7, HudRenderer.anchorY(1, 600, 20, 3, 4));
+        failures += check("anchor 2 bottom", 573, HudRenderer.anchorY(2, 600, 20, 3, 4));
+        failures += check("anchor 3 bottom", 573, HudRenderer.anchorY(3, 600, 20, 3, 4));
+        return failures;
+    }
+
+    private static int sliderTests() {
+        int failures = 0;
+        failures += checkFloat("scale clamp low", 0.3F, GuiScaleSlider.snapScale(0.2F));
+        failures += checkFloat("scale clamp high", 3.0F, GuiScaleSlider.snapScale(4.2F));
+        failures += checkFloat("scale round down", 1.0F, GuiScaleSlider.snapScale(1.04F));
+        failures += checkFloat("scale round up", 1.1F, GuiScaleSlider.snapScale(1.06F));
+        failures += checkFloat("scale exact", 2.0F, GuiScaleSlider.snapScale(2.0F));
+        return failures;
+    }
+
+    private static int colorTests() {
+        int failures = 0;
+        String[] expected = {"\u00a78", "\u00a7f", "\u00a76", "\u00a7b", "\u00a7c", "\u00a7d"};
+        for (int level = 0; level < expected.length; level++) {
+            failures += check("color level " + level, 1,
+                    expected[level].equals(HudText.colorForLevel(level)) ? 1 : 0);
+        }
+        failures += check("color level 9 uses purple", 1,
+                "\u00a7d".equals(HudText.colorForLevel(9)) ? 1 : 0);
+        return failures;
+    }
+
+    private static int layoutTests() {
+        int failures = 0;
+        java.util.List<String> entries = java.util.Arrays.asList("A", "B", "C");
+        failures += check("horizontal rows", 1, HudText.layout(entries, false).size());
+        failures += check("horizontal joined", 1,
+                "A   B   C".equals(HudText.layout(entries, false).get(0)) ? 1 : 0);
+        failures += check("vertical rows", 3, HudText.layout(entries, true).size());
+        failures += check("vertical keeps order", 1,
+                "C".equals(HudText.layout(entries, true).get(2)) ? 1 : 0);
+        failures += check("empty layout", 0, HudText.layout(new java.util.ArrayList<String>(), true).size());
+        return failures;
+    }
+
+    private static int trackerTests() {
+        int failures = 0;
+        UpgradeTracker.reset();
+        UpgradeTracker.observe(UpgradeParser.Type.PROTECTION, 2);
+        failures += check("observe raises protection", 2, UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+        UpgradeTracker.observe(UpgradeParser.Type.PROTECTION, 1);
+        failures += check("observe never lowers", 2, UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+        UpgradeTracker.observe(UpgradeParser.Type.SHARPNESS, 0);
+        failures += check("observe ignores zero", 0, UpgradeTracker.raw(UpgradeParser.Type.SHARPNESS));
+        UpgradeTracker.reset();
+        failures += check("reset clears levels", 0, UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+        return failures;
+    }
+
+    private static int parserTests() {
+        int failures = 0;
+        failures += check("zh chat sharpness roman", 2,
+                UpgradeParser.parseLevel("\u00a7a你的队伍已升级 \u00a7b锋利 II", UpgradeParser.Type.SHARPNESS));
+        failures += check("zh chat protection chinese numeral", 3,
+                UpgradeParser.parseLevel("队伍升级：保护 三", UpgradeParser.Type.PROTECTION));
+        failures += check("zh purchase arabic", 2,
+                UpgradeParser.parseLevel("你购买了 挖掘 2", UpgradeParser.Type.MINING));
+        failures += check("zh forge level wording", 4,
+                UpgradeParser.parseLevel("熔炉等级提升至 IV", UpgradeParser.Type.FORGE));
+        failures += check("en sharpened swords", 1,
+                UpgradeParser.parseLevel("Your team purchased Sharpened Swords I!", UpgradeParser.Type.SHARPNESS));
+        failures += check("en reinforced armor", 2,
+                UpgradeParser.parseLevel("Your team unlocked Reinforced Armor II", UpgradeParser.Type.PROTECTION));
+        failures += check("en level wording", 3,
+                UpgradeParser.parseLevel("Protection Level 3 unlocked", UpgradeParser.Type.PROTECTION));
+        failures += check("unrelated sentence ignored", -1,
+                UpgradeParser.parseLevel("保护你的床，别掉下去", UpgradeParser.Type.PROTECTION));
+        failures += check("player chat detected", 1,
+                UpgradeParser.isPlayerChat("<Steve> 锋利 II 好用") ? 1 : 0);
+        failures += check("round start detected", 1,
+                UpgradeParser.isRoundEnd("游戏开始！") ? 1 : 0);
+        failures += check("round end 游戏失败", 1,
+                UpgradeParser.isRoundEnd("游戏失败！") ? 1 : 0);
+        failures += check("round end 你输了", 1,
+                UpgradeParser.isRoundEnd("你输了") ? 1 : 0);
+        failures += check("purchase failure is not round end", 0,
+                UpgradeParser.isRoundEnd("经验不足，购买失败") ? 1 : 0);
+        failures += check("bare 胜利 is not round end", 0,
+                UpgradeParser.isRoundEnd("胜利") ? 1 : 0);
+        failures += check("roman 10", 10, UpgradeParser.toLevel("X"));
+        failures += check("chinese 12", 12, UpgradeParser.toLevel("十二"));
+        failures += check("unicode roman", 3,
+                UpgradeParser.parseLevel("\u00a7a保护 \u2162", UpgradeParser.Type.PROTECTION));
+        failures += check("full width digit", 2,
+                UpgradeParser.parseLevel("\u00a7a保护 \uff12", UpgradeParser.Type.PROTECTION));
+        failures += check("luohua protection 1", 1,
+                UpgradeParser.parseLevel("\u00a7bSteve购买精致护甲", UpgradeParser.Type.PROTECTION));
+        failures += check("luohua protection 2", 2,
+                UpgradeParser.parseLevel("\u00a7bSteve购买了高级护甲", UpgradeParser.Type.PROTECTION));
+        failures += check("luohua protection 3", 3,
+                UpgradeParser.parseLevel("\u00a7bxxx购买特级护甲", UpgradeParser.Type.PROTECTION));
+        failures += check("luohua protection 4", 4,
+                UpgradeParser.parseLevel("\u00a7bxxx购买无敌护甲", UpgradeParser.Type.PROTECTION));
+        failures += check("luohua sharpness 1", 1,
+                UpgradeParser.parseLevel("\u00a7bxxx购买磨刀石", UpgradeParser.Type.SHARPNESS));
+        failures += check("luohua mining 1", 1,
+                UpgradeParser.parseLevel("\u00a7bxxx购买疯狂矿工", UpgradeParser.Type.MINING));
+        failures += check("luohua mining 2", 2,
+                UpgradeParser.parseLevel("\u00a7bxxx购买了癫狂矿工", UpgradeParser.Type.MINING));
+        failures += check("luohua mining alias not protection", -1,
+                UpgradeParser.parseLevel("\u00a7bxxx购买疯狂矿工", UpgradeParser.Type.PROTECTION));
+        failures += check("luohua forge 1", 1,
+                UpgradeParser.parseLevel("\u00a7bxxx购买铁熔炉", UpgradeParser.Type.FORGE));
+        failures += check("luohua forge 2", 2,
+                UpgradeParser.parseLevel("\u00a7bxxx购买了黄金熔炉", UpgradeParser.Type.FORGE));
+        failures += check("luohua forge 3", 3,
+                UpgradeParser.parseLevel("\u00a7bxxx购买钻石熔炉", UpgradeParser.Type.FORGE));
+        failures += check("luohua forge 4", 4,
+                UpgradeParser.parseLevel("\u00a7bxxx购买至尊熔炉", UpgradeParser.Type.FORGE));
+        failures += check("luohua alias ignored for mining", -1,
+                UpgradeParser.parseLevel("\u00a7bxxx购买精致护甲", UpgradeParser.Type.MINING));
+        System.out.println("[info] scoreboard line = "
+                + UpgradeParser.parseLevel("\u00a7e保护: \u00a7b\u00a7lIII", UpgradeParser.Type.PROTECTION));
+        return failures;
+    }
+
+    private static ItemStack namedStack(Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.setStackDisplayName(name);
+        return stack;
+    }
+
+    private static ItemStack enchanted(ItemStack stack, Enchantment enchantment, int level) {
+        stack.addEnchantment(enchantment, level);
+        return stack;
+    }
+
+    private static int check(String label, int expected, int actual) {
+        boolean ok = expected == actual;
+        System.out.println((ok ? "[ok]   " : "[FAIL] ") + label + ": expected " + expected + ", got " + actual);
+        return ok ? 0 : 1;
+    }
+
+    private static int checkFloat(String label, float expected, float actual) {
+        boolean ok = Math.abs(expected - actual) < 0.001F;
+        System.out.println((ok ? "[ok]   " : "[FAIL] ") + label + ": expected " + expected + ", got " + actual);
+        return ok ? 0 : 1;
+    }
+}

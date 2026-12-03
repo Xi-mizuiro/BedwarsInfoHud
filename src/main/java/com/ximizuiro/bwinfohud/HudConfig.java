@@ -1,0 +1,178 @@
+package com.ximizuiro.bwinfohud;
+
+import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
+
+/**
+ * Persistent settings, stored in config/BedwarsInfoHud.cfg.
+ */
+public class HudConfig {
+
+    public static final int LAYOUT_HORIZONTAL = 0;
+    public static final int LAYOUT_VERTICAL = 1;
+
+    public boolean enabled = true;
+    public boolean background = true;
+    /** true = P / S / H / R short labels instead of the Chinese words. */
+    public boolean shortLabels = false;
+    public boolean showMining = true;
+    public boolean showForge = true;
+    public boolean trackUpgrades = true;
+    public boolean syncFromItems = true;
+    public int anchor = 0;      // 0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right
+    /** True once the player dragged the HUD by hand; the anchor button then reads "Custom". */
+    public boolean customPosition = false;
+    public int layout = LAYOUT_HORIZONTAL;  // 0 = one row, 1 = one entry per line
+    public int offsetX = 4;
+    public int offsetY = 4;
+    public float scale = 1.0F;
+
+    /** -1 = use the tracked value, >= 0 = forced level. */
+    public int protectionOverride = -1;
+    public int sharpnessOverride = -1;
+    public int miningOverride = -1;
+    public int forgeOverride = -1;
+
+    private final Configuration configuration;
+    private Property pEnabled;
+    private Property pBackground;
+    private Property pShortLabels;
+    private Property pShowMining;
+    private Property pShowForge;
+    private Property pTrackUpgrades;
+    private Property pSyncFromItems;
+    private Property pAnchor;
+    private Property pCustomPosition;
+    private Property pLayout;
+    private Property pOffsetX;
+    private Property pOffsetY;
+    private Property pScale;
+    private Property pProtectionOverride;
+    private Property pSharpnessOverride;
+    private Property pMiningOverride;
+    private Property pForgeOverride;
+
+    public HudConfig(Configuration configuration) {
+        this.configuration = configuration;
+        load();
+    }
+
+    public void load() {
+        configuration.load();
+
+        pEnabled = configuration.get("general", "enabled", true, "Show the info HUD");
+        pBackground = configuration.get("general", "background", true, "Draw a dark background panel behind the text");
+        pShortLabels = configuration.get("general", "shortLabels", false,
+                "Use P / S / H / R instead of the full labels");
+        pShowMining = configuration.get("general", "showMining", true, "Show the mining (haste) tier once it is detected");
+        pShowForge = configuration.get("general", "showForge", true, "Show the forge tier once it is detected");
+        pAnchor = configuration.get("general", "anchor", 0, "0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right");
+        pCustomPosition = configuration.get("general", "customPosition", false,
+                "Set automatically after the HUD is dragged; the anchor label then reads Custom");
+        pLayout = configuration.get("general", "layout", LAYOUT_HORIZONTAL,
+                "0 = one horizontal row, 1 = vertical column");
+        pOffsetX = configuration.get("general", "offsetX", 4, "Horizontal offset from the anchored corner, in GUI pixels");
+        pOffsetY = configuration.get("general", "offsetY", 4, "Vertical offset from the anchored corner, in GUI pixels");
+        pScale = configuration.get("general", "scale", 1.0D, "HUD scale, 0.3 - 3.0", 0.3D, 3.0D);
+
+        pTrackUpgrades = configuration.get("tracking", "enabled", true,
+                "Read the team upgrade tiers from chat and the sidebar scoreboard");
+        pSyncFromItems = configuration.get("tracking", "syncFromItems", true,
+                "Cross check protection / sharpness against the actual enchantments on your armor and sword");
+        pProtectionOverride = configuration.get("tracking", "protectionOverride", -1,
+                "Force the protection tier, -1 = automatic", -1, 20);
+        pSharpnessOverride = configuration.get("tracking", "sharpnessOverride", -1,
+                "Force the sharpness tier, -1 = automatic", -1, 20);
+        pMiningOverride = configuration.get("tracking", "miningOverride", -1,
+                "Force the mining tier, -1 = automatic", -1, 20);
+        pForgeOverride = configuration.get("tracking", "forgeOverride", -1,
+                "Force the forge tier, -1 = automatic", -1, 20);
+
+        enabled = pEnabled.getBoolean();
+        background = pBackground.getBoolean();
+        shortLabels = pShortLabels.getBoolean();
+        showMining = pShowMining.getBoolean();
+        showForge = pShowForge.getBoolean();
+        anchor = clamp(pAnchor.getInt(), 0, 3);
+        customPosition = pCustomPosition.getBoolean();
+        layout = clamp(pLayout.getInt(), LAYOUT_HORIZONTAL, LAYOUT_VERTICAL);
+        offsetX = clamp(pOffsetX.getInt(), 0, 4000);
+        offsetY = clamp(pOffsetY.getInt(), 0, 4000);
+        scale = (float) Math.max(GuiScaleSlider.MIN_SCALE, Math.min(GuiScaleSlider.MAX_SCALE, pScale.getDouble()));
+        trackUpgrades = pTrackUpgrades.getBoolean();
+        syncFromItems = pSyncFromItems.getBoolean();
+        protectionOverride = clamp(pProtectionOverride.getInt(), -1, 20);
+        sharpnessOverride = clamp(pSharpnessOverride.getInt(), -1, 20);
+        miningOverride = clamp(pMiningOverride.getInt(), -1, 20);
+        forgeOverride = clamp(pForgeOverride.getInt(), -1, 20);
+
+        if (configuration.hasChanged()) {
+            configuration.save();
+        }
+    }
+
+    /** Restore every option to its factory value. */
+    public void resetToDefaults() {
+        enabled = true;
+        background = true;
+        shortLabels = false;
+        showMining = true;
+        showForge = true;
+        trackUpgrades = true;
+        syncFromItems = true;
+        anchor = 0;
+        customPosition = false;
+        layout = LAYOUT_HORIZONTAL;
+        offsetX = 4;
+        offsetY = 4;
+        scale = 1.0F;
+        protectionOverride = -1;
+        sharpnessOverride = -1;
+        miningOverride = -1;
+        forgeOverride = -1;
+        save();
+    }
+
+    public void save() {
+        if (configuration == null) {
+            return;
+        }
+        pEnabled.set(enabled);
+        pBackground.set(background);
+        pShortLabels.set(shortLabels);
+        pShowMining.set(showMining);
+        pShowForge.set(showForge);
+        pAnchor.set(anchor);
+        pCustomPosition.set(customPosition);
+        pLayout.set(layout);
+        pOffsetX.set(offsetX);
+        pOffsetY.set(offsetY);
+        pScale.set(scale);
+        pTrackUpgrades.set(trackUpgrades);
+        pSyncFromItems.set(syncFromItems);
+        pProtectionOverride.set(protectionOverride);
+        pSharpnessOverride.set(sharpnessOverride);
+        pMiningOverride.set(miningOverride);
+        pForgeOverride.set(forgeOverride);
+        configuration.save();
+    }
+
+    public int overrideFor(UpgradeParser.Type type) {
+        switch (type) {
+            case PROTECTION:
+                return protectionOverride;
+            case SHARPNESS:
+                return sharpnessOverride;
+            case MINING:
+                return miningOverride;
+            case FORGE:
+                return forgeOverride;
+            default:
+                return -1;
+        }
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return value < min ? min : (value > max ? max : value);
+    }
+}
