@@ -88,14 +88,24 @@ public class GuiHudSettings extends GuiScreen {
                 I18n.format(cfg.layout == HudConfig.LAYOUT_VERTICAL
                         ? "bwinfohud.gui.layout.vertical" : "bwinfohud.gui.layout.horizontal"));
         btnLabels.displayString = I18n.format("bwinfohud.gui.labels",
-                I18n.format(cfg.shortLabels
-                        ? "bwinfohud.gui.labels.short" : "bwinfohud.gui.labels.full"));
+                I18n.format(labelStyleKey(cfg.labelStyle)));
         btnReset.displayString = I18n.format("bwinfohud.gui.reset");
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
     }
 
     private String state(boolean value) {
         return I18n.format(value ? "bwinfohud.gui.on" : "bwinfohud.gui.off");
+    }
+
+    private String labelStyleKey(int style) {
+        switch (style) {
+            case HudConfig.LABELS_SHORT:
+                return "bwinfohud.gui.labels.short";
+            case HudConfig.LABELS_ENGLISH:
+                return "bwinfohud.gui.labels.english";
+            default:
+                return "bwinfohud.gui.labels.chinese";
+        }
     }
 
     @Override
@@ -128,7 +138,7 @@ public class GuiHudSettings extends GuiScreen {
                 cfg.layout = (cfg.layout + 1) % 2;
                 break;
             case 9:
-                cfg.shortLabels = !cfg.shortLabels;
+                cfg.labelStyle = (cfg.labelStyle + 1) % 3;
                 break;
             default:
                 break;

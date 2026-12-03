@@ -104,7 +104,19 @@ public final class HudText {
     }
 
     static String label(HudConfig cfg, String key) {
-        return StatCollector.translateToLocal(cfg.shortLabels ? key + ".short" : key);
+        return StatCollector.translateToLocal(key + labelSuffix(cfg.labelStyle));
+    }
+
+    /** Language suffix for the three label styles; kept pure for tests. */
+    static String labelSuffix(int style) {
+        switch (style) {
+            case HudConfig.LABELS_SHORT:
+                return ".short";
+            case HudConfig.LABELS_ENGLISH:
+                return ".english";
+            default:
+                return ".chinese";
+        }
     }
 
     /**

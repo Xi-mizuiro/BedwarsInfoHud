@@ -11,10 +11,14 @@ public class HudConfig {
     public static final int LAYOUT_HORIZONTAL = 0;
     public static final int LAYOUT_VERTICAL = 1;
 
+    public static final int LABELS_CHINESE = 0;
+    public static final int LABELS_SHORT = 1;
+    public static final int LABELS_ENGLISH = 2;
+
     public boolean enabled = true;
     public boolean background = true;
-    /** true = P / S / H / R short labels instead of the Chinese words. */
-    public boolean shortLabels = false;
+    /** 0 = Chinese, 1 = P / S / H / R, 2 = English. */
+    public int labelStyle = LABELS_CHINESE;
     public boolean showMining = true;
     public boolean showForge = true;
     public boolean trackUpgrades = true;
@@ -36,7 +40,8 @@ public class HudConfig {
     private final Configuration configuration;
     private Property pEnabled;
     private Property pBackground;
-    private Property pShortLabels;
+    private Property pLabelStyle;
+    private Property pLegacyShortLabels;
     private Property pShowMining;
     private Property pShowForge;
     private Property pTrackUpgrades;
@@ -62,8 +67,12 @@ public class HudConfig {
 
         pEnabled = configuration.get("general", "enabled", true, "Show the info HUD");
         pBackground = configuration.get("general", "background", true, "Draw a dark background panel behind the text");
-        pShortLabels = configuration.get("general", "shortLabels", false,
-                "Use P / S / H / R instead of the full labels");
+        // Keep reading the old boolean so configs from 1.0 / 1.1 migrate cleanly.
+        pLegacyShortLabels = configuration.get("general", "shortLabels", false,
+                "Legacy option, kept in sync with labelStyle");
+        pLabelStyle = configuration.get("general", "labelStyle",
+                pLegacyShortLabels.getBoolean() ? LABELS_SHORT : LABELS_CHINESE,
+                "Label style: 0 = Chinese, 1 = P / S / H / R, 2 = English");
         pShowMining = configuration.get("general", "showMining", true, "Show the mining (haste) tier once it is detected");
         pShowForge = configuration.get("general", "showForge", true, "Show the forge tier once it is detected");
         pAnchor = configuration.get("general", "anchor", 0, "0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right");
@@ -90,7 +99,7 @@ public class HudConfig {
 
         enabled = pEnabled.getBoolean();
         background = pBackground.getBoolean();
-        shortLabels = pShortLabels.getBoolean();
+        labelStyle = clamp(pLabelStyle.getInt(), LABELS_CHINESE, LABELS_ENGLISH);
         showMining = pShowMining.getBoolean();
         showForge = pShowForge.getBoolean();
         anchor = clamp(pAnchor.getInt(), 0, 3);
@@ -115,7 +124,7 @@ public class HudConfig {
     public void resetToDefaults() {
         enabled = true;
         background = true;
-        shortLabels = false;
+        labelStyle = LABELS_CHINESE;
         showMining = true;
         showForge = true;
         trackUpgrades = true;
@@ -139,7 +148,8 @@ public class HudConfig {
         }
         pEnabled.set(enabled);
         pBackground.set(background);
-        pShortLabels.set(shortLabels);
+        pLabelStyle.set(labelStyle);
+        pLegacyShortLabels.set(labelStyle == LABELS_SHORT);
         pShowMining.set(showMining);
         pShowForge.set(showForge);
         pAnchor.set(anchor);

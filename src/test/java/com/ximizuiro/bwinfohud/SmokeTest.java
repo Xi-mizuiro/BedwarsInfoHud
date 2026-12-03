@@ -75,6 +75,7 @@ public class SmokeTest {
         failures += trackerTests();
         failures += layoutTests();
         failures += colorTests();
+        failures += labelStyleTests();
         failures += animatorTests();
         failures += sliderTests();
         failures += anchorTests();
@@ -117,6 +118,17 @@ public class SmokeTest {
         }
         failures += check("color level 9 uses purple", 1,
                 "\u00a7d".equals(HudText.colorForLevel(9)) ? 1 : 0);
+        return failures;
+    }
+
+    private static int labelStyleTests() {
+        int failures = 0;
+        failures += check("label suffix chinese", 1,
+                ".chinese".equals(HudText.labelSuffix(HudConfig.LABELS_CHINESE)) ? 1 : 0);
+        failures += check("label suffix short", 1,
+                ".short".equals(HudText.labelSuffix(HudConfig.LABELS_SHORT)) ? 1 : 0);
+        failures += check("label suffix english", 1,
+                ".english".equals(HudText.labelSuffix(HudConfig.LABELS_ENGLISH)) ? 1 : 0);
         return failures;
     }
 
