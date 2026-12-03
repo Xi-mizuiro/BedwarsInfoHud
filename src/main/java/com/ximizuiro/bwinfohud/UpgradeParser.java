@@ -47,6 +47,18 @@ public final class UpgradeParser {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern PLAYER_CHAT = Pattern.compile("^<[^>]+>\\s*");
 
+    // Mining is special: Haste can come from potions, beacons or a pickaxe, so
+    // a bare "急迫 I" / "挖掘加速 I" line is not proof of the team upgrade.
+    private static final Pattern MINING_EFFICIENCY = Pattern.compile("效率|efficiency", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MINING_TOOL = Pattern.compile("稿子|稿|镐|pickaxe|drill", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MINING_FAILURE = Pattern.compile("失败|failed|failure", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MINING_TEAM_CONTEXT = Pattern.compile(
+            "购买|已购买|升级|升到|升至|解锁|已解锁|队伍|团队|"
+                    + "purchased|bought|upgrade|upgraded|unlocked|your team|team upgrade|now have",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern MINING_BUFF_GRANT = Pattern.compile(
+            "获得|效果|buff|药水|状态|granted|effect|received", Pattern.CASE_INSENSITIVE);
+
     private static final int MAX_GAP = 14;
 
     private UpgradeParser() {
@@ -82,6 +94,34 @@ public final class UpgradeParser {
     }
 
     /**
+     * True only for text that can prove the team mining upgrade.
+     *
+     * The pickaxe on 洛花星雨 starts with Efficiency I, and servers also grant
+     * Haste through potions / effects. Therefore a line mentioning 效率 /
+     * Efficiency, a buff grant, or a failed purchase is never a mining tier.
+     * Explicit shop aliases (疯狂矿工 / 癫狂矿工) still count.
+     */
+    public static boolean isMiningUpgradeText(String plain) {
+        if (plain == null) {
+            return false;
+        }
+        String text = stripColor(plain);
+        if (MINING_FAILURE.matcher(text).find()) {
+            return false;
+        }
+        if (parseAliasLevel(text, Type.MINING) > 0) {
+            return true;
+        }
+        if (MINING_EFFICIENCY.matcher(text).find() || MINING_TOOL.matcher(text).find()) {
+            return false;
+        }
+        if (MINING_BUFF_GRANT.matcher(text).find()) {
+            return false;
+        }
+        return MINING_TEAM_CONTEXT.matcher(text).find();
+    }
+
+    /**
      * @return the explicit level found after the type keyword, or -1 when there is none.
      */
     public static int parseLevel(String plain, Type type) {
@@ -89,9 +129,15 @@ public final class UpgradeParser {
             return -1;
         }
         String text = normalizeNumerals(stripColor(plain));
+        if (type == Type.MINING && MINING_FAILURE.matcher(text).find()) {
+            return -1;
+        }
         int alias = parseAliasLevel(text, type);
         if (alias > 0) {
             return alias;
+        }
+        if (type == Type.MINING && !isMiningUpgradeText(text)) {
+            return -1;
         }
         String lower = text.toLowerCase(Locale.ROOT);
         for (String keyword : type.keywords()) {

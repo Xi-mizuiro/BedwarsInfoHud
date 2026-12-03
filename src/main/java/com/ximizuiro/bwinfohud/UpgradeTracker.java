@@ -136,11 +136,18 @@ public class UpgradeTracker {
         boolean upgradeMessage = UpgradeParser.isUpgradeMessage(text);
         for (UpgradeParser.Type type : UpgradeParser.Type.values()) {
             int level = UpgradeParser.parseLevel(text, type);
+            // A sidebar / chat line can list the pickaxe's Efficiency or a Haste
+            // buff. Mining only trusts explicit shop aliases on the scoreboard,
+            // and purchase / team-upgrade wording in chat.
+            boolean miningAllowed = type != UpgradeParser.Type.MINING
+                    || (fromChat
+                    ? UpgradeParser.isMiningUpgradeText(text)
+                    : UpgradeParser.parseAliasLevel(text, type) > 0);
             if (level > 0) {
-                if (!fromChat || upgradeMessage) {
+                if (miningAllowed && (!fromChat || upgradeMessage)) {
                     raise(type, level);
                 }
-            } else if (fromChat && upgradeMessage && UpgradeParser.containsKeyword(text, type)) {
+            } else if (fromChat && upgradeMessage && miningAllowed && UpgradeParser.containsKeyword(text, type)) {
                 // "Your team unlocked Sharpened Swords" without a number means one more tier.
                 raise(type, raw(type) + 1);
             }

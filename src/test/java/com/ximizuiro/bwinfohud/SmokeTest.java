@@ -254,6 +254,20 @@ public class SmokeTest {
                 UpgradeParser.parseLevel("\u00a7bxxx购买至尊熔炉", UpgradeParser.Type.FORGE));
         failures += check("luohua alias ignored for mining", -1,
                 UpgradeParser.parseLevel("\u00a7bxxx购买精致护甲", UpgradeParser.Type.MINING));
+        failures += check("mining ignores pickaxe efficiency", -1,
+                UpgradeParser.parseLevel("挖掘稿 效率 I", UpgradeParser.Type.MINING));
+        failures += check("mining ignores bare pickaxe tier", -1,
+                UpgradeParser.parseLevel("挖掘稿 I", UpgradeParser.Type.MINING));
+        failures += check("mining ignores english efficiency", -1,
+                UpgradeParser.parseLevel("Mining Pickaxe Efficiency I", UpgradeParser.Type.MINING));
+        failures += check("mining ignores buff grant", -1,
+                UpgradeParser.parseLevel("你获得了急迫 I", UpgradeParser.Type.MINING));
+        failures += check("mining ignores bare effect line", -1,
+                UpgradeParser.parseLevel("急迫 I", UpgradeParser.Type.MINING));
+        failures += check("mining accepts team upgrade", 2,
+                UpgradeParser.parseLevel("队伍升级：挖掘加速 II", UpgradeParser.Type.MINING));
+        failures += check("mining rejects failed purchase", -1,
+                UpgradeParser.parseLevel("购买疯狂矿工失败", UpgradeParser.Type.MINING));
         System.out.println("[info] scoreboard line = "
                 + UpgradeParser.parseLevel("\u00a7e保护: \u00a7b\u00a7lIII", UpgradeParser.Type.PROTECTION));
         return failures;
