@@ -11,12 +11,18 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.List;
 
 /**
- * Draws the HUD on top of everything else (RenderGameOverlayEvent ALL).
+ * Draws the HUD on top of everything else (RenderGameOverlayEvent.Post, TEXT).
+ *
+ * Labels are static, numbers are animated by {@link HudAnimator}: the old digit
+ * fades while sliding left, the new one fades in from the right moving left.
  */
 public class HudRenderer {
 
     public static final int LINE_HEIGHT = 10;
     public static final int PADDING = 3;
+
+    private static final String ENTRY_GAP = "   ";
+    private static final int SLIDE_PX = 4;
 
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Post event) {
@@ -48,18 +54,17 @@ public class HudRenderer {
             return;
         }
 
-        List<String> lines = HudText.build(mc.thePlayer, cfg);
-        if (lines.isEmpty()) {
+        List<HudText.Entry> entries = HudText.collect(mc.thePlayer, cfg);
+        if (entries.isEmpty()) {
             return;
         }
 
-        int textWidth = 0;
-        for (String line : lines) {
-            textWidth = Math.max(textWidth, mc.fontRendererObj.getStringWidth(line));
-        }
+        boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
+        int textWidth = measureWidth(mc.fontRendererObj, entries, vertical);
+        int lineCount = vertical ? entries.size() : 1;
 
-        int[] box = geometry(event.resolution, cfg, textWidth, lines.size());
-        draw(mc.fontRendererObj, cfg, lines, box[0], box[1], textWidth);
+        int[] box = geometry(event.resolution, cfg, textWidth, lineCount);
+        drawEntries(mc.fontRendererObj, cfg, entries, box[0], box[1], textWidth);
     }
 
     private void handleKeys(Minecraft mc, HudConfig cfg) {
@@ -102,14 +107,49 @@ public class HudRenderer {
         return anchor >= 2 ? screenHeight - height - pad - offsetY : offsetY + pad;
     }
 
+    public static int measureWidth(FontRenderer fontRenderer, List<HudText.Entry> entries, boolean vertical) {
+        if (entries == null || entries.isEmpty()) {
+            return 0;
+        }
+        if (vertical) {
+            int max = 0;
+            for (HudText.Entry entry : entries) {
+                max = Math.max(max, entryWidth(fontRenderer, entry));
+            }
+            return max;
+        }
+        int gap = fontRenderer.getStringWidth(ENTRY_GAP);
+        int total = 0;
+        for (int i = 0; i < entries.size(); i++) {
+            if (i > 0) {
+                total += gap;
+            }
+            total += entryWidth(fontRenderer, entries.get(i));
+        }
+        return total;
+    }
+
+    private static int entryWidth(FontRenderer fontRenderer, HudText.Entry entry) {
+        HudAnimator.Frame frame = HudAnimator.frame(entry.type);
+        int labelWidth = fontRenderer.getStringWidth(entry.label + " ");
+        int digitWidth = Math.max(fontRenderer.getStringWidth(Integer.toString(frame.from)),
+                fontRenderer.getStringWidth(Integer.toString(frame.to)));
+        return labelWidth + digitWidth;
+    }
+
     /**
-     * Draws the text block. (x, y) is the top left corner of the padded box.
+     * Draws all entries. (x, y) is the top left corner of the padded box.
      */
-    public static void draw(FontRenderer fontRenderer, HudConfig cfg, List<String> lines,
-                            int x, int y, int textWidth) {
+    public static void drawEntries(FontRenderer fontRenderer, HudConfig cfg, List<HudText.Entry> entries,
+                                   int x, int y, int textWidth) {
+        if (entries == null || entries.isEmpty()) {
+            return;
+        }
+        boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
         float scale = cfg.scale;
         int pad = cfg.background ? PADDING : 0;
-        int height = lines.size() * LINE_HEIGHT;
+        int lineCount = vertical ? entries.size() : 1;
+        int height = lineCount * LINE_HEIGHT;
 
         GlStateManager.pushMatrix();
         GlStateManager.translate((float) x + pad * scale, (float) y + pad * scale, 0.0F);
@@ -121,11 +161,70 @@ public class HudRenderer {
             Gui.drawRect(-pad, height + pad - 1, textWidth + pad, height + pad, 0x35FFFFFF);
         }
 
-        for (int i = 0; i < lines.size(); i++) {
-            fontRenderer.drawStringWithShadow(lines.get(i), 0, i * LINE_HEIGHT, 0xFFFFFFFF);
+        // Alpha blended text is required for the cross fade.
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+
+        if (vertical) {
+            for (int i = 0; i < entries.size(); i++) {
+                drawEntry(fontRenderer, entries.get(i), 0, i * LINE_HEIGHT);
+            }
+        } else {
+            int gap = fontRenderer.getStringWidth(ENTRY_GAP);
+            int cursor = 0;
+            for (int i = 0; i < entries.size(); i++) {
+                if (i > 0) {
+                    cursor += gap;
+                }
+                drawEntry(fontRenderer, entries.get(i), cursor, 0);
+                cursor += entryWidth(fontRenderer, entries.get(i));
+            }
         }
 
         GlStateManager.popMatrix();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static void drawEntry(FontRenderer fontRenderer, HudText.Entry entry, int x, int y) {
+        String label = entry.label + " ";
+        fontRenderer.drawStringWithShadow(label, x, y, 0xFFAAAAAA);
+        int digitX = x + fontRenderer.getStringWidth(label);
+
+        HudAnimator.Frame frame = HudAnimator.frame(entry.type);
+        if (!frame.animating) {
+            fontRenderer.drawStringWithShadow(Integer.toString(frame.to), digitX, y,
+                    0xFF000000 | HudText.rgbForLevel(frame.to));
+            return;
+        }
+
+        // Smoothstep keeps the start and the end soft; both digits drift left.
+        float t = frame.progress;
+        t = t * t * (3.0F - 2.0F * t);
+        int oldX = Math.round(digitX - SLIDE_PX * t);
+        int newX = Math.round(digitX + SLIDE_PX * (1.0F - t));
+        int oldAlpha = clampAlpha(Math.round((1.0F - t) * 255.0F));
+        int newAlpha = clampAlpha(Math.round(t * 255.0F));
+
+        // Mining / forge are hidden at 0, so their 0 is not a visible state:
+        // fade the first real digit in, and fade the last one out, without
+        // flashing a 0 at either end.
+        boolean zeroEdge = entry.type == UpgradeParser.Type.MINING
+                || entry.type == UpgradeParser.Type.FORGE;
+        if (!(zeroEdge && frame.from == 0)) {
+            fontRenderer.drawStringWithShadow(Integer.toString(frame.from), oldX, y,
+                    oldAlpha << 24 | HudText.rgbForLevel(frame.from));
+        }
+        if (!(zeroEdge && frame.to == 0)) {
+            fontRenderer.drawStringWithShadow(Integer.toString(frame.to), newX, y,
+                    newAlpha << 24 | HudText.rgbForLevel(frame.to));
+        }
+    }
+
+    /**
+     * FontRenderer forces alpha 0xFF when the alpha byte is below 4, so keep the
+     * fade transparent-but-visible instead of turning fully opaque.
+     */
+    private static int clampAlpha(int alpha) {
+        return Math.max(4, Math.min(255, alpha));
     }
 }

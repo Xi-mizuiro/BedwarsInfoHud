@@ -75,6 +75,7 @@ public class SmokeTest {
         failures += trackerTests();
         failures += layoutTests();
         failures += colorTests();
+        failures += animatorTests();
         failures += sliderTests();
         failures += anchorTests();
 
@@ -116,6 +117,51 @@ public class SmokeTest {
         }
         failures += check("color level 9 uses purple", 1,
                 "\u00a7d".equals(HudText.colorForLevel(9)) ? 1 : 0);
+        return failures;
+    }
+
+    private static int animatorTests() {
+        int failures = 0;
+        HudAnimator.reset();
+
+        // First value after joining snaps, no startup animation.
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 2, 1000L);
+        HudAnimator.Frame frame = HudAnimator.frame(UpgradeParser.Type.PROTECTION, 1000L);
+        failures += check("animator first value snaps", 2, frame.to);
+        failures += check("animator first value inactive", 0, frame.animating ? 1 : 0);
+
+        // 2 -> 3 takes 250 ms.
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 3, 2000L);
+        frame = HudAnimator.frame(UpgradeParser.Type.PROTECTION, 2125L);
+        failures += check("animator from", 2, frame.from);
+        failures += check("animator to", 3, frame.to);
+        failures += checkFloat("animator half progress", 0.5F, frame.progress);
+        frame = HudAnimator.frame(UpgradeParser.Type.PROTECTION, 2250L);
+        failures += check("animator settles on target", 3, frame.to);
+        failures += check("animator stops", 0, frame.animating ? 1 : 0);
+
+        // Multi level jumps walk through every intermediate step.
+        HudAnimator.reset();
+        HudAnimator.setTarget(UpgradeParser.Type.MINING, 0, 0L);
+        HudAnimator.setTarget(UpgradeParser.Type.MINING, 2, 0L);
+        frame = HudAnimator.frame(UpgradeParser.Type.MINING, 0L);
+        failures += check("jump starts at 0", 0, frame.from);
+        failures += check("jump first step", 1, frame.to);
+        frame = HudAnimator.frame(UpgradeParser.Type.MINING, 250L);
+        failures += check("jump second step from", 1, frame.from);
+        failures += check("jump second step to", 2, frame.to);
+        frame = HudAnimator.frame(UpgradeParser.Type.MINING, 500L);
+        failures += check("jump settles", 2, frame.to);
+        failures += check("jump stops", 0, frame.animating ? 1 : 0);
+
+        // Retargeting mid step keeps the current step and drops to the new value after it.
+        HudAnimator.reset();
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 1, 0L);
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 3, 0L);
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 2, 100L);
+        frame = HudAnimator.frame(UpgradeParser.Type.PROTECTION, 250L);
+        failures += check("retarget settles on new target", 2, frame.to);
+        failures += check("retarget stops", 0, frame.animating ? 1 : 0);
         return failures;
     }
 

@@ -8,23 +8,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Turns the current gear and the tracked team upgrades into the HUD lines.
+ * Turns the current gear and the tracked team upgrades into HUD entries.
  *
  * Bedwars upgrades protection for the whole team at once, so a single tier is
  * shown instead of one number per armor piece. When the server hides the
  * enchantments the chat / scoreboard tracker fills the gap.
  *
- * Layout: horizontal (one row) or vertical (one entry per line), see HudConfig.layout.
+ * Entries keep the label and the level apart so the renderer can animate the
+ * number independently (see HudAnimator).
  */
 public final class HudText {
 
     private HudText() {
     }
 
-    public static List<String> build(EntityPlayerSP player, HudConfig cfg) {
-        List<String> lines = new ArrayList<String>();
+    /** One label + level pair, e.g. "保护" and 2, or "P" and 2. */
+    public static final class Entry {
+        public final UpgradeParser.Type type;
+        public final String label;
+        public final int level;
+
+        Entry(UpgradeParser.Type type, String label, int level) {
+            this.type = type;
+            this.label = label;
+            this.level = level;
+        }
+    }
+
+    public static List<Entry> collect(EntityPlayerSP player, HudConfig cfg) {
+        List<Entry> entries = new ArrayList<Entry>();
         if (player == null || player.inventory == null) {
-            return lines;
+            return entries;
         }
 
         int itemProtection = 0;
@@ -47,22 +61,50 @@ public final class HudText {
         int mining = UpgradeTracker.get(UpgradeParser.Type.MINING);
         int forge = UpgradeTracker.get(UpgradeParser.Type.FORGE);
 
-        List<String> entries = new ArrayList<String>();
-        entries.add(entry(cfg, "bwinfohud.prot", protection));
-        entries.add(entry(cfg, "bwinfohud.sharp", sharpness));
-        if (cfg.showMining && mining > 0) {
-            entries.add(entry(cfg, "bwinfohud.mining", mining));
+        // Register every target before deciding visibility: mining / forge keep
+        // rendering while a fade out is still in progress.
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, protection);
+        HudAnimator.setTarget(UpgradeParser.Type.SHARPNESS, sharpness);
+        HudAnimator.setTarget(UpgradeParser.Type.MINING, mining);
+        HudAnimator.setTarget(UpgradeParser.Type.FORGE, forge);
+
+        entries.add(new Entry(UpgradeParser.Type.PROTECTION, label(cfg, "bwinfohud.prot"), protection));
+        entries.add(new Entry(UpgradeParser.Type.SHARPNESS, label(cfg, "bwinfohud.sharp"), sharpness));
+        if (cfg.showMining && (mining > 0 || HudAnimator.isAnimating(UpgradeParser.Type.MINING))) {
+            entries.add(new Entry(UpgradeParser.Type.MINING, label(cfg, "bwinfohud.mining"), mining));
         }
-        if (cfg.showForge && forge > 0) {
-            entries.add(entry(cfg, "bwinfohud.forge", forge));
+        if (cfg.showForge && (forge > 0 || HudAnimator.isAnimating(UpgradeParser.Type.FORGE))) {
+            entries.add(new Entry(UpgradeParser.Type.FORGE, label(cfg, "bwinfohud.forge"), forge));
         }
-        return layout(entries, cfg.layout == HudConfig.LAYOUT_VERTICAL);
+        return entries;
     }
 
-    private static String entry(HudConfig cfg, String key, int level) {
-        // Short mode reads "P 2", full mode reads "保护 2".
-        String label = StatCollector.translateToLocal(cfg.shortLabels ? key + ".short" : key);
-        return "\u00a77" + label + ' ' + colorForLevel(level) + level;
+    /**
+     * Preview used by the settings screen when no player exists yet.
+     */
+    public static List<Entry> previewEntries(HudConfig cfg) {
+        HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 2);
+        HudAnimator.setTarget(UpgradeParser.Type.SHARPNESS, 1);
+        List<Entry> entries = new ArrayList<Entry>();
+        entries.add(new Entry(UpgradeParser.Type.PROTECTION, label(cfg, "bwinfohud.prot"), 2));
+        entries.add(new Entry(UpgradeParser.Type.SHARPNESS, label(cfg, "bwinfohud.sharp"), 1));
+        return entries;
+    }
+
+    /**
+     * Non animated formatting, useful for debugging or callers that only need
+     * plain strings. The HUD itself uses {@link #collect}.
+     */
+    public static List<String> build(EntityPlayerSP player, HudConfig cfg) {
+        List<String> formatted = new ArrayList<String>();
+        for (Entry entry : collect(player, cfg)) {
+            formatted.add("\u00a77" + entry.label + ' ' + colorForLevel(entry.level) + entry.level);
+        }
+        return layout(formatted, cfg.layout == HudConfig.LAYOUT_VERTICAL);
+    }
+
+    static String label(HudConfig cfg, String key) {
+        return StatCollector.translateToLocal(cfg.shortLabels ? key + ".short" : key);
     }
 
     /**
@@ -103,6 +145,24 @@ public final class HudText {
                 return "\u00a7c";
             default:
                 return "\u00a7d";
+        }
+    }
+
+    /** Same palette as {@link #colorForLevel}, as a plain RGB value. */
+    public static int rgbForLevel(int level) {
+        switch (level) {
+            case 0:
+                return 0x555555;
+            case 1:
+                return 0xFFFFFF;
+            case 2:
+                return 0xFFAA00;
+            case 3:
+                return 0x55FFFF;
+            case 4:
+                return 0xFF5555;
+            default:
+                return 0xFF55FF;
         }
     }
 }

@@ -4,11 +4,9 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.StatCollector;
 import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -155,20 +153,17 @@ public class GuiHudSettings extends GuiScreen {
         }
         drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.title"), width / 2, 12, 0xFFFFFF);
 
-        List<String> lines = HudText.build(mc.thePlayer, cfg);
-        if (lines.isEmpty()) {
-            lines = new ArrayList<String>();
-            lines.add("\u00a77" + StatCollector.translateToLocal("bwinfohud.prot") + " \u00a7b2   "
-                    + "\u00a77" + StatCollector.translateToLocal("bwinfohud.sharp") + " \u00a7f1");
+        List<HudText.Entry> entries = HudText.collect(mc.thePlayer, cfg);
+        if (entries.isEmpty()) {
+            entries = HudText.previewEntries(cfg);
         }
 
-        int textWidth = 0;
-        for (String line : lines) {
-            textWidth = Math.max(textWidth, fontRendererObj.getStringWidth(line));
-        }
+        boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
+        int textWidth = HudRenderer.measureWidth(fontRendererObj, entries, vertical);
+        int lineCount = vertical ? entries.size() : 1;
 
         ScaledResolution resolution = new ScaledResolution(mc);
-        int[] box = HudRenderer.geometry(resolution, cfg, textWidth, lines.size());
+        int[] box = HudRenderer.geometry(resolution, cfg, textWidth, lineCount);
         previewX = box[0];
         previewY = box[1];
         previewWidth = box[2];
@@ -179,7 +174,7 @@ public class GuiHudSettings extends GuiScreen {
         drawRect(previewX - 1, previewY - 1,
                 previewX + previewWidth + 1, previewY + previewHeight + 1, outline);
 
-        HudRenderer.draw(fontRendererObj, cfg, lines, previewX, previewY, textWidth);
+        HudRenderer.drawEntries(fontRendererObj, cfg, entries, previewX, previewY, textWidth);
 
         drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.hint"), width / 2, height - 144, 0xA0A0A0);
 
