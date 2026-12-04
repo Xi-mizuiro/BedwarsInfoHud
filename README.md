@@ -3,7 +3,7 @@
 # Bedwars Info HUD
 
 **起床战争纯客户端信息 HUD**<br>
-保护 · 锋利 · 挖掘 · 熔炉，一屏看完；护甲和剑不用开背包看附魔，熔炉和挖掘也不用反复回家确认。
+保护 · 锋利 · 挖掘 · 熔炉，一屏看完；护甲和剑不用开背包看附魔，熔炉和挖掘也不用去基地查看。
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Forge](https://img.shields.io/badge/Forge-1.8.9-DFA14A?style=flat-square)](https://files.minecraftforge.net/)
