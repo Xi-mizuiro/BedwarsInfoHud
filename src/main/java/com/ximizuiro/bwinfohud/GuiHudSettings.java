@@ -16,7 +16,7 @@ import java.util.List;
 public class GuiHudSettings extends GuiScreen {
 
     private static final int PANEL_HEIGHT = 120;
-    private static final long BUTTON_FADE_TIME_MS = 160L;
+    private static final long BUTTON_FADE_TIME_MS = 200L;
 
     private final HudConfig cfg;
 
@@ -42,6 +42,7 @@ public class GuiHudSettings extends GuiScreen {
     private int previewHeight;
 
     private int panelTop;
+    private float buttonFade = 1.0F;
     private float buttonAlpha = 1.0F;
     private long lastFadeTime;
 
@@ -84,6 +85,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnScale);
         buttonList.add(btnDone);
 
+        buttonFade = 1.0F;
         buttonAlpha = 1.0F;
         lastFadeTime = System.currentTimeMillis();
         applyButtonAlpha();
@@ -233,11 +235,14 @@ public class GuiHudSettings extends GuiScreen {
 
         float target = dragging ? 0.0F : 1.0F;
         float step = elapsed / (float) BUTTON_FADE_TIME_MS;
-        if (buttonAlpha < target) {
-            buttonAlpha = Math.min(target, buttonAlpha + step);
-        } else if (buttonAlpha > target) {
-            buttonAlpha = Math.max(target, buttonAlpha - step);
+        if (buttonFade < target) {
+            buttonFade = Math.min(target, buttonFade + step);
+        } else if (buttonFade > target) {
+            buttonFade = Math.max(target, buttonFade - step);
         }
+        // Smooth start and stop instead of a linear ramp. The progress itself
+        // is time based, so the easing stays consistent at any frame rate.
+        buttonAlpha = buttonFade * buttonFade * (3.0F - 2.0F * buttonFade);
         applyButtonAlpha();
     }
 

@@ -3,7 +3,7 @@
 起床战争用的纯客户端信息 HUD：常驻显示本队的**保护 / 锋利 / 挖掘 / 熔炉**等级，
 不用再开背包数附魔。
 
-- 模组版本：**v1.2.1**
+- 模组版本：**v1.2.2**
 - 版本：Minecraft **1.8.9** / Forge（Lunar Client 1.8.9 的 Forge 模组目录同样加载）
 - 纯客户端，不改包、不改协议、不需要服务端安装
 - 作者：Xi_mizuiro
@@ -69,7 +69,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ## 二、安装
 
-把 `BedwarsInfoHud-1.8.9-1.2.1.jar` 放进对应目录，重启客户端：
+把 `BedwarsInfoHud-1.8.9-1.2.2.jar` 放进对应目录，重启客户端：
 
 | 客户端 | 目录 |
 |---|---|
@@ -153,7 +153,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 设置界面：拖拽预览移动位置（拖过之后锚点按钮显示「自定义」，再点一下回到四角循环）、
 缩放滑条（原版按钮材质，0.3–3.0，可拖动）、开关背景、开关队伍升级追踪、切换横排 / 竖排布局、
 切换中文 / 简称 / English 标签、重置全部设置（与「完成」并排）。
-控制面板居中显示；按住 HUD 拖动时面板会自动淡出，松手淡入，避免遮挡预览。
+控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览。
 改动即时写入配置文件。
 
 ---
@@ -192,7 +192,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.1.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.2.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 
