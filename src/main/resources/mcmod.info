@@ -2,7 +2,7 @@
 {
   "modid": "bwinfohud",
   "name": "Bedwars Info HUD",
-  "description": "§7Keys: §e§lH§r Settings  |  §7HUD toggle: Unbound",
+  "description": "\u00a77Keys: \u00a7e\u00a7lH\u00a7r Settings  |  \u00a77HUD toggle: Unbound",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "",
