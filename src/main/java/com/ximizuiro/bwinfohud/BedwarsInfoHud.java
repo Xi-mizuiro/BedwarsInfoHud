@@ -41,8 +41,8 @@ public class BedwarsInfoHud {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        keyToggle = new KeyBinding("key.bwinfohud.toggle", Keyboard.KEY_H, "key.categories.bwinfohud");
-        keySettings = new KeyBinding("key.bwinfohud.settings", Keyboard.KEY_J, "key.categories.bwinfohud");
+        keyToggle = new KeyBinding("key.bwinfohud.toggle", Keyboard.KEY_NONE, "key.categories.bwinfohud");
+        keySettings = new KeyBinding("key.bwinfohud.settings", Keyboard.KEY_H, "key.categories.bwinfohud");
         ClientRegistry.registerKeyBinding(keyToggle);
         ClientRegistry.registerKeyBinding(keySettings);
 
