@@ -256,7 +256,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.3.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.4.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 
