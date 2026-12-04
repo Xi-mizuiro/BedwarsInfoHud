@@ -6,7 +6,6 @@
 保护 · 锋利 · 挖掘 · 熔炉，一屏看完；妈妈再也不用担心我记不得附魔等级了。
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9-3C8527?style=flat-square)](https://www.minecraft.net/)
-[![Client side](https://img.shields.io/badge/Client--side-Only-6E7681?style=flat-square)](#limits)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
