@@ -43,7 +43,7 @@
 | **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 的 Forge 模组目录可直接加载。 |
 
 <p align="center">
-  <img src="docs/images/hud.png" width="102" alt="HUD 竖排简称效果">
+  <img src="docs/images/hud.png" width="75" alt="HUD 竖排简称效果">
 </p>
 
 <p align="center">
