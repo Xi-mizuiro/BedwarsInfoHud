@@ -44,7 +44,7 @@ public class GuiHudSettings extends GuiScreen {
     private int panelTop;
     private float buttonFade = 1.0F;
     private float buttonAlpha = 1.0F;
-    private long lastFadeTime;
+    private long lastFadeNanos;
 
     public GuiHudSettings() {
         this.cfg = BedwarsInfoHud.config;
@@ -87,7 +87,7 @@ public class GuiHudSettings extends GuiScreen {
 
         buttonFade = 1.0F;
         buttonAlpha = 1.0F;
-        lastFadeTime = System.currentTimeMillis();
+        lastFadeNanos = System.nanoTime();
         applyButtonAlpha();
         updateLabels();
     }
@@ -226,15 +226,18 @@ public class GuiHudSettings extends GuiScreen {
     }
 
     private void updateButtonFade() {
-        long now = System.currentTimeMillis();
-        if (lastFadeTime == 0L) {
-            lastFadeTime = now;
+        long now = System.nanoTime();
+        if (lastFadeNanos == 0L) {
+            lastFadeNanos = now;
         }
-        long elapsed = Math.max(0L, Math.min(100L, now - lastFadeTime));
-        lastFadeTime = now;
+        // NanoTime instead of currentTimeMillis: on Java 8 / Windows the millis
+        // clock can tick in ~15.6 ms steps, which visibly coalesces frames on a
+        // high-refresh display. Cap only real hitches, not normal frame times.
+        long elapsedNanos = Math.max(0L, Math.min(100000000L, now - lastFadeNanos));
+        lastFadeNanos = now;
 
         float target = dragging ? 0.0F : 1.0F;
-        float step = elapsed / (float) BUTTON_FADE_TIME_MS;
+        float step = elapsedNanos / (BUTTON_FADE_TIME_MS * 1000000.0F);
         if (buttonFade < target) {
             buttonFade = Math.min(target, buttonFade + step);
         } else if (buttonFade > target) {
