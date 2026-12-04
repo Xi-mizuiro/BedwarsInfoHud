@@ -8,6 +8,14 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
 /**
  * Headless smoke test: runs the scanner against real 1.8.9 classes.
  * Bootstrap/FML is not started here, so items are created directly and every
@@ -76,6 +84,7 @@ public class SmokeTest {
         failures += layoutTests();
         failures += colorTests();
         failures += labelStyleTests();
+        failures += languageTests();
         failures += animatorTests();
         failures += sliderTests();
         failures += anchorTests();
@@ -130,6 +139,105 @@ public class SmokeTest {
         failures += check("label suffix english", 1,
                 ".english".equals(HudText.labelSuffix(HudConfig.LABELS_ENGLISH)) ? 1 : 0);
         return failures;
+    }
+
+    private static int languageTests() {
+        int failures = 0;
+        Map<String, String> en = readLang("/assets/bwinfohud/lang/en_US.lang");
+        Map<String, String> zh = readLang("/assets/bwinfohud/lang/zh_CN.lang");
+        Map<String, String> gb = readLang("/assets/bwinfohud/lang/en_GB.lang");
+
+        failures += check("en_US language file present", 1, en.isEmpty() ? 0 : 1);
+        failures += check("zh_CN language file present", 1, zh.isEmpty() ? 0 : 1);
+        failures += check("en_GB language file present", 1, gb.isEmpty() ? 0 : 1);
+        failures += check("en_US keys missing in zh_CN", 0, missingCount(en.keySet(), zh));
+        failures += check("zh_CN keys missing in en_US", 0, missingCount(zh.keySet(), en));
+        failures += check("en_GB keys missing", 0, missingCount(en.keySet(), gb));
+
+        String[] required = {
+                "bwinfohud.gui.title",
+                "bwinfohud.gui.rebind",
+                "bwinfohud.gui.hint",
+                "bwinfohud.gui.enabled",
+                "bwinfohud.gui.background",
+                "bwinfohud.gui.anchor",
+                "bwinfohud.gui.anchor.0",
+                "bwinfohud.gui.anchor.1",
+                "bwinfohud.gui.anchor.2",
+                "bwinfohud.gui.anchor.3",
+                "bwinfohud.gui.anchor.custom",
+                "bwinfohud.gui.labels",
+                "bwinfohud.gui.labels.chinese",
+                "bwinfohud.gui.labels.short",
+                "bwinfohud.gui.labels.english",
+                "bwinfohud.gui.tracking",
+                "bwinfohud.gui.layout",
+                "bwinfohud.gui.layout.horizontal",
+                "bwinfohud.gui.layout.vertical",
+                "bwinfohud.gui.scale",
+                "bwinfohud.gui.reset",
+                "bwinfohud.gui.done"
+        };
+        for (String key : required) {
+            failures += check("English menu key " + key, 1, en.containsKey(key) ? 1 : 0);
+        }
+
+        // A language file can look complete while a translation silently drops
+        // a %s placeholder, which would make the button throw at runtime.
+        for (Map.Entry<String, String> entry : en.entrySet()) {
+            String other = zh.get(entry.getKey());
+            if (other != null) {
+                failures += check("placeholder parity " + entry.getKey(),
+                        placeholderCount(entry.getValue()), placeholderCount(other));
+            }
+        }
+        return failures;
+    }
+
+    private static Map<String, String> readLang(String resourcePath) {
+        Map<String, String> values = new LinkedHashMap<String, String>();
+        InputStream stream = SmokeTest.class.getResourceAsStream(resourcePath);
+        if (stream == null) {
+            return values;
+        }
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                int split = line.indexOf('=');
+                if (split > 0) {
+                    values.put(line.substring(0, split), line.substring(split + 1));
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("[FAIL] could not read " + resourcePath + ": " + e);
+        }
+        return values;
+    }
+
+    private static int missingCount(Set<String> expected, Map<String, String> actual) {
+        int missing = 0;
+        for (String key : expected) {
+            if (!actual.containsKey(key)) {
+                missing++;
+            }
+        }
+        return missing;
+    }
+
+    private static int placeholderCount(String value) {
+        int count = 0;
+        for (int i = 0; i + 1 < value.length(); i++) {
+            if (value.charAt(i) == '%' && value.charAt(i + 1) == 's') {
+                count++;
+                i++;
+            }
+        }
+        return count;
     }
 
     private static int animatorTests() {

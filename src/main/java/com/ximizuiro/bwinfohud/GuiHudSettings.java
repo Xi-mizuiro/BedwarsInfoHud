@@ -61,9 +61,15 @@ public class GuiHudSettings extends GuiScreen {
     public void initGui() {
         buttonList.clear();
 
-        int buttonWidth = 98;
-        int buttonHeight = 20;
         int gap = 4;
+        // English labels are longer than the Chinese ones. Grow the buttons
+        // only as far as the current language actually needs, so the original
+        // Chinese layout keeps its proportions.
+        int minButtonWidth = 98;
+        int availableWidth = Math.max(minButtonWidth, (width - gap) / 2 - 8);
+        int buttonWidth = Math.max(minButtonWidth,
+                Math.min(availableWidth, maxButtonLabelWidth() + 12));
+        int buttonHeight = 20;
         int left = width / 2 - buttonWidth - gap / 2;
         int right = width / 2 + gap / 2;
         // Center the whole control panel vertically instead of pinning it to
@@ -114,6 +120,49 @@ public class GuiHudSettings extends GuiScreen {
                 I18n.format(labelStyleKey(cfg.labelStyle)));
         btnReset.displayString = I18n.format("bwinfohud.gui.reset");
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
+    }
+
+    /**
+     * Width of the widest label any button can show in the current language.
+     * Measuring every state, not just the selected one, keeps the panel from
+     * jumping wider when the player cycles through a long value such as
+     * "Bottom Right" or "Horizontal".
+     */
+    private int maxButtonLabelWidth() {
+        int max = 0;
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.enabled", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.enabled", state(false)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.background", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.background", state(false)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.tracking", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.tracking", state(false)));
+
+        for (int anchor = 0; anchor < 4; anchor++) {
+            max = Math.max(max, buttonLabelWidth("bwinfohud.gui.anchor",
+                    I18n.format("bwinfohud.gui.anchor." + anchor)));
+        }
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.anchor",
+                I18n.format("bwinfohud.gui.anchor.custom")));
+
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.layout",
+                I18n.format("bwinfohud.gui.layout.horizontal")));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.layout",
+                I18n.format("bwinfohud.gui.layout.vertical")));
+
+        for (int style = 0; style < 3; style++) {
+            max = Math.max(max, buttonLabelWidth("bwinfohud.gui.labels",
+                    I18n.format(labelStyleKey(style))));
+        }
+
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "0.3"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "3.0"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.done"));
+        return max;
+    }
+
+    private int buttonLabelWidth(String key, Object... args) {
+        return fontRendererObj.getStringWidth(I18n.format(key, args));
     }
 
     private String state(boolean value) {

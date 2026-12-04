@@ -9,7 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**下载 v1.2.3**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.3) &nbsp;·&nbsp;
+[**下载 v1.2.4**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.4) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -119,7 +119,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="install"></a>
 ## 安装
 
-下载 [**BedwarsInfoHud-1.8.9-1.2.3.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.3/BedwarsInfoHud-1.8.9-1.2.3.jar)，放进对应目录，重启客户端：
+下载 [**BedwarsInfoHud-1.8.9-1.2.4.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.4/BedwarsInfoHud-1.8.9-1.2.4.jar)，放进对应目录，重启客户端：
 
 | 客户端 | 目录 |
 |---|---|
@@ -147,16 +147,19 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局
 - 切换中文 / 简称 / English 标签
+- 设置界面文字跟随 Minecraft 语言，英文语言下自动显示英文菜单
 - 重置全部设置（与「完成」并排）
 - 控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览
 - 改动即时写入配置文件
 
 <p align="center">
-  <img src="docs/images/settings.png" width="860" alt="Bedwars Info HUD 设置界面">
+  <img src="docs/images/settings.png" width="420" alt="中文设置界面">
+  &nbsp;&nbsp;
+  <img src="docs/images/settings-en.png" width="420" alt="English settings screen">
 </p>
 
 <p align="center">
-  <sub>Lunar Client 1.8.9 游戏内设置界面</sub>
+  <sub>Lunar Client 1.8.9 游戏内设置界面 · 中文 / English</sub>
 </p>
 
 <a id="tracking"></a>

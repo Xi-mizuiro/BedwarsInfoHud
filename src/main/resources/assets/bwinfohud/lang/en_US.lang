@@ -21,7 +21,7 @@ bwinfohud.forge.short=R
 
 bwinfohud.gui.title=Bedwars Info HUD
 bwinfohud.gui.rebind=Rebind: Options > Controls > Bedwars Info HUD
-bwinfohud.gui.hint=Drag the preview to move the HUD
+bwinfohud.gui.hint=Drag the preview to reposition the HUD
 bwinfohud.gui.enabled=HUD: %s
 bwinfohud.gui.background=Background: %s
 bwinfohud.gui.on=ON
@@ -36,7 +36,7 @@ bwinfohud.gui.labels=Labels: %s
 bwinfohud.gui.labels.chinese=Chinese
 bwinfohud.gui.labels.short=Short
 bwinfohud.gui.labels.english=English
-bwinfohud.gui.tracking=Team Tracking: %s
+bwinfohud.gui.tracking=Upgrade Tracking: %s
 bwinfohud.gui.layout=Layout: %s
 bwinfohud.gui.layout.horizontal=Horizontal
 bwinfohud.gui.layout.vertical=Vertical
