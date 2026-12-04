@@ -1,86 +1,151 @@
-# Bedwars Info HUD（1.8.9）
+<div align="center">
 
-起床战争用的纯客户端信息 HUD：常驻显示本队的**保护 / 锋利 / 挖掘 / 熔炉**等级，
-不用再开背包数附魔。
+# Bedwars Info HUD
 
-- 模组版本：**v1.2.3**
-- 版本：Minecraft **1.8.9** / Forge（Lunar Client 1.8.9 的 Forge 模组目录同样加载）
-- 纯客户端，不改包、不改协议、不需要服务端安装
-- 作者：Xi_mizuiro
-- 仓库：<https://github.com/Xi-mizuiro/BedwarsInfoHud>
-- 协议：MIT
+**起床战争纯客户端信息 HUD**<br>
+保护 · 锋利 · 挖掘 · 熔炉，一屏看完，不用开背包数附魔。
+
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9-3C8527?style=flat-square)](https://www.minecraft.net/)
+[![Forge](https://img.shields.io/badge/Forge-1.8.9-DFA14A?style=flat-square)](https://files.minecraftforge.net/)
+[![Lunar Client](https://img.shields.io/badge/Lunar%20Client-1.8.9-00A3FF?style=flat-square)](https://www.lunarclient.com/)
+[![Client side](https://img.shields.io/badge/Client--side-Only-6E7681?style=flat-square)](#limits)
+[![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
+[![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
+
+[**下载 v1.2.3**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.3) &nbsp;·&nbsp;
+[安装](#install) &nbsp;·&nbsp;
+[按键](#keys) &nbsp;·&nbsp;
+[追踪](#tracking) &nbsp;·&nbsp;
+[配置](#config) &nbsp;·&nbsp;
+[构建](#build)
+
+</div>
+
+<p align="center">
+  <img src="docs/images/settings.png" width="860" alt="Bedwars Info HUD 设置界面">
+</p>
+
+<p align="center">
+  <sub>Lunar Client 1.8.9 游戏内设置界面 · 截图使用自定义字体包，实际字体随客户端设置变化</sub>
+</p>
+
+> **三步上手**：下载 jar → 放进 `mods` → 启动游戏，按 `H` 调布局。不需要动服务器。
 
 ---
 
-## 一、显示内容
+<a id="features"></a>
+## 特性
+
+| 能力 | 说明 |
+|---|---|
+| **队伍保护，只显示一个数** | 起床战争的护甲保护是全队统一升级，HUD 只显示总等级，不再拆成头盔 / 胸甲 / 护腿 / 靴子四份。 |
+| **手持剑锋利** | 实时读取当前手持武器的 Sharpness 等级，换剑自动更新。 |
+| **挖掘 / 熔炉按需出现** | 检测到队伍等级后才追加显示，未检测到时不占位置；可以在设置里单独关闭。 |
+| **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
+| **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
+| **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 的 Forge 模组目录可直接加载。 |
+
+<p align="center">
+  <img src="docs/images/hud.png" width="102" alt="HUD 竖排简称效果">
+</p>
+
+<p align="center">
+  <sub>竖排 / 简称 / 自定义字体效果</sub>
+</p>
+
+<a id="display"></a>
+## 显示内容
 
 两种布局，按 `H` 打开设置界面切换：
 
-横排（默认，单行）：
+**横排（默认，单行）**
 
-```
+```text
 保护 2   锋利 1   熔炉 3
 ```
 
-竖排（每项一行）：
+**竖排（每项一行）**
 
-```
+```text
 保护 2
 锋利 1
 熔炉 3
 ```
 
-简称模式（设置界面「显示」按钮切换，P=保护 / S=锋利 / H=挖掘 / R=熔炉）：
+**简称模式**（设置界面「显示」按钮切换，`P` = 保护 / `S` = 锋利 / `H` = 挖掘 / `R` = 熔炉）
 
-```
+```text
 P 2   S 1   H 1   R 1
 ```
 
-English 模式（「显示」按钮继续切到 English，标签固定为英文）：
+**English 模式**（「显示」按钮继续切到 English，标签固定为英文）
 
-```
+```text
 Protection 2   Sharpness 1   Haste 1   Forge 1
 ```
 
-- **保护**：起床战争的护甲保护是队伍统一升级的，所以只显示 **一个等级**（I–IV → 1–4），
-  不再拆成头盔/胸甲/护腿/靴子四份
-- **锋利**：手持武器的锋利等级
-- **挖掘 / 熔炉**：检测到队伍等级后自动追加显示，未检测到时不占地方（可在配置里关闭）
-- **数字切换动画**：旧数字淡出并向左移出，新数字由透明淡入、从右向左归位；
-  单步 250ms，跳级（如 0→2）逐级播放；升级、降级、换局重置都会触发
-- 等级配色：0 深灰 / 1 白 / 2 金 / 3 青 / 4 红 / 5+ 紫
+- **保护**：起床战争的护甲保护是队伍统一升级的，所以只显示 **一个等级**（I–IV → 1–4），不拆分到每件护甲。
+- **锋利**：手持武器的锋利等级。
+- **挖掘 / 熔炉**：检测到队伍等级后自动追加显示；未检测到时不占地方（可在配置里关闭）。
+- **数字切换动画**：旧数字淡出并向左移出，新数字由透明淡入、从右向左归位；单步 250ms，跳级（如 0 → 2）逐级播放；升级、降级、换局重置都会触发。
+- **等级配色**：0 深灰 / 1 白 / 2 金 / 3 青 / 4 红 / 5+ 紫。
 
-数值取三个来源里的**最大值**，任何一个来源拿到就不会显示 0：
+<a id="sources"></a>
+## 等级从哪里来
 
-1. 装备上的真实附魔（NBT）
-2. 名称 / Lore 文本里的 `Protection IV`、`Sharpness II`
-3. **队伍升级追踪**：聊天栏 + 侧边计分板（见第三节）
+数值取三个来源里的 **最大值**；某个来源没读到，不会把已有的等级覆盖成 0：
 
-> 为什么取最大值：Hypixel 这类服务器把附魔真实下发，读物品就够；部分国服服隐藏 NBT，
-> 只播报“队伍已升级锋利”，这时靠追踪补上。两者一致时不会重复计算。
+| 来源 | 说明 |
+|---|---|
+| **装备真实附魔（NBT）** | 直接读护甲和手持武器的附魔等级。Hypixel 这类服务器会把附魔真实下发，读物品就够。 |
+| **名称 / Lore 文本** | 识别 `Protection IV`、`Sharpness II` 这类文本，适配隐藏 NBT 但保留 Lore 的服务器。 |
+| **队伍升级追踪** | 聊天栏 + 侧边计分板里的队伍升级提示，见[队伍升级追踪](#tracking)。 |
 
-**双向校验**：除了取最大值，装备上的真实附魔还会**反向回写追踪状态**——
-护甲读到 Protection 2、剑读到 Sharpness 1 时，即使聊天消息漏了、被过滤了，
-追踪等级也会同步到 2 / 1，`/bwih status` 和 HUD 不会停在旧值。
+> 为什么取最大值：部分国服隐藏 NBT，只播报“队伍已升级锋利”，这时靠追踪补上；两者一致时不会重复计算。
+
+**双向校验**：除了取最大值，装备上的真实附魔还会 **反向回写** 追踪状态。护甲读到 Protection 2、剑读到 Sharpness 1 时，即使聊天消息漏了、被过滤了，追踪等级也会同步到 2 / 1，`/bwih status` 和 HUD 不会停在旧值。
+
 该行为由 `tracking.syncFromItems` 控制（默认开）。
 
+<a id="install"></a>
+## 安装
 
----
-
-## 二、安装
-
-把 `BedwarsInfoHud-1.8.9-1.2.3.jar` 放进对应目录，重启客户端：
+下载 [**BedwarsInfoHud-1.8.9-1.2.3.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.3/BedwarsInfoHud-1.8.9-1.2.3.jar)，放进对应目录，重启客户端：
 
 | 客户端 | 目录 |
 |---|---|
 | **Lunar Client 1.8.9** | `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\` |
 | 普通 Forge 1.8.9 | `%APPDATA%\.minecraft\mods\` |
 
----
+这是纯客户端模组，服务器不需要安装任何东西。
 
-## 三、队伍升级追踪
+<a id="keys"></a>
+## 按键与设置
 
-监听两个地方，任意一个出现“关键词 + 等级”就能吃到：
+| 默认键 | 作用 | 备注 |
+|---|---|---|
+| 默认未绑定 | 开关 HUD | 可在「设置 → 控制」的 **起床战争信息 HUD** 分类里自行绑定 |
+| `H` | 打开 HUD 设置界面 | 同上 |
+
+改键：Minecraft「选项 → 控制 → 起床战争信息 HUD」。
+
+也可以从 Forge 的「Mods」列表选中 **Bedwars Info HUD**，点 **Config** 进入同一个设置界面；「完成」或 `Esc` 会返回模组列表。
+
+设置界面支持：
+
+- 拖拽预览移动位置；拖过之后锚点按钮显示「自定义」，再点一下回到四角循环
+- 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
+- 开关背景、开关队伍升级追踪
+- 切换横排 / 竖排布局
+- 切换中文 / 简称 / English 标签
+- 重置全部设置（与「完成」并排）
+- 控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览
+- 改动即时写入配置文件
+
+<a id="tracking"></a>
+## 队伍升级追踪
+
+监听两个地方，任意一个出现可识别的升级文案就能吃到：
 
 - **系统聊天**：`ClientChatReceivedEvent`（玩家聊天 `<名字>` 开头的行会跳过）
 - **侧边计分板**：每秒扫一次 sidebar，抓 `保护: III` / `锋利 II` 这类行
@@ -94,12 +159,14 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 | 挖掘 | 挖掘、急迫、挖掘加速 | haste、maniac miner |
 | 熔炉 | 熔炉、冶炼 | forge |
 
-- 等级支持 **阿拉伯数字 / 罗马数字 / 中文数字**，以及 `Ⅰ Ⅱ Ⅲ` 这种 Unicode 罗马数字、全角数字
-- 只有出现“升级 / 购买 / 解锁 / 提升 / upgrade / purchased / unlocked”这类动词才认，避免把闲聊误判
+- 等级支持 **阿拉伯数字 / 罗马数字 / 中文数字**，以及 `Ⅰ Ⅱ Ⅲ` 这种 Unicode 罗马数字、全角数字。
+- 只有出现“升级 / 购买 / 解锁 / 提升 / upgrade / purchased / unlocked”这类动词才认，避免把闲聊误判。
+- 消息里 **没有数字**（如“你的队伍已解锁锋利”）时按 **+1** 递增。
+- 数值只增不减，防止计分板刷新瞬间把等级刷低。
 
 ### 洛花星雨（wdsj.net）专项映射
 
-该服的升级提示**不带数字**，用固定装备名表示等级，已内置：
+该服的升级提示 **不带数字**，用固定装备名表示等级，已内置：
 
 | 聊天提示 | 识别为 |
 |---|---|
@@ -117,53 +184,30 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 `xxx` 是购买者名字，不影响识别；提示里带不带“了”（`购买了`）都能匹配。
 
-> 挖掘等级**不读药水 buff，也不读稿子自带的效率附魔**：该服的急迫还有别的来源，
-> 稿子开局自带效率 I，这两者都不能代表队伍挖掘升级；只认上表的购买提示
-> （疯狂矿工 = 1、癫狂矿工 = 2）。计分板也只认这两个别名，不认单独的“急迫 I / 效率 I”。
+> 挖掘等级 **不读药水 buff，也不读稿子自带的效率附魔**：该服的急迫还有别的来源，稿子开局自带效率 I，这两者都不能代表队伍挖掘升级；只认上表的购买提示（疯狂矿工 = 1、癫狂矿工 = 2）。计分板也只认这两个别名，不认单独的“急迫 I / 效率 I”。
 
-- 消息里**没有数字**（如“你的队伍已解锁锋利”）时按 **+1** 递增
-- 真正换局时清零：检测到“游戏开始 / 游戏结束 / 本局胜利 / 本局失败 / 你赢了 / 你输了 / Game Over”，
-  或切维度、重新进入世界；**死亡重生不会清零**
-- 数值只增不减，防止计分板刷新瞬间把等级刷低
+### 换局清零
+
+- 检测到“游戏开始 / 游戏结束 / 本局胜利 / 本局失败 / 你赢了 / 你输了 / Game Over”时清零。
+- 切维度、重新进入世界时清零。
+- **死亡重生不会清零**。
 
 ### 手动校准 / 抓取真实文案
 
-追踪只认它认识的写法。遇到没适配的服务器（包括落花星雨的某些自定义提示），可以：
+追踪只认它认识的写法。遇到没适配的服务器（包括洛花星雨的某些自定义提示），可以：
 
-```
-/bwih                查看四项等级 + 已收到的系统聊天条数（判断聊天钩子是否正常）
-/bwih set prot 2     强制本次会话保护 = 2（sharp / mining / forge 同理）
-/bwih reset          清零
-/bwih track off      临时关掉自动追踪
-/bwih dump           把最近 100 条系统聊天写到 config/bwinfohud-chat.log
-```
+| 命令 | 作用 |
+|---|---|
+| `/bwih` 或 `/bwih status` | 查看四项等级 + 已收到的系统聊天条数（判断聊天钩子是否正常） |
+| `/bwih set prot 2` | 强制本次会话保护 = 2（`sharp` / `mining` / `forge` 同理） |
+| `/bwih reset` | 清零 |
+| `/bwih track off` | 临时关掉自动追踪 |
+| `/bwih dump` | 把最近 100 条系统聊天写到 `config/bwinfohud-chat.log` |
 
-`/bwih dump` 是给适配用的：进一局游戏、买一次升级，然后把那份日志发我，
-就能按该服的真实文案补精确规则（不用再靠猜）。
+`/bwih dump` 是给适配用的：进一局游戏、买一次升级，然后把那份日志发我，就能按该服的真实文案补精确规则（不用再靠猜）。
 
----
-
-## 四、按键
-
-| 默认键 | 作用 | 备注 |
-|---|---|---|
-| 默认未绑定 | 开关 HUD | 可在「设置 → 控制」的 **起床战争信息 HUD** 分类里自行绑定 |
-| `H` | 打开 HUD 设置界面 | 同上 |
-
-改键：Minecraft「选项 → 控制 → 起床战争信息 HUD」。
-
-也可以从 Forge 的「Mods」列表选中 **Bedwars Info HUD**，点 **Config** 进入同一个设置界面；
-「完成」或 `Esc` 会返回模组列表。
-
-设置界面：拖拽预览移动位置（拖过之后锚点按钮显示「自定义」，再点一下回到四角循环）、
-缩放滑条（原版按钮材质，0.3–3.0，可拖动）、开关背景、开关队伍升级追踪、切换横排 / 竖排布局、
-切换中文 / 简称 / English 标签、重置全部设置（与「完成」并排）。
-控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览。
-改动即时写入配置文件。
-
----
-
-## 五、配置文件
+<a id="config"></a>
+## 配置文件
 
 位置：客户端实例目录下 `config/bwinfohud.cfg`
 
@@ -186,12 +230,10 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 | `tracking.miningOverride` | -1 | 同上（挖掘） |
 | `tracking.forgeOverride` | -1 | 同上（熔炉） |
 
-> 早期内部测试版遗留的 `compact / showArmor / showSword / showDamage / showTotal` 已移除，
-> 残留键不会影响使用。
+> 早期内部测试版遗留的 `compact / showArmor / showSword / showDamage / showTotal` 已移除，残留键不会影响使用。
 
----
-
-## 六、从源码构建
+<a id="build"></a>
+## 从源码构建
 
 需要 **JDK 8** + **Gradle 2.14**（1.8.9 只能用 ForgeGradle 2.1，FG 2.3 最低要求 1.12）。
 
@@ -207,31 +249,27 @@ gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析�
 - MCP mappings `stable_22`
 - `reobfJar` 输出 srg 名，可直接被 FML / Lunar 的 Forge 加载器加载
 
-`smokeTest` 覆盖：NBT 附魔、Lore 回退、钻石剑 7.0 / Sharp I 8.25、
-中英文升级文案、罗马/中文/Unicode 数字、闲聊与玩家聊天排除。
+`smokeTest` 覆盖：NBT 附魔、Lore 回退、钻石剑 7.0 / Sharp I 8.25、中英文升级文案、罗马 / 中文 / Unicode 数字、闲聊与玩家聊天排除。
 
----
+<a id="limits"></a>
+## 已知限制
 
-## 七、已知限制
+- HUD 钩子用的是 `RenderGameOverlayEvent.Post` + `ElementType.TEXT`（与在 Lunar 下已验证可用的 Lunar Armor Hud 同一套钩子），按 `F1` 隐藏 HUD 时不会绘制。
+- 升级追踪是 **文本识别**，不是读服务端数据：服务器把升级信息只写在 GUI 菜单里、聊天和计分板都不出现时无法自动识别，只能用 `/bwih set` 手动校准。
+- 等级只在 **真正换局** 时清零：死亡重生不会清（1.8.9 重生会重建 `WorldClient`，因此按维度 / 重新进入世界判断，而不是比较 `world` 对象）。
+- 挖掘不读急迫 buff（该服急迫另有来源），只认聊天里的「疯狂矿工 / 癫狂矿工」；熔炉只认「铁 / 黄金 / 钻石 / 至尊熔炉」。如果 HUD 里这两项一直不出现，先用 `/bwih` 看 `Chat seen` 有没有增长：不增长说明聊天事件没进来，把 `/bwih dump` 的日志发我。
+- 实物校验只在“装备附魔比追踪更高”时回写，不自动降级（服务器隐藏 NBT 时无法区分“没升级”和“读不到”）。如果数字比实际高，`/bwih reset` 或换世界会清零。
+- 「洛花星雨」的提示已按实际文案内置（精致 / 高级 / 特级 / 无敌护甲、磨刀石、疯狂 / 癫狂矿工、铁 / 黄金 / 钻石 / 至尊熔炉），该服不会播报敌方购买。如果某些服务器把 **敌方** 购买也全服播报，排行榜数字会被敌方买高；遇到这种情况把 `/bwih dump` 的日志发我，我再加队伍过滤。
+- 显示的是 **你自己** 的装备与 **本队** 升级，不涉及其他玩家信息。
 
-- HUD 钩子用的是 `RenderGameOverlayEvent.Post` + `ElementType.TEXT`（与在 Lunar 下已验证可用的
-  Lunar Armor Hud 同一套钩子），按 `F1` 隐藏 HUD 时不会绘制。
-- 升级追踪是**文本识别**，不是读服务端数据：服务器把升级信息只写在 GUI 菜单里、聊天和计分板
-  都不出现时无法自动识别，只能用 `/bwih set` 手动校准。
-- 等级只在**真正换局**时清零：死亡重生不会清（1.8.9 重生会重建 WorldClient，因此按维度 /
-  重新进入世界判断，而不是比较 world 对象）。
-- 挖掘不读急迫 buff（该服急迫另有来源），只认聊天里的「疯狂矿工 / 癫狂矿工」；熔炉只认
-  「铁 / 黄金 / 钻石 / 至尊熔炉」。如果 HUD 里这两项一直不出现，先用 `/bwih` 看
-  `Chat seen` 有没有增长：不增长说明聊天事件没进来，把 `/bwih dump` 的日志发我。
-- 实物校验只在“装备附魔比追踪更高”时回写，不自动降级（服务器隐藏 NBT 时无法区分“没升级”和“读不到”）。
-  如果数字比实际高，`/bwih reset` 或换世界会清零。
-- 「洛花星雨」的提示已按实际文案内置（精致/高级/特级/无敌护甲、磨刀石、疯狂/癫狂矿工、
-  铁/黄金/钻石/至尊熔炉），该服不会播报敌方购买。如果某些服务器把**敌方**购买也全服播报，
-  排行榜数字会被敌方买高；遇到这种情况把 `/bwih dump` 的日志发我，我再加队伍过滤。
-- 显示的是**你自己**的装备与**本队**升级，不涉及其他玩家信息。
-
----
-
-## 八、许可
+## 许可
 
 [MIT License](LICENSE) © 2026 Xi_mizuiro
+
+作者：Xi_mizuiro · 仓库：[Xi-mizuiro/BedwarsInfoHud](https://github.com/Xi-mizuiro/BedwarsInfoHud)
+
+---
+
+<p align="center">
+  <sub>如果这个模组帮到了你，欢迎在 GitHub 点一个 Star。</sub>
+</p>
