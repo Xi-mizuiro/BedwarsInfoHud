@@ -192,6 +192,7 @@ public class GuiHudSettings extends GuiScreen {
             }
         }
         drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.title"), width / 2, 12, 0xFFFFFF);
+        drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.rebind"), width / 2, 24, 0xA0A0A0);
 
         List<HudText.Entry> entries = HudText.collect(mc.thePlayer, cfg);
         if (entries.isEmpty()) {

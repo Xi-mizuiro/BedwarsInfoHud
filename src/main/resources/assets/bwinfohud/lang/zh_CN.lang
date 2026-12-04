@@ -20,6 +20,7 @@ bwinfohud.mining.short=H
 bwinfohud.forge.short=R
 
 bwinfohud.gui.title=起床战争信息 HUD
+bwinfohud.gui.rebind=改键：选项 → 控制 → 起床战争信息 HUD
 bwinfohud.gui.hint=拖动预览即可移动 HUD
 bwinfohud.gui.enabled=HUD: %s
 bwinfohud.gui.background=背景: %s

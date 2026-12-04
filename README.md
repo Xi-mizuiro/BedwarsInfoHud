@@ -150,6 +150,8 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 | 默认未绑定 | 开关 HUD | 可在「设置 → 控制」的 **起床战争信息 HUD** 分类里自行绑定 |
 | `H` | 打开 HUD 设置界面 | 同上 |
 
+改键：Minecraft「选项 → 控制 → 起床战争信息 HUD」。
+
 也可以从 Forge 的「Mods」列表选中 **Bedwars Info HUD**，点 **Config** 进入同一个设置界面；
 「完成」或 `Esc` 会返回模组列表。
 
