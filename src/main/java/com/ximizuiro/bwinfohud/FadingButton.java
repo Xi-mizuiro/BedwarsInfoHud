@@ -12,6 +12,14 @@ import net.minecraft.client.renderer.GlStateManager;
  */
 public class FadingButton extends GuiButton {
 
+    /**
+     * FontRenderer treats alpha values below 4/255 as "no alpha supplied" and
+     * forces the text back to fully opaque. Stop drawing the label before that
+     * point; at 2% opacity the missing label is not visible, and this avoids a
+     * one-frame white flash at the end of the fade.
+     */
+    private static final float MIN_TEXT_ALPHA = 0.02F;
+
     private float alpha = 1.0F;
 
     public FadingButton(int id, int x, int y, int width, int height, String text) {
@@ -49,6 +57,10 @@ public class FadingButton extends GuiButton {
         this.drawTexturedModalRect(this.xPosition + this.width / 2, this.yPosition,
                 200 - this.width / 2, 46 + hoverState * 20, this.width / 2, this.height);
         this.mouseDragged(mc, mouseX, mouseY);
+
+        if (this.alpha < MIN_TEXT_ALPHA) {
+            return;
+        }
 
         int color = 14737632;
         if (this.packedFGColour != 0) {
