@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <sub>Lunar Client 1.8.9 游戏内设置界面 · 截图使用自定义字体包，实际字体随客户端设置变化</sub>
+  <sub>Lunar Client 1.8.9 游戏内设置界面</sub>
 </p>
 
 > **三步上手**：下载 jar → 放进 `mods` → 启动游戏，按 `H` 调布局。不需要动服务器。
@@ -47,8 +47,12 @@
 </p>
 
 <p align="center">
-  <sub>竖排 / 简称 / 自定义字体效果</sub>
+  <sub>竖排 / 简称</sub>
 </p>
+
+<blockquote align="center">
+  <sub>截图使用自定义字体包，实际字体随客户端设置变化</sub>
+</blockquote>
 
 <a id="display"></a>
 ## 显示内容
