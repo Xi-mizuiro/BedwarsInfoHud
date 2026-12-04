@@ -18,14 +18,6 @@
 
 </div>
 
-<p align="center">
-  <img src="docs/images/settings.png" width="860" alt="Bedwars Info HUD 设置界面">
-</p>
-
-<p align="center">
-  <sub>Lunar Client 1.8.9 游戏内设置界面</sub>
-</p>
-
 > **三步上手**：下载 jar → 放进 `mods` → 启动游戏，按 `H` 调布局。不需要动服务器。
 
 ---
@@ -57,6 +49,18 @@
 | **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
 | **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
 | **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 的 Forge 模组目录可直接加载。 |
+
+<p align="center">
+  <img src="docs/images/hud.png" width="75" alt="HUD 竖排简称效果">
+</p>
+
+<p align="center">
+  <sub>竖排 / 简称</sub>
+</p>
+
+<blockquote align="center">
+  <sub>截图使用自定义字体包，实际字体随客户端设置变化</sub>
+</blockquote>
 
 <a id="display"></a>
 ## 显示内容
@@ -148,16 +152,12 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 - 改动即时写入配置文件
 
 <p align="center">
-  <img src="docs/images/hud.png" width="75" alt="HUD 竖排简称效果">
+  <img src="docs/images/settings.png" width="860" alt="Bedwars Info HUD 设置界面">
 </p>
 
 <p align="center">
-  <sub>竖排 / 简称</sub>
+  <sub>Lunar Client 1.8.9 游戏内设置界面</sub>
 </p>
-
-<blockquote align="center">
-  <sub>截图使用自定义字体包，实际字体随客户端设置变化</sub>
-</blockquote>
 
 <a id="tracking"></a>
 ## 队伍升级追踪
