@@ -30,6 +30,22 @@
 
 ---
 
+<details>
+<summary><strong>目录</strong></summary>
+
+- [特性](#features)
+- [显示内容](#display)
+- [等级从哪里来](#sources)
+- [安装](#install)
+- [按键与设置](#keys)
+- [队伍升级追踪](#tracking)
+- [配置文件](#config)
+- [从源码构建](#build)
+- [已知限制](#limits)
+- [许可](#license)
+
+</details>
+
 <a id="features"></a>
 ## 特性
 
@@ -41,18 +57,6 @@
 | **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
 | **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
 | **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 的 Forge 模组目录可直接加载。 |
-
-<p align="center">
-  <img src="docs/images/hud.png" width="75" alt="HUD 竖排简称效果">
-</p>
-
-<p align="center">
-  <sub>竖排 / 简称</sub>
-</p>
-
-<blockquote align="center">
-  <sub>截图使用自定义字体包，实际字体随客户端设置变化</sub>
-</blockquote>
 
 <a id="display"></a>
 ## 显示内容
@@ -142,6 +146,18 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 - 重置全部设置（与「完成」并排）
 - 控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览
 - 改动即时写入配置文件
+
+<p align="center">
+  <img src="docs/images/hud.png" width="75" alt="HUD 竖排简称效果">
+</p>
+
+<p align="center">
+  <sub>竖排 / 简称</sub>
+</p>
+
+<blockquote align="center">
+  <sub>截图使用自定义字体包，实际字体随客户端设置变化</sub>
+</blockquote>
 
 <a id="tracking"></a>
 ## 队伍升级追踪
@@ -264,6 +280,7 @@ gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析�
 - 「洛花星雨」的提示已按实际文案内置（精致 / 高级 / 特级 / 无敌护甲、磨刀石、疯狂 / 癫狂矿工、铁 / 黄金 / 钻石 / 至尊熔炉），该服不会播报敌方购买。如果某些服务器把 **敌方** 购买也全服播报，排行榜数字会被敌方买高；遇到这种情况把 `/bwih dump` 的日志发我，我再加队伍过滤。
 - 显示的是 **你自己** 的装备与 **本队** 升级，不涉及其他玩家信息。
 
+<a id="license"></a>
 ## 许可
 
 [MIT License](LICENSE) © 2026 Xi_mizuiro
