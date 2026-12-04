@@ -2,7 +2,7 @@
 {
   "modid": "bwinfohud",
   "name": "Bedwars Info HUD",
-  "description": "§7快捷键：§e§lH§r 打开设置　§7HUD 开关：默认未绑定",
+  "description": "§7Keys: §e§lH§r Settings  |  §7HUD toggle: Unbound",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "",
