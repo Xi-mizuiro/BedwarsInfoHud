@@ -17,6 +17,7 @@ public class GuiHudSettings extends GuiScreen {
 
     private static final int PANEL_HEIGHT = 120;
     private static final long BUTTON_FADE_TIME_MS = 200L;
+    private static final float MIN_TEXT_ALPHA = 0.02F;
 
     private final HudConfig cfg;
     private final GuiScreen parent;
@@ -192,7 +193,7 @@ public class GuiHudSettings extends GuiScreen {
             }
         }
         drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.title"), width / 2, 12, 0xFFFFFF);
-        drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.rebind"), width / 2, 24, 0xA0A0A0);
+        drawFadingCenteredString(I18n.format("bwinfohud.gui.rebind"), width / 2, 24, 0xA0A0A0);
 
         List<HudText.Entry> entries = HudText.collect(mc.thePlayer, cfg);
         if (entries.isEmpty()) {
@@ -216,7 +217,7 @@ public class GuiHudSettings extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
 
         int hintY = Math.min(height - 12, panelTop + PANEL_HEIGHT + 8);
-        drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.hint"), width / 2, hintY, 0xA0A0A0);
+        drawFadingCenteredString(I18n.format("bwinfohud.gui.hint"), width / 2, hintY, 0xA0A0A0);
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         boolean hovered = isInside(mouseX, mouseY);
@@ -262,6 +263,22 @@ public class GuiHudSettings extends GuiScreen {
                 ((FadingButton) button).setAlpha(buttonAlpha);
             }
         }
+    }
+
+    /**
+     * Draws a hint line with the same fade as the buttons. FontRenderer treats
+     * alpha values below 4/255 as "no alpha supplied", so stop drawing before
+     * that point instead of letting the line snap back to opaque.
+     */
+    private void drawFadingCenteredString(String text, int x, int y, int color) {
+        if (buttonAlpha < MIN_TEXT_ALPHA) {
+            return;
+        }
+        int alpha = Math.max(4, Math.min(255, (int) (buttonAlpha * 255.0F)));
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFunc(770, 771);
+        drawCenteredString(fontRendererObj, text, x, y, (color & 0xFFFFFF) | (alpha << 24));
     }
 
     @Override
