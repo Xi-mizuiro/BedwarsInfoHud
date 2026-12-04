@@ -19,6 +19,7 @@ public class GuiHudSettings extends GuiScreen {
     private static final long BUTTON_FADE_TIME_MS = 200L;
 
     private final HudConfig cfg;
+    private final GuiScreen parent;
 
     private FadingButton btnEnabled;
     private FadingButton btnBackground;
@@ -47,6 +48,11 @@ public class GuiHudSettings extends GuiScreen {
     private long lastFadeNanos;
 
     public GuiHudSettings() {
+        this(null);
+    }
+
+    public GuiHudSettings(GuiScreen parent) {
+        this.parent = parent;
         this.cfg = BedwarsInfoHud.config;
     }
 
@@ -128,7 +134,7 @@ public class GuiHudSettings extends GuiScreen {
     protected void actionPerformed(GuiButton button) throws IOException {
         switch (button.id) {
             case 0:
-                mc.displayGuiScreen(null);
+                mc.displayGuiScreen(parent);
                 break;
             case 1:
                 cfg.enabled = !cfg.enabled;
@@ -321,6 +327,15 @@ public class GuiHudSettings extends GuiScreen {
             cfg.save();
         }
         super.mouseReleased(mouseX, mouseY, state);
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode == 1) {
+            mc.displayGuiScreen(parent);
+            return;
+        }
+        super.keyTyped(typedChar, keyCode);
     }
 
     @Override
