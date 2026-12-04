@@ -2,7 +2,7 @@
 {
   "modid": "bwinfohud",
   "name": "Bedwars Info HUD",
-  "description": "\u00a77Client Bedwars helper \u00a78[\u00a7e\u00a7lH\u00a7r\u00a78:Settings|HUD:Unbound]\u00a7r",
+  "description": "Client side Bedwars helper: shows the team protection tier, the sharpness tier of the held sword and, once detected, the mining and forge tiers. Tiers come from item enchantments, team upgrade chat and the sidebar scoreboard. [\u00a7e\u00a7lH\u00a7r:Settings|HUD:Unbound]",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "",
