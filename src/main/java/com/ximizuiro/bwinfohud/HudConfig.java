@@ -32,12 +32,12 @@ public class HudConfig {
     public boolean showForge = true;
     public boolean trackUpgrades = true;
     public boolean syncFromItems = true;
-    public int anchor = ANCHOR_TOP_LEFT;  // 0..3 corners, 4 = default vertical preset
+    public int anchor = ANCHOR_DEFAULT_VERTICAL;  // 0..3 corners, 4 = default vertical preset
     /** True once the player dragged the HUD by hand; the anchor button then reads "Custom". */
     public boolean customPosition = false;
-    public int layout = LAYOUT_HORIZONTAL;  // 0 = one row, 1 = one entry per line
-    public int offsetX = 4;
-    public int offsetY = 4;
+    public int layout = LAYOUT_VERTICAL;  // 0 = one row, 1 = one entry per line
+    public int offsetX = DEFAULT_VERTICAL_OFFSET_X;
+    public int offsetY = DEFAULT_VERTICAL_OFFSET_Y;
     public float scale = 1.0F;
 
     /** -1 = use the tracked value, >= 0 = forced level. */
@@ -84,14 +84,16 @@ public class HudConfig {
                 "Label style: 0 = Chinese, 1 = P / S / H / R, 2 = English");
         pShowMining = configuration.get("general", "showMining", true, "Show the mining (haste) tier once it is detected");
         pShowForge = configuration.get("general", "showForge", true, "Show the forge tier once it is detected");
-        pAnchor = configuration.get("general", "anchor", ANCHOR_TOP_LEFT,
+        pAnchor = configuration.get("general", "anchor", ANCHOR_DEFAULT_VERTICAL,
                 "0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right, 4 = default vertical preset");
         pCustomPosition = configuration.get("general", "customPosition", false,
                 "Set automatically after the HUD is dragged; the anchor label then reads Custom");
-        pLayout = configuration.get("general", "layout", LAYOUT_HORIZONTAL,
+        pLayout = configuration.get("general", "layout", LAYOUT_VERTICAL,
                 "0 = one horizontal row, 1 = vertical column");
-        pOffsetX = configuration.get("general", "offsetX", 4, "Horizontal offset from the anchored corner, in GUI pixels");
-        pOffsetY = configuration.get("general", "offsetY", 4, "Vertical offset from the anchored corner, in GUI pixels");
+        pOffsetX = configuration.get("general", "offsetX", DEFAULT_VERTICAL_OFFSET_X,
+                "Horizontal offset from the anchored corner, in GUI pixels");
+        pOffsetY = configuration.get("general", "offsetY", DEFAULT_VERTICAL_OFFSET_Y,
+                "Vertical offset from the anchored corner, in GUI pixels");
         pScale = configuration.get("general", "scale", 1.0D, "HUD scale, 0.3 - 3.0", 0.3D, 3.0D);
 
         pTrackUpgrades = configuration.get("tracking", "enabled", true,
@@ -139,11 +141,11 @@ public class HudConfig {
         showForge = true;
         trackUpgrades = true;
         syncFromItems = true;
-        anchor = ANCHOR_TOP_LEFT;
+        anchor = ANCHOR_DEFAULT_VERTICAL;
         customPosition = false;
-        layout = LAYOUT_HORIZONTAL;
-        offsetX = 4;
-        offsetY = 4;
+        layout = LAYOUT_VERTICAL;
+        offsetX = DEFAULT_VERTICAL_OFFSET_X;
+        offsetY = DEFAULT_VERTICAL_OFFSET_Y;
         scale = 1.0F;
         protectionOverride = -1;
         sharpnessOverride = -1;

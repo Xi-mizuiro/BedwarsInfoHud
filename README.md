@@ -148,7 +148,8 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 310 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
 - 开关背景、开关队伍升级追踪
-- 切换横排 / 竖排布局
+- 切换横排 / 竖排布局（默认竖排）
+- 默认锚点为「默认[竖排]」（625, 310）
 - 切换中文 / 简称 / English 标签
 - 设置界面文字跟随 Minecraft 语言，英文语言下自动显示英文菜单
 - 重置全部设置（与「完成」并排，3 秒内再点一次确认）
@@ -241,10 +242,10 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 | `labelStyle` | 0 | 标签样式：0 = 中文，1 = P / S / H / R，2 = English |
 | `showMining` | true | 检测到挖掘等级时显示 |
 | `showForge` | true | 检测到熔炉等级时显示 |
-| `anchor` | 0 | 0 左上 / 1 右上 / 2 左下 / 3 右下 / 4 默认[竖排]（625, 310） |
+| `anchor` | 4 | 0 左上 / 1 右上 / 2 左下 / 3 右下 / 4 默认[竖排]（625, 310） |
 | `customPosition` | false | 手动拖动过 HUD 后为 true，锚点按钮显示「自定义」 |
-| `layout` | 0 | 0 横排单行 / 1 竖排每项一行 |
-| `offsetX` / `offsetY` | 4 / 4 | 相对锚点的偏移（GUI 像素） |
+| `layout` | 1 | 0 横排单行 / 1 竖排每项一行 |
+| `offsetX` / `offsetY` | 625 / 310 | 相对锚点的偏移（GUI 像素） |
 | `scale` | 1.0 | 缩放 |
 | `tracking.enabled` | true | 聊天 / 计分板队伍升级追踪 |
 | `tracking.syncFromItems` | true | 用护甲 / 剑的实际附魔反向校正追踪等级 |

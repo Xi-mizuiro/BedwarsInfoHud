@@ -148,7 +148,8 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 310 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
 - Toggle the HUD background and team upgrade tracking.
-- Switch between horizontal and vertical layouts.
+- Switch between horizontal and vertical layouts (defaults to vertical).
+- Defaults to the **Default [Vertical]** anchor (625, 310).
 - Switch labels between Chinese, Short and English.
 - The settings screen follows Minecraft's language; English displays the English menu.
 - Reset all settings (next to **Done**, with a second-click confirmation within 3 seconds).
@@ -241,10 +242,10 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `labelStyle` | 0 | Label style: 0 = Chinese, 1 = P / S / H / R, 2 = English |
 | `showMining` | true | Show the mining tier once detected |
 | `showForge` | true | Show the forge tier once detected |
-| `anchor` | 0 | 0 top left / 1 top right / 2 bottom left / 3 bottom right / 4 Default [Vertical] (625, 310) |
+| `anchor` | 4 | 0 top left / 1 top right / 2 bottom left / 3 bottom right / 4 Default [Vertical] (625, 310) |
 | `customPosition` | false | True after the HUD is dragged; the anchor button then shows "Custom" |
-| `layout` | 0 | 0 one horizontal row / 1 one entry per line |
-| `offsetX` / `offsetY` | 4 / 4 | Offset from the anchor, in GUI pixels |
+| `layout` | 1 | 0 one horizontal row / 1 one entry per line |
+| `offsetX` / `offsetY` | 625 / 310 | Offset from the anchor, in GUI pixels |
 | `scale` | 1.0 | HUD scale |
 | `tracking.enabled` | true | Chat / sidebar team upgrade tracking |
 | `tracking.syncFromItems` | true | Cross-check tracked tiers against real armor / sword enchantments |
