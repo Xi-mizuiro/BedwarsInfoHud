@@ -11,7 +11,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v1.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.7) &nbsp;·&nbsp;
+[**下载 v1.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.6) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -125,8 +125,8 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.8.9-1.2.7.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-1.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.6/BedwarsInfoHud-1.8.9-1.2.6.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.6/BedwarsInfoHud-1.12.2-1.2.6.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 两个版本功能一致。Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需要单独安装 Forge。
 
@@ -268,7 +268,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.7.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.6.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 
@@ -276,7 +276,7 @@ gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-1.2.7.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-1.2.6.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 
