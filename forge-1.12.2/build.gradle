@@ -45,6 +45,11 @@ processResources {
     }
 }
 
+// ForgeGradle 2.3 can leave the plain MCP-name jar in build/libs when jar is
+// considered up-to-date while reobfJar is not. Always reobf after packaging so
+// the file installed into a production client is the obfuscated jar.
+jar.finalizedBy reobfJar
+
 task smokeTest(type: JavaExec, dependsOn: 'testClasses') {
     classpath = sourceSets.test.runtimeClasspath
     main = 'com.ximizuiro.bwinfohud.SmokeTest'
