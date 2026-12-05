@@ -1,0 +1,35 @@
+package com.ximizuiro.bwinfohud;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraftforge.fml.client.IModGuiFactory;
+
+import java.util.Collections;
+import java.util.Set;
+
+/**
+ * Hooks the normal Forge mod list "Config" button to the same settings screen
+ * that the H key and /bwih open.
+ */
+public class GuiFactory implements IModGuiFactory {
+
+    @Override
+    public void initialize(Minecraft minecraftInstance) {
+        // Nothing to initialise.
+    }
+
+    @Override
+    public boolean hasConfigGui() {
+        return true;
+    }
+
+    @Override
+    public GuiScreen createConfigGui(GuiScreen parentScreen) {
+        return new GuiHudSettings(parentScreen);
+    }
+
+    @Override
+    public Set<RuntimeOptionCategoryElement> runtimeGuiCategories() {
+        return Collections.emptySet();
+    }
+}

@@ -1,0 +1,51 @@
+buildscript {
+    repositories {
+        maven { url = "https://maven.minecraftforge.net/" }
+        maven { url = "https://repo1.maven.org/maven2/" }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = "1.2.6"
+group = "com.ximizuiro.bwinfohud"
+archivesBaseName = "BedwarsInfoHud-1.12.2"
+
+sourceCompatibility = '1.8'
+targetCompatibility = '1.8'
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    version = "1.12.2-14.23.5.2847"
+    runDir = "run"
+    mappings = "stable_39"
+}
+
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property "version", project.version
+    inputs.property "mcversion", "1.12.2"
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        filter { line ->
+            line.replace('${version}', project.version)
+                    .replace('${mcversion}', "1.12.2")
+        }
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
+
+task smokeTest(type: JavaExec, dependsOn: 'testClasses') {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'com.ximizuiro.bwinfohud.SmokeTest'
+}
