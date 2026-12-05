@@ -49,8 +49,8 @@ public class HudRenderer {
         if (mc.gameSettings == null || mc.gameSettings.hideGUI) {
             return;
         }
-        // The settings screen draws its own preview.
-        if (mc.currentScreen instanceof GuiHudSettings) {
+        // The settings / debug screens draw their own preview.
+        if (mc.currentScreen instanceof GuiHudSettings || mc.currentScreen instanceof GuiHudDebug) {
             return;
         }
 
@@ -60,8 +60,8 @@ public class HudRenderer {
         }
 
         boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
-        int textWidth = measureWidth(mc.fontRendererObj, entries, vertical);
-        int lineCount = vertical ? entries.size() : 1;
+        float textWidth = contentWidth(mc.fontRendererObj, entries, vertical);
+        float lineCount = vertical ? visibleLineCount(entries) : 1.0F;
 
         int[] box = geometry(event.resolution, cfg, textWidth, lineCount);
         drawEntries(mc.fontRendererObj, cfg, entries, box[0], box[1], textWidth);
@@ -85,7 +85,7 @@ public class HudRenderer {
     /**
      * @return x, y of the padded box, its scaled width / height and the unscaled padding.
      */
-    public static int[] geometry(ScaledResolution resolution, HudConfig cfg, int textWidth, int lineCount) {
+    public static int[] geometry(ScaledResolution resolution, HudConfig cfg, float textWidth, float lineCount) {
         float scale = cfg.scale;
         int pad = cfg.background ? PADDING : 0;
         // The padding is drawn inside the scaled matrix, so it grows with the HUD.
@@ -139,6 +139,51 @@ public class HudRenderer {
         return total;
     }
 
+    /**
+     * Width used by the panel and the horizontal hit box. Horizontal rows grow
+     * from the left edge of the new entry, so the box follows the animated
+     * layout instead of snapping to the final width.
+     */
+    public static float contentWidth(FontRenderer fontRenderer, List<HudText.Entry> entries, boolean vertical) {
+        if (vertical) {
+            return measureWidth(fontRenderer, entries, true);
+        }
+        if (entries == null || entries.isEmpty()) {
+            return 0.0F;
+        }
+        int gap = fontRenderer.getStringWidth(ENTRY_GAP);
+        float cursor = 0.0F;
+        float maxRight = 0.0F;
+        for (int i = 0; i < entries.size(); i++) {
+            HudText.Entry entry = entries.get(i);
+            float reveal = Math.max(0.0F, Math.min(1.0F, entry.reveal));
+            if (i > 0) {
+                cursor += gap * reveal;
+            }
+            int width = entryWidth(fontRenderer, entry);
+            float drawX = cursor - (1.0F - reveal) * width;
+            if (reveal > 0.001F) {
+                maxRight = Math.max(maxRight, drawX + width);
+            }
+            cursor += width * reveal;
+        }
+        return maxRight;
+    }
+
+    /**
+     * Fractional line count so Mining / Forge can grow or collapse the panel
+     * while their rows fade and slide into place.
+     */
+    public static float visibleLineCount(List<HudText.Entry> entries) {
+        float total = 0.0F;
+        if (entries != null) {
+            for (HudText.Entry entry : entries) {
+                total += entry.reveal;
+            }
+        }
+        return total;
+    }
+
     private static int entryWidth(FontRenderer fontRenderer, HudText.Entry entry) {
         HudAnimator.Frame frame = HudAnimator.frame(entry.type);
         int labelWidth = fontRenderer.getStringWidth(entry.label + " ");
@@ -151,24 +196,25 @@ public class HudRenderer {
      * Draws all entries. (x, y) is the top left corner of the padded box.
      */
     public static void drawEntries(FontRenderer fontRenderer, HudConfig cfg, List<HudText.Entry> entries,
-                                   int x, int y, int textWidth) {
+                                   int x, int y, float textWidth) {
         if (entries == null || entries.isEmpty()) {
             return;
         }
         boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
         float scale = cfg.scale;
         int pad = cfg.background ? PADDING : 0;
-        int lineCount = vertical ? entries.size() : 1;
-        int height = lineCount * LINE_HEIGHT;
+        float visibleLines = vertical ? visibleLineCount(entries) : 1.0F;
+        int height = Math.round(visibleLines * LINE_HEIGHT);
+        int boxTextWidth = Math.round(textWidth);
 
         GlStateManager.pushMatrix();
         GlStateManager.translate((float) x + pad * scale, (float) y + pad * scale, 0.0F);
         GlStateManager.scale(scale, scale, 1.0F);
 
         if (cfg.background) {
-            Gui.drawRect(-pad, -pad, textWidth + pad, height + pad, 0x60101010);
-            Gui.drawRect(-pad, -pad, textWidth + pad, -pad + 1, 0x35FFFFFF);
-            Gui.drawRect(-pad, height + pad - 1, textWidth + pad, height + pad, 0x35FFFFFF);
+            Gui.drawRect(-pad, -pad, boxTextWidth + pad, height + pad, 0x60101010);
+            Gui.drawRect(-pad, -pad, boxTextWidth + pad, -pad + 1, 0x35FFFFFF);
+            Gui.drawRect(-pad, height + pad - 1, boxTextWidth + pad, height + pad, 0x35FFFFFF);
         }
 
         // Alpha blended text is required for the cross fade.
@@ -176,18 +222,28 @@ public class HudRenderer {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 
         if (vertical) {
+            // Use the cumulative reveal instead of the list index. When Mining
+            // is inserted before an already visible Forge, this makes the Forge
+            // row slide down together with Mining's entrance instead of jumping
+            // to its new row immediately.
+            float lineOffset = 0.0F;
             for (int i = 0; i < entries.size(); i++) {
-                drawEntry(fontRenderer, entries.get(i), 0, i * LINE_HEIGHT);
+                HudText.Entry entry = entries.get(i);
+                drawEntry(fontRenderer, entry, 0, Math.round(lineOffset * LINE_HEIGHT), entry.reveal, true);
+                lineOffset += entry.reveal;
             }
         } else {
             int gap = fontRenderer.getStringWidth(ENTRY_GAP);
-            int cursor = 0;
+            float cursor = 0.0F;
             for (int i = 0; i < entries.size(); i++) {
+                HudText.Entry entry = entries.get(i);
                 if (i > 0) {
-                    cursor += gap;
+                    cursor += gap * entry.reveal;
                 }
-                drawEntry(fontRenderer, entries.get(i), cursor, 0);
-                cursor += entryWidth(fontRenderer, entries.get(i));
+                int width = entryWidth(fontRenderer, entry);
+                int drawX = Math.round(cursor - (1.0F - entry.reveal) * width);
+                drawEntry(fontRenderer, entry, drawX, 0, entry.reveal, false);
+                cursor += width * entry.reveal;
             }
         }
 
@@ -195,15 +251,21 @@ public class HudRenderer {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private static void drawEntry(FontRenderer fontRenderer, HudText.Entry entry, int x, int y) {
+    private static void drawEntry(FontRenderer fontRenderer, HudText.Entry entry, int x, int y,
+                                  float reveal, boolean vertical) {
+        if (reveal <= 0.001F) {
+            return;
+        }
+        int drawY = vertical ? y + Math.round((1.0F - reveal) * -LINE_HEIGHT) : y;
+        int rowAlpha = clampAlpha(Math.round(reveal * 255.0F));
         String label = entry.label + " ";
-        fontRenderer.drawStringWithShadow(label, x, y, 0xFFAAAAAA);
+        fontRenderer.drawStringWithShadow(label, x, drawY, rowAlpha << 24 | 0xAAAAAA);
         int digitX = x + fontRenderer.getStringWidth(label);
 
         HudAnimator.Frame frame = HudAnimator.frame(entry.type);
         if (!frame.animating) {
-            fontRenderer.drawStringWithShadow(Integer.toString(frame.to), digitX, y,
-                    0xFF000000 | HudText.rgbForLevel(frame.to));
+            fontRenderer.drawStringWithShadow(Integer.toString(frame.to), digitX, drawY,
+                    rowAlpha << 24 | HudText.rgbForLevel(frame.to));
             return;
         }
 
@@ -212,8 +274,8 @@ public class HudRenderer {
         t = t * t * (3.0F - 2.0F * t);
         int oldX = Math.round(digitX - SLIDE_PX * t);
         int newX = Math.round(digitX + SLIDE_PX * (1.0F - t));
-        int oldAlpha = clampAlpha(Math.round((1.0F - t) * 255.0F));
-        int newAlpha = clampAlpha(Math.round(t * 255.0F));
+        int oldAlpha = clampAlpha(Math.round((1.0F - t) * reveal * 255.0F));
+        int newAlpha = clampAlpha(Math.round(t * reveal * 255.0F));
 
         // Mining / forge are hidden at 0, so their 0 is not a visible state:
         // fade the first real digit in, and fade the last one out, without
@@ -221,11 +283,11 @@ public class HudRenderer {
         boolean zeroEdge = entry.type == UpgradeParser.Type.MINING
                 || entry.type == UpgradeParser.Type.FORGE;
         if (!(zeroEdge && frame.from == 0)) {
-            fontRenderer.drawStringWithShadow(Integer.toString(frame.from), oldX, y,
+            fontRenderer.drawStringWithShadow(Integer.toString(frame.from), oldX, drawY,
                     oldAlpha << 24 | HudText.rgbForLevel(frame.from));
         }
         if (!(zeroEdge && frame.to == 0)) {
-            fontRenderer.drawStringWithShadow(Integer.toString(frame.to), newX, y,
+            fontRenderer.drawStringWithShadow(Integer.toString(frame.to), newX, drawY,
                     newAlpha << 24 | HudText.rgbForLevel(frame.to));
         }
     }

@@ -86,6 +86,7 @@ public class SmokeTest {
         failures += labelStyleTests();
         failures += languageTests();
         failures += animatorTests();
+        failures += debugTests();
         failures += sliderTests();
         failures += anchorTests();
 
@@ -102,16 +103,23 @@ public class SmokeTest {
         failures += check("anchor 2 left", 7, HudRenderer.anchorX(2, 800, 100, 3, 4));
         failures += check("anchor 3 right", 693, HudRenderer.anchorX(3, 800, 100, 3, 4));
         failures += check("anchor 4 left", 7, HudRenderer.anchorX(4, 800, 100, 3, 4));
+        failures += check("anchor 5 left", 7, HudRenderer.anchorX(5, 800, 100, 3, 4));
         failures += check("anchor 0 top", 7, HudRenderer.anchorY(0, 600, 20, 3, 4));
         failures += check("anchor 1 top", 7, HudRenderer.anchorY(1, 600, 20, 3, 4));
         failures += check("anchor 2 bottom", 573, HudRenderer.anchorY(2, 600, 20, 3, 4));
         failures += check("anchor 3 bottom", 573, HudRenderer.anchorY(3, 600, 20, 3, 4));
         failures += check("anchor 4 top", 7, HudRenderer.anchorY(4, 600, 20, 3, 4));
+        failures += check("anchor 5 top", 7, HudRenderer.anchorY(5, 600, 20, 3, 4));
         failures += check("anchor 4 is not right", 0, HudRenderer.isRight(4) ? 1 : 0);
         failures += check("anchor 4 is not bottom", 0, HudRenderer.isBottom(4) ? 1 : 0);
+        failures += check("anchor 5 is not right", 0, HudRenderer.isRight(5) ? 1 : 0);
+        failures += check("anchor 5 is not bottom", 0, HudRenderer.isBottom(5) ? 1 : 0);
         failures += check("default vertical anchor id", 4, HudConfig.ANCHOR_DEFAULT_VERTICAL);
         failures += check("default vertical x", 625, HudConfig.DEFAULT_VERTICAL_OFFSET_X);
         failures += check("default vertical y", 310, HudConfig.DEFAULT_VERTICAL_OFFSET_Y);
+        failures += check("default horizontal anchor id", 5, HudConfig.ANCHOR_DEFAULT_HORIZONTAL);
+        failures += check("default horizontal x", 332, HudConfig.DEFAULT_HORIZONTAL_OFFSET_X);
+        failures += check("default horizontal y", 352, HudConfig.DEFAULT_HORIZONTAL_OFFSET_Y);
         return failures;
     }
 
@@ -173,6 +181,7 @@ public class SmokeTest {
                 "bwinfohud.gui.anchor.2",
                 "bwinfohud.gui.anchor.3",
                 "bwinfohud.gui.anchor.4",
+                "bwinfohud.gui.anchor.5",
                 "bwinfohud.gui.anchor.custom",
                 "bwinfohud.gui.labels",
                 "bwinfohud.gui.labels.chinese",
@@ -291,6 +300,27 @@ public class SmokeTest {
         frame = HudAnimator.frame(UpgradeParser.Type.PROTECTION, 250L);
         failures += check("retarget settles on new target", 2, frame.to);
         failures += check("retarget stops", 0, frame.animating ? 1 : 0);
+
+        // Mining / Forge rows fade and slide in with the first 0 -> 1 step.
+        HudAnimator.reset();
+        HudAnimator.setTarget(UpgradeParser.Type.MINING, 0, 0L);
+        HudAnimator.setTarget(UpgradeParser.Type.MINING, 1, 0L);
+        failures += checkFloat("row reveal starts hidden", 0.0F,
+                HudAnimator.reveal(UpgradeParser.Type.MINING, 0L));
+        failures += checkFloat("row reveal halfway", 0.5F,
+                HudAnimator.reveal(UpgradeParser.Type.MINING, 125L));
+        failures += checkFloat("row reveal fully visible", 1.0F,
+                HudAnimator.reveal(UpgradeParser.Type.MINING, 250L));
+
+        HudAnimator.setTarget(UpgradeParser.Type.MINING, 0, 250L);
+        failures += checkFloat("row exit starts visible", 1.0F,
+                HudAnimator.reveal(UpgradeParser.Type.MINING, 250L));
+        failures += checkFloat("row exit halfway", 0.5F,
+                HudAnimator.reveal(UpgradeParser.Type.MINING, 375L));
+        failures += checkFloat("row exit hidden", 0.0F,
+                HudAnimator.reveal(UpgradeParser.Type.MINING, 500L));
+        failures += check("row exit stops", 0,
+                HudAnimator.isAnimating(UpgradeParser.Type.MINING, 500L) ? 1 : 0);
         return failures;
     }
 
@@ -304,6 +334,29 @@ public class SmokeTest {
         failures += check("vertical keeps order", 1,
                 "C".equals(HudText.layout(entries, true).get(2)) ? 1 : 0);
         failures += check("empty layout", 0, HudText.layout(new java.util.ArrayList<String>(), true).size());
+        return failures;
+    }
+
+    private static int debugTests() {
+        int failures = 0;
+        HudDebug.begin();
+        failures += check("debug active", 1, HudDebug.isActive() ? 1 : 0);
+        failures += check("debug starts at zero", 0,
+                HudDebug.level(UpgradeParser.Type.PROTECTION));
+        HudDebug.setLevel(UpgradeParser.Type.PROTECTION, 5);
+        failures += check("debug set level", 5,
+                HudDebug.level(UpgradeParser.Type.PROTECTION));
+        HudDebug.adjust(UpgradeParser.Type.PROTECTION, -2);
+        failures += check("debug adjust down", 3,
+                HudDebug.level(UpgradeParser.Type.PROTECTION));
+        HudDebug.adjust(UpgradeParser.Type.PROTECTION, 99);
+        failures += check("debug clamps high", HudDebug.MAX_LEVEL,
+                HudDebug.level(UpgradeParser.Type.PROTECTION));
+        HudDebug.reset();
+        failures += check("debug reset", 0,
+                HudDebug.level(UpgradeParser.Type.PROTECTION));
+        HudDebug.end();
+        failures += check("debug inactive", 0, HudDebug.isActive() ? 1 : 0);
         return failures;
     }
 

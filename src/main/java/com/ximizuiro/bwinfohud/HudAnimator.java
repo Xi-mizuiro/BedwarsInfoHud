@@ -101,6 +101,38 @@ public final class HudAnimator {
         return state.animating;
     }
 
+    /**
+     * Row visibility for Mining / Forge. These rows are hidden at level 0, so
+     * the first 0 -> 1 step doubles as their entrance animation. Other rows are
+     * always fully visible.
+     */
+    public static float reveal(UpgradeParser.Type type) {
+        return reveal(type, now());
+    }
+
+    public static synchronized float reveal(UpgradeParser.Type type, long now) {
+        if (type != UpgradeParser.Type.MINING && type != UpgradeParser.Type.FORGE) {
+            return 1.0F;
+        }
+        State state = state(type);
+        advance(state, now);
+        if (!state.animating) {
+            // A settled Mining / Forge row at level 0 is not visible; level > 0
+            // is fully visible. (The row is normally omitted at 0 anyway.)
+            return state.to == 0 ? 0.0F : 1.0F;
+        }
+        float progress = (now - state.start) / (float) DURATION_MS;
+        progress = Math.max(0.0F, Math.min(1.0F, progress));
+        float eased = smooth(progress);
+        if (state.from == 0) {
+            return eased;
+        }
+        if (state.to == 0) {
+            return 1.0F - eased;
+        }
+        return 1.0F;
+    }
+
     /** Drops every state; the next values snap instead of animating. */
     public static synchronized void reset() {
         for (State state : STATES.values()) {
@@ -124,6 +156,10 @@ public final class HudAnimator {
         state.to = level;
         state.start = now;
         state.animating = true;
+    }
+
+    private static float smooth(float progress) {
+        return progress * progress * (3.0F - 2.0F * progress);
     }
 
     private static void advance(State state, long now) {

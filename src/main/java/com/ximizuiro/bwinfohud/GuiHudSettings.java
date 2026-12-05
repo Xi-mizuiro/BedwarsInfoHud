@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
@@ -142,7 +143,7 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.tracking", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.tracking", state(false)));
 
-        for (int anchor = HudConfig.ANCHOR_TOP_LEFT; anchor <= HudConfig.ANCHOR_DEFAULT_VERTICAL; anchor++) {
+        for (int anchor = HudConfig.ANCHOR_TOP_LEFT; anchor <= HudConfig.ANCHOR_DEFAULT_HORIZONTAL; anchor++) {
             max = Math.max(max, buttonLabelWidth("bwinfohud.gui.anchor",
                     I18n.format("bwinfohud.gui.anchor." + anchor)));
         }
@@ -204,12 +205,16 @@ public class GuiHudSettings extends GuiScreen {
             case 3:
                 // Snap to the chosen preset: keeping old offsets made the label and
                 // the visible position disagree after the HUD had been dragged.
-                cfg.anchor = (cfg.anchor + 1) % (HudConfig.ANCHOR_DEFAULT_VERTICAL + 1);
+                cfg.anchor = (cfg.anchor + 1) % (HudConfig.ANCHOR_DEFAULT_HORIZONTAL + 1);
                 cfg.customPosition = false;
                 if (cfg.anchor == HudConfig.ANCHOR_DEFAULT_VERTICAL) {
                     cfg.layout = HudConfig.LAYOUT_VERTICAL;
                     cfg.offsetX = HudConfig.DEFAULT_VERTICAL_OFFSET_X;
                     cfg.offsetY = HudConfig.DEFAULT_VERTICAL_OFFSET_Y;
+                } else if (cfg.anchor == HudConfig.ANCHOR_DEFAULT_HORIZONTAL) {
+                    cfg.layout = HudConfig.LAYOUT_HORIZONTAL;
+                    cfg.offsetX = HudConfig.DEFAULT_HORIZONTAL_OFFSET_X;
+                    cfg.offsetY = HudConfig.DEFAULT_HORIZONTAL_OFFSET_Y;
                 } else {
                     cfg.offsetX = 4;
                     cfg.offsetY = 4;
@@ -273,8 +278,8 @@ public class GuiHudSettings extends GuiScreen {
         }
 
         boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
-        int textWidth = HudRenderer.measureWidth(fontRendererObj, entries, vertical);
-        int lineCount = vertical ? entries.size() : 1;
+        float textWidth = HudRenderer.contentWidth(fontRendererObj, entries, vertical);
+        float lineCount = vertical ? HudRenderer.visibleLineCount(entries) : 1.0F;
 
         ScaledResolution resolution = new ScaledResolution(mc);
         int[] box = HudRenderer.geometry(resolution, cfg, textWidth, lineCount);
@@ -306,10 +311,14 @@ public class GuiHudSettings extends GuiScreen {
     }
 
     private boolean isOverResetButton(int mouseX, int mouseY) {
-        return btnReset != null
-                && mouseX >= btnReset.xPosition && mouseY >= btnReset.yPosition
-                && mouseX < btnReset.xPosition + btnReset.width
-                && mouseY < btnReset.yPosition + btnReset.height;
+        return isOverButton(btnReset, mouseX, mouseY);
+    }
+
+    private boolean isOverButton(GuiButton button, int mouseX, int mouseY) {
+        return button != null
+                && mouseX >= button.xPosition && mouseY >= button.yPosition
+                && mouseX < button.xPosition + button.width
+                && mouseY < button.yPosition + button.height;
     }
 
     private void updateButtonFade() {
@@ -369,6 +378,12 @@ public class GuiHudSettings extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        // Hidden developer entry point: Shift + right click the Done button.
+        if (mouseButton == 1 && buttonAlpha >= 0.95F && isShiftDown()
+                && isOverButton(btnDone, mouseX, mouseY)) {
+            mc.displayGuiScreen(new GuiHudDebug(this));
+            return;
+        }
         if (resetPending && mouseButton == 0 && !isOverResetButton(mouseX, mouseY)) {
             resetPending = false;
             updateLabels();
@@ -390,6 +405,10 @@ public class GuiHudSettings extends GuiScreen {
             return;
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    private static boolean isShiftDown() {
+        return Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
     }
 
     @Override

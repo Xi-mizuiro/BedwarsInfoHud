@@ -27,39 +27,57 @@ public final class HudText {
         public final UpgradeParser.Type type;
         public final String label;
         public final int level;
+        /** 0..1 row visibility; Mining / Forge animate this while appearing. */
+        public final float reveal;
 
-        Entry(UpgradeParser.Type type, String label, int level) {
+        Entry(UpgradeParser.Type type, String label, int level, float reveal) {
             this.type = type;
             this.label = label;
             this.level = level;
+            this.reveal = reveal;
         }
     }
 
     public static List<Entry> collect(EntityPlayerSP player, HudConfig cfg) {
         List<Entry> entries = new ArrayList<Entry>();
-        if (player == null || player.inventory == null) {
-            return entries;
-        }
+        boolean debug = HudDebug.isActive();
+        int protection;
+        int sharpness;
+        int mining;
+        int forge;
 
-        int itemProtection = 0;
-        ItemStack[] armor = player.inventory.armorInventory;
-        for (int i = 0; i < 4 && i < armor.length; i++) {
-            itemProtection = Math.max(itemProtection, EnchantScanner.protection(armor[i]));
-        }
-        int itemSharpness = EnchantScanner.sharpness(player.getHeldItem());
+        if (debug) {
+            // The debug screen supplies all four rows itself. This also keeps
+            // item enchantments and live tracker values out of the test preview.
+            protection = HudDebug.level(UpgradeParser.Type.PROTECTION);
+            sharpness = HudDebug.level(UpgradeParser.Type.SHARPNESS);
+            mining = HudDebug.level(UpgradeParser.Type.MINING);
+            forge = HudDebug.level(UpgradeParser.Type.FORGE);
+        } else {
+            if (player == null || player.inventory == null) {
+                return entries;
+            }
 
-        // Cross check: the real enchantment on the gear is physical evidence.
-        // If a purchase message was missed, these calls raise the tracked tier
-        // so the HUD (and /bwih status) stay in sync with what you actually wear.
-        if (cfg.trackUpgrades && cfg.syncFromItems) {
-            UpgradeTracker.observe(UpgradeParser.Type.PROTECTION, itemProtection);
-            UpgradeTracker.observe(UpgradeParser.Type.SHARPNESS, itemSharpness);
-        }
+            int itemProtection = 0;
+            ItemStack[] armor = player.inventory.armorInventory;
+            for (int i = 0; i < 4 && i < armor.length; i++) {
+                itemProtection = Math.max(itemProtection, EnchantScanner.protection(armor[i]));
+            }
+            int itemSharpness = EnchantScanner.sharpness(player.getHeldItem());
 
-        int protection = Math.max(itemProtection, UpgradeTracker.get(UpgradeParser.Type.PROTECTION));
-        int sharpness = Math.max(itemSharpness, UpgradeTracker.get(UpgradeParser.Type.SHARPNESS));
-        int mining = UpgradeTracker.get(UpgradeParser.Type.MINING);
-        int forge = UpgradeTracker.get(UpgradeParser.Type.FORGE);
+            // Cross check: the real enchantment on the gear is physical evidence.
+            // If a purchase message was missed, these calls raise the tracked tier
+            // so the HUD (and /bwih status) stay in sync with what you actually wear.
+            if (cfg.trackUpgrades && cfg.syncFromItems) {
+                UpgradeTracker.observe(UpgradeParser.Type.PROTECTION, itemProtection);
+                UpgradeTracker.observe(UpgradeParser.Type.SHARPNESS, itemSharpness);
+            }
+
+            protection = Math.max(itemProtection, UpgradeTracker.get(UpgradeParser.Type.PROTECTION));
+            sharpness = Math.max(itemSharpness, UpgradeTracker.get(UpgradeParser.Type.SHARPNESS));
+            mining = UpgradeTracker.get(UpgradeParser.Type.MINING);
+            forge = UpgradeTracker.get(UpgradeParser.Type.FORGE);
+        }
 
         // Register every target before deciding visibility: mining / forge keep
         // rendering while a fade out is still in progress.
@@ -68,13 +86,15 @@ public final class HudText {
         HudAnimator.setTarget(UpgradeParser.Type.MINING, mining);
         HudAnimator.setTarget(UpgradeParser.Type.FORGE, forge);
 
-        entries.add(new Entry(UpgradeParser.Type.PROTECTION, label(cfg, "bwinfohud.prot"), protection));
-        entries.add(new Entry(UpgradeParser.Type.SHARPNESS, label(cfg, "bwinfohud.sharp"), sharpness));
-        if (cfg.showMining && (mining > 0 || HudAnimator.isAnimating(UpgradeParser.Type.MINING))) {
-            entries.add(new Entry(UpgradeParser.Type.MINING, label(cfg, "bwinfohud.mining"), mining));
+        entries.add(new Entry(UpgradeParser.Type.PROTECTION, label(cfg, "bwinfohud.prot"), protection, 1.0F));
+        entries.add(new Entry(UpgradeParser.Type.SHARPNESS, label(cfg, "bwinfohud.sharp"), sharpness, 1.0F));
+        if ((debug || cfg.showMining) && (mining > 0 || HudAnimator.isAnimating(UpgradeParser.Type.MINING))) {
+            entries.add(new Entry(UpgradeParser.Type.MINING, label(cfg, "bwinfohud.mining"),
+                    mining, HudAnimator.reveal(UpgradeParser.Type.MINING)));
         }
-        if (cfg.showForge && (forge > 0 || HudAnimator.isAnimating(UpgradeParser.Type.FORGE))) {
-            entries.add(new Entry(UpgradeParser.Type.FORGE, label(cfg, "bwinfohud.forge"), forge));
+        if ((debug || cfg.showForge) && (forge > 0 || HudAnimator.isAnimating(UpgradeParser.Type.FORGE))) {
+            entries.add(new Entry(UpgradeParser.Type.FORGE, label(cfg, "bwinfohud.forge"),
+                    forge, HudAnimator.reveal(UpgradeParser.Type.FORGE)));
         }
         return entries;
     }
@@ -86,8 +106,8 @@ public final class HudText {
         HudAnimator.setTarget(UpgradeParser.Type.PROTECTION, 2);
         HudAnimator.setTarget(UpgradeParser.Type.SHARPNESS, 1);
         List<Entry> entries = new ArrayList<Entry>();
-        entries.add(new Entry(UpgradeParser.Type.PROTECTION, label(cfg, "bwinfohud.prot"), 2));
-        entries.add(new Entry(UpgradeParser.Type.SHARPNESS, label(cfg, "bwinfohud.sharp"), 1));
+        entries.add(new Entry(UpgradeParser.Type.PROTECTION, label(cfg, "bwinfohud.prot"), 2, 1.0F));
+        entries.add(new Entry(UpgradeParser.Type.SHARPNESS, label(cfg, "bwinfohud.sharp"), 1, 1.0F));
         return entries;
     }
 
