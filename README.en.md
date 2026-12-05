@@ -9,7 +9,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v1.2.5**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.5) &nbsp;·&nbsp;
+[**Download v1.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.6) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Tracking](#tracking) &nbsp;·&nbsp;
@@ -121,7 +121,7 @@ This behavior is controlled by `tracking.syncFromItems` (enabled by default).
 <a id="install"></a>
 ## Install
 
-Download [**BedwarsInfoHud-1.8.9-1.2.5.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.5/BedwarsInfoHud-1.8.9-1.2.5.jar), put it in the matching folder and restart the client:
+Download [**BedwarsInfoHud-1.8.9-1.2.6.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.6/BedwarsInfoHud-1.8.9-1.2.6.jar), put it in the matching folder and restart the client:
 
 | Client | Folder |
 |---|---|
@@ -144,8 +144,9 @@ You can also select **Bedwars Info HUD** in Forge's **Mods** list and click **Co
 
 The settings screen supports:
 
-- Drag the preview to move the HUD. After dragging, the anchor button shows **Custom**; click it again to cycle through five presets: Top Left → Top Right → Bottom Left → Bottom Right → Default [Vertical].
+- Drag the preview to move the HUD. After dragging, the anchor button shows **Custom**; click it again to cycle through six presets: Top Left → Top Right → Bottom Left → Bottom Right → Default [Vertical] → Default [Horizontal].
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 310 position.
+- **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
@@ -242,7 +243,7 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `labelStyle` | 0 | Label style: 0 = Chinese, 1 = P / S / H / R, 2 = English |
 | `showMining` | true | Show the mining tier once detected |
 | `showForge` | true | Show the forge tier once detected |
-| `anchor` | 4 | 0 top left / 1 top right / 2 bottom left / 3 bottom right / 4 Default [Vertical] (625, 310) |
+| `anchor` | 4 | 0 top left / 1 top right / 2 bottom left / 3 bottom right / 4 Default [Vertical] (625, 310) / 5 Default [Horizontal] (332, 352) |
 | `customPosition` | false | True after the HUD is dragged; the anchor button then shows "Custom" |
 | `layout` | 1 | 0 one horizontal row / 1 one entry per line |
 | `offsetX` / `offsetY` | 625 / 310 | Offset from the anchor, in GUI pixels |
@@ -263,7 +264,7 @@ Requires **JDK 8** and **Gradle 2.14** (1.8.9 only supports ForgeGradle 2.1; For
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.2.5.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.2.6.jar
 gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
 ```
 

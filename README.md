@@ -11,7 +11,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v1.2.5**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.5) &nbsp;·&nbsp;
+[**下载 v1.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.6) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -121,7 +121,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="install"></a>
 ## 安装
 
-下载 [**BedwarsInfoHud-1.8.9-1.2.5.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.5/BedwarsInfoHud-1.8.9-1.2.5.jar)，放进对应目录，重启客户端：
+下载 [**BedwarsInfoHud-1.8.9-1.2.6.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.6/BedwarsInfoHud-1.8.9-1.2.6.jar)，放进对应目录，重启客户端：
 
 | 客户端 | 目录 |
 |---|---|
@@ -144,8 +144,9 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 设置界面支持：
 
-- 拖拽预览移动位置；拖过之后锚点按钮显示「自定义」，再点一下进入五档循环：左上 → 右上 → 左下 → 右下 → 默认[竖排]
+- 拖拽预览移动位置；拖过之后锚点按钮显示「自定义」，再点一下进入六档循环：左上 → 右上 → 左下 → 右下 → 默认[竖排] → 默认[横版]
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 310 位置
+- 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
@@ -242,7 +243,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 | `labelStyle` | 0 | 标签样式：0 = 中文，1 = P / S / H / R，2 = English |
 | `showMining` | true | 检测到挖掘等级时显示 |
 | `showForge` | true | 检测到熔炉等级时显示 |
-| `anchor` | 4 | 0 左上 / 1 右上 / 2 左下 / 3 右下 / 4 默认[竖排]（625, 310） |
+| `anchor` | 4 | 0 左上 / 1 右上 / 2 左下 / 3 右下 / 4 默认[竖排]（625, 310） / 5 默认[横版]（332, 352） |
 | `customPosition` | false | 手动拖动过 HUD 后为 true，锚点按钮显示「自定义」 |
 | `layout` | 1 | 0 横排单行 / 1 竖排每项一行 |
 | `offsetX` / `offsetY` | 625 / 310 | 相对锚点的偏移（GUI 像素） |
@@ -263,7 +264,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.5.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.6.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 
