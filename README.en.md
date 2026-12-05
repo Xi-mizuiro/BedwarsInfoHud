@@ -5,11 +5,11 @@
 **A client-side Bedwars information HUD**<br>
 Protection, Sharpness, Mining and Forge in one glance — no more memorizing enchantment levels.
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9-3C8527?style=flat-square)](https://www.minecraft.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9%20%2F%201.12.2-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v1.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.6) &nbsp;·&nbsp;
+[**Download v1.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.7) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Tracking](#tracking) &nbsp;·&nbsp;
@@ -50,7 +50,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 | **Mining / Forge when detected** | These are normally checked at the base. Once the team tier is detected, the HUD appends it automatically; when it is not detected, it takes no space. Each can be disabled separately in the settings. |
 | **Chat + sidebar tracking** | When item enchantments are hidden, team upgrade messages fill the gap. Supports Chinese, English, Roman numerals, Chinese numerals and full-width digits. |
 | **Item cross-check** | Real enchantments on your armor and sword write back into the tracked tier, so a missed chat message does not leave the HUD stuck on an old value. |
-| **Lightweight and client-side** | No packet changes, no protocol changes and no server installation. It loads directly from Lunar Client 1.8.9's Forge mod folder. |
+| **Lightweight and client-side** | No packet changes, no protocol changes and no server installation. It loads directly from Lunar Client 1.8.9 / 1.12.2's Forge mod folder. |
 
 <p align="center">
   <img src="docs/images/hud.png" width="75" alt="Vertical HUD with short labels">
@@ -121,12 +121,14 @@ This behavior is controlled by `tracking.syncFromItems` (enabled by default).
 <a id="install"></a>
 ## Install
 
-Download [**BedwarsInfoHud-1.8.9-1.2.6.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.6/BedwarsInfoHud-1.8.9-1.2.6.jar), put it in the matching folder and restart the client:
+Download the jar for your version, put it in the matching folder and restart the client:
 
-| Client | Folder |
-|---|---|
-| **Lunar Client 1.8.9** | `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\` |
-| Regular Forge 1.8.9 | `%APPDATA%\.minecraft\mods\` |
+| Version | Download | Folder |
+|---|---|---|
+| **1.8.9** | [BedwarsInfoHud-1.8.9-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.8.9-1.2.7.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+
+Both versions have the same features. Lunar Client only needs the matching jar in its Forge mod folder; Forge does not need to be installed separately.
 
 This is a client-side-only mod. The server does not need to install anything.
 
@@ -260,19 +262,29 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 <a id="build"></a>
 ## Build from source
 
-Requires **JDK 8** and **Gradle 2.14** (1.8.9 only supports ForgeGradle 2.1; ForgeGradle 2.3 requires at least 1.12).
+Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
+
+**1.8.9 (repository root)**
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.2.6.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.2.7.jar
 gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
+```
+
+**1.12.2 (`forge-1.12.2` directory)**
+
+```powershell
+$env:JAVA_HOME = "<your JDK 8 directory>"
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-1.2.7.jar
+gradle -p forge-1.12.2 smokeTest
 ```
 
 The build is pinned to:
 
-- Forge `1.8.9-11.15.1.2318-1.8.9`
-- MCP mappings `stable_22`
-- `reobfJar` outputs srg names, ready for FML / Lunar's Forge loader
+- 1.8.9: Forge `1.8.9-11.15.1.2318-1.8.9`, MCP mappings `stable_22`
+- 1.12.2: Forge `1.12.2-14.23.5.2847`, MCP mappings `stable_39`
+- `reobfJar` outputs srg names, ready for FML / Lunar's Forge loader; the 1.12.2 `build` triggers reobf automatically
 
 `smokeTest` covers NBT enchantments, lore fallback, diamond sword 7.0 / Sharp I 8.25, Chinese and English upgrade messages, Roman / Chinese / Unicode numerals, casual chat exclusion, and language-file key / placeholder consistency.
 

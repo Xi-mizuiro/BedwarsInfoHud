@@ -5,13 +5,13 @@
 **起床战争纯客户端信息 HUD**<br>
 保护 · 锋利 · 挖掘 · 熔炉，一屏看完；妈妈再也不用担心我记不得附魔等级了。
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9-3C8527?style=flat-square)](https://www.minecraft.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9%20%2F%201.12.2-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v1.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.6) &nbsp;·&nbsp;
+[**下载 v1.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.7) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -50,7 +50,7 @@
 | **挖掘 / 熔炉按需出现** | 这两项平时要回基地确认；检测到队伍等级后直接追加显示，未检测到时不占位置，可在设置里单独关闭。 |
 | **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
 | **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
-| **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 的 Forge 模组目录可直接加载。 |
+| **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 / 1.12.2 的 Forge 模组目录可直接加载。 |
 
 <p align="center">
   <img src="docs/images/hud.png" width="75" alt="HUD 竖排简称效果">
@@ -121,12 +121,14 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="install"></a>
 ## 安装
 
-下载 [**BedwarsInfoHud-1.8.9-1.2.6.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.6/BedwarsInfoHud-1.8.9-1.2.6.jar)，放进对应目录，重启客户端：
+下载对应版本的 jar，放进对应目录，重启客户端：
 
-| 客户端 | 目录 |
-|---|---|
-| **Lunar Client 1.8.9** | `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\` |
-| 普通 Forge 1.8.9 | `%APPDATA%\.minecraft\mods\` |
+| 版本 | 下载 | 安装目录 |
+|---|---|---|
+| **1.8.9** | [BedwarsInfoHud-1.8.9-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.8.9-1.2.7.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+
+两个版本功能一致。Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需要单独安装 Forge。
 
 这是纯客户端模组，服务器不需要安装任何东西。
 
@@ -260,19 +262,29 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="build"></a>
 ## 从源码构建
 
-需要 **JDK 8** + **Gradle 2.14**（1.8.9 只能用 ForgeGradle 2.1，FG 2.3 最低要求 1.12）。
+需要 **JDK 8**。1.8.9 使用 Gradle 2.14；1.12.2 使用 Gradle 4.10.3。
+
+**1.8.9（仓库根目录）**
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.6.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.7.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
+```
+
+**1.12.2（`forge-1.12.2` 目录）**
+
+```powershell
+$env:JAVA_HOME = "<你的 JDK8 目录>"
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-1.2.7.jar
+gradle -p forge-1.12.2 smokeTest
 ```
 
 构建脚本已固定：
 
-- Forge `1.8.9-11.15.1.2318-1.8.9`
-- MCP mappings `stable_22`
-- `reobfJar` 输出 srg 名，可直接被 FML / Lunar 的 Forge 加载器加载
+- 1.8.9：Forge `1.8.9-11.15.1.2318-1.8.9`，MCP mappings `stable_22`
+- 1.12.2：Forge `1.12.2-14.23.5.2847`，MCP mappings `stable_39`
+- `reobfJar` 输出 srg 名，可直接被 FML / Lunar 的 Forge 加载器加载；1.12.2 的 `build` 会自动触发 reobf
 
 `smokeTest` 覆盖：NBT 附魔、Lore 回退、钻石剑 7.0 / Sharp I 8.25、中英文升级文案、罗马 / 中文 / Unicode 数字、闲聊与玩家聊天排除。
 
