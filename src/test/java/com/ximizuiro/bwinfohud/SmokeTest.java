@@ -101,10 +101,17 @@ public class SmokeTest {
         failures += check("anchor 1 right", 693, HudRenderer.anchorX(1, 800, 100, 3, 4));
         failures += check("anchor 2 left", 7, HudRenderer.anchorX(2, 800, 100, 3, 4));
         failures += check("anchor 3 right", 693, HudRenderer.anchorX(3, 800, 100, 3, 4));
+        failures += check("anchor 4 left", 7, HudRenderer.anchorX(4, 800, 100, 3, 4));
         failures += check("anchor 0 top", 7, HudRenderer.anchorY(0, 600, 20, 3, 4));
         failures += check("anchor 1 top", 7, HudRenderer.anchorY(1, 600, 20, 3, 4));
         failures += check("anchor 2 bottom", 573, HudRenderer.anchorY(2, 600, 20, 3, 4));
         failures += check("anchor 3 bottom", 573, HudRenderer.anchorY(3, 600, 20, 3, 4));
+        failures += check("anchor 4 top", 7, HudRenderer.anchorY(4, 600, 20, 3, 4));
+        failures += check("anchor 4 is not right", 0, HudRenderer.isRight(4) ? 1 : 0);
+        failures += check("anchor 4 is not bottom", 0, HudRenderer.isBottom(4) ? 1 : 0);
+        failures += check("default vertical anchor id", 4, HudConfig.ANCHOR_DEFAULT_VERTICAL);
+        failures += check("default vertical x", 625, HudConfig.DEFAULT_VERTICAL_OFFSET_X);
+        failures += check("default vertical y", 310, HudConfig.DEFAULT_VERTICAL_OFFSET_Y);
         return failures;
     }
 
@@ -165,6 +172,7 @@ public class SmokeTest {
                 "bwinfohud.gui.anchor.1",
                 "bwinfohud.gui.anchor.2",
                 "bwinfohud.gui.anchor.3",
+                "bwinfohud.gui.anchor.4",
                 "bwinfohud.gui.anchor.custom",
                 "bwinfohud.gui.labels",
                 "bwinfohud.gui.labels.chinese",
@@ -176,6 +184,7 @@ public class SmokeTest {
                 "bwinfohud.gui.layout.vertical",
                 "bwinfohud.gui.scale",
                 "bwinfohud.gui.reset",
+                "bwinfohud.gui.reset.confirm",
                 "bwinfohud.gui.done"
         };
         for (String key : required) {

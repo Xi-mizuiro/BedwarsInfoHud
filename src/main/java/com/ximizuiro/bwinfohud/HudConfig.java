@@ -15,6 +15,15 @@ public class HudConfig {
     public static final int LABELS_SHORT = 1;
     public static final int LABELS_ENGLISH = 2;
 
+    public static final int ANCHOR_TOP_LEFT = 0;
+    public static final int ANCHOR_TOP_RIGHT = 1;
+    public static final int ANCHOR_BOTTOM_LEFT = 2;
+    public static final int ANCHOR_BOTTOM_RIGHT = 3;
+    /** Fifth anchor option: the tuned vertical layout position. */
+    public static final int ANCHOR_DEFAULT_VERTICAL = 4;
+    public static final int DEFAULT_VERTICAL_OFFSET_X = 625;
+    public static final int DEFAULT_VERTICAL_OFFSET_Y = 310;
+
     public boolean enabled = true;
     public boolean background = true;
     /** 0 = Chinese, 1 = P / S / H / R, 2 = English. */
@@ -23,7 +32,7 @@ public class HudConfig {
     public boolean showForge = true;
     public boolean trackUpgrades = true;
     public boolean syncFromItems = true;
-    public int anchor = 0;      // 0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right
+    public int anchor = ANCHOR_TOP_LEFT;  // 0..3 corners, 4 = default vertical preset
     /** True once the player dragged the HUD by hand; the anchor button then reads "Custom". */
     public boolean customPosition = false;
     public int layout = LAYOUT_HORIZONTAL;  // 0 = one row, 1 = one entry per line
@@ -75,7 +84,8 @@ public class HudConfig {
                 "Label style: 0 = Chinese, 1 = P / S / H / R, 2 = English");
         pShowMining = configuration.get("general", "showMining", true, "Show the mining (haste) tier once it is detected");
         pShowForge = configuration.get("general", "showForge", true, "Show the forge tier once it is detected");
-        pAnchor = configuration.get("general", "anchor", 0, "0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right");
+        pAnchor = configuration.get("general", "anchor", ANCHOR_TOP_LEFT,
+                "0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right, 4 = default vertical preset");
         pCustomPosition = configuration.get("general", "customPosition", false,
                 "Set automatically after the HUD is dragged; the anchor label then reads Custom");
         pLayout = configuration.get("general", "layout", LAYOUT_HORIZONTAL,
@@ -102,7 +112,7 @@ public class HudConfig {
         labelStyle = clamp(pLabelStyle.getInt(), LABELS_CHINESE, LABELS_ENGLISH);
         showMining = pShowMining.getBoolean();
         showForge = pShowForge.getBoolean();
-        anchor = clamp(pAnchor.getInt(), 0, 3);
+        anchor = clamp(pAnchor.getInt(), ANCHOR_TOP_LEFT, ANCHOR_DEFAULT_VERTICAL);
         customPosition = pCustomPosition.getBoolean();
         layout = clamp(pLayout.getInt(), LAYOUT_HORIZONTAL, LAYOUT_VERTICAL);
         offsetX = clamp(pOffsetX.getInt(), 0, 4000);
@@ -129,7 +139,7 @@ public class HudConfig {
         showForge = true;
         trackUpgrades = true;
         syncFromItems = true;
-        anchor = 0;
+        anchor = ANCHOR_TOP_LEFT;
         customPosition = false;
         layout = LAYOUT_HORIZONTAL;
         offsetX = 4;

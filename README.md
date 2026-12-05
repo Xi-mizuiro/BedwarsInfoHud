@@ -9,7 +9,9 @@
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**下载 v1.2.4**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.4) &nbsp;·&nbsp;
+**中文** &nbsp;·&nbsp; [English](README.en.md)
+
+[**下载 v1.2.5**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.5) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -119,7 +121,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="install"></a>
 ## 安装
 
-下载 [**BedwarsInfoHud-1.8.9-1.2.4.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.4/BedwarsInfoHud-1.8.9-1.2.4.jar)，放进对应目录，重启客户端：
+下载 [**BedwarsInfoHud-1.8.9-1.2.5.jar**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.5/BedwarsInfoHud-1.8.9-1.2.5.jar)，放进对应目录，重启客户端：
 
 | 客户端 | 目录 |
 |---|---|
@@ -142,13 +144,14 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 设置界面支持：
 
-- 拖拽预览移动位置；拖过之后锚点按钮显示「自定义」，再点一下回到四角循环
+- 拖拽预览移动位置；拖过之后锚点按钮显示「自定义」，再点一下进入五档循环：左上 → 右上 → 左下 → 右下 → 默认[竖排]
+- 「默认[竖排]」会切回竖排布局，并回到内置的 625, 310 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局
 - 切换中文 / 简称 / English 标签
 - 设置界面文字跟随 Minecraft 语言，英文语言下自动显示英文菜单
-- 重置全部设置（与「完成」并排）
+- 重置全部设置（与「完成」并排，3 秒内再点一次确认）
 - 控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览
 - 改动即时写入配置文件
 
@@ -238,7 +241,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 | `labelStyle` | 0 | 标签样式：0 = 中文，1 = P / S / H / R，2 = English |
 | `showMining` | true | 检测到挖掘等级时显示 |
 | `showForge` | true | 检测到熔炉等级时显示 |
-| `anchor` | 0 | 0 左上 / 1 右上 / 2 左下 / 3 右下 |
+| `anchor` | 0 | 0 左上 / 1 右上 / 2 左下 / 3 右下 / 4 默认[竖排]（625, 310） |
 | `customPosition` | false | 手动拖动过 HUD 后为 true，锚点按钮显示「自定义」 |
 | `layout` | 0 | 0 横排单行 / 1 竖排每项一行 |
 | `offsetX` / `offsetY` | 4 / 4 | 相对锚点的偏移（GUI 像素） |
@@ -259,7 +262,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.4.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.2.5.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 

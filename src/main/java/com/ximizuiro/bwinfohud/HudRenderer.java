@@ -97,14 +97,24 @@ public class HudRenderer {
         return new int[]{x, y, width, height, pad};
     }
 
-    /** 0/2 = left, 1/3 = right. */
-    public static int anchorX(int anchor, int screenWidth, int width, int pad, int offsetX) {
-        return (anchor & 1) == 1 ? screenWidth - width - pad - offsetX : offsetX + pad;
+    /** 0/2/4 = left, 1/3 = right. */
+    public static boolean isRight(int anchor) {
+        return anchor == HudConfig.ANCHOR_TOP_RIGHT || anchor == HudConfig.ANCHOR_BOTTOM_RIGHT;
     }
 
-    /** 0/1 = top, 2/3 = bottom. */
+    /** 0/1/4 = top, 2/3 = bottom. */
+    public static boolean isBottom(int anchor) {
+        return anchor == HudConfig.ANCHOR_BOTTOM_LEFT || anchor == HudConfig.ANCHOR_BOTTOM_RIGHT;
+    }
+
+    /** 0/2/4 = left, 1/3 = right. */
+    public static int anchorX(int anchor, int screenWidth, int width, int pad, int offsetX) {
+        return isRight(anchor) ? screenWidth - width - pad - offsetX : offsetX + pad;
+    }
+
+    /** 0/1/4 = top, 2/3 = bottom. */
     public static int anchorY(int anchor, int screenHeight, int height, int pad, int offsetY) {
-        return anchor >= 2 ? screenHeight - height - pad - offsetY : offsetY + pad;
+        return isBottom(anchor) ? screenHeight - height - pad - offsetY : offsetY + pad;
     }
 
     public static int measureWidth(FontRenderer fontRenderer, List<HudText.Entry> entries, boolean vertical) {

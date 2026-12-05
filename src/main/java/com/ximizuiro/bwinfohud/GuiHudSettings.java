@@ -17,6 +17,7 @@ public class GuiHudSettings extends GuiScreen {
 
     private static final int PANEL_HEIGHT = 120;
     private static final long BUTTON_FADE_TIME_MS = 200L;
+    private static final long RESET_CONFIRM_TIME_MS = 3000L;
     private static final float MIN_TEXT_ALPHA = 0.02F;
 
     private final HudConfig cfg;
@@ -47,6 +48,8 @@ public class GuiHudSettings extends GuiScreen {
     private float buttonFade = 1.0F;
     private float buttonAlpha = 1.0F;
     private long lastFadeNanos;
+    private boolean resetPending;
+    private long resetConfirmUntil;
 
     public GuiHudSettings() {
         this(null);
@@ -101,6 +104,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonFade = 1.0F;
         buttonAlpha = 1.0F;
         lastFadeNanos = System.nanoTime();
+        resetPending = false;
         applyButtonAlpha();
         updateLabels();
     }
@@ -118,7 +122,8 @@ public class GuiHudSettings extends GuiScreen {
                         ? "bwinfohud.gui.layout.vertical" : "bwinfohud.gui.layout.horizontal"));
         btnLabels.displayString = I18n.format("bwinfohud.gui.labels",
                 I18n.format(labelStyleKey(cfg.labelStyle)));
-        btnReset.displayString = I18n.format("bwinfohud.gui.reset");
+        btnReset.displayString = I18n.format(resetPending
+                ? "bwinfohud.gui.reset.confirm" : "bwinfohud.gui.reset");
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
     }
 
@@ -137,7 +142,7 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.tracking", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.tracking", state(false)));
 
-        for (int anchor = 0; anchor < 4; anchor++) {
+        for (int anchor = HudConfig.ANCHOR_TOP_LEFT; anchor <= HudConfig.ANCHOR_DEFAULT_VERTICAL; anchor++) {
             max = Math.max(max, buttonLabelWidth("bwinfohud.gui.anchor",
                     I18n.format("bwinfohud.gui.anchor." + anchor)));
         }
@@ -157,6 +162,7 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "0.3"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "3.0"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset.confirm"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.done"));
         return max;
     }
@@ -182,6 +188,9 @@ public class GuiHudSettings extends GuiScreen {
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
+        if (button.id != 7) {
+            resetPending = false;
+        }
         switch (button.id) {
             case 0:
                 mc.displayGuiScreen(parent);
@@ -193,17 +202,30 @@ public class GuiHudSettings extends GuiScreen {
                 cfg.background = !cfg.background;
                 break;
             case 3:
-                // Snap to the chosen corner: keeping old offsets made the label and
+                // Snap to the chosen preset: keeping old offsets made the label and
                 // the visible position disagree after the HUD had been dragged.
-                cfg.anchor = (cfg.anchor + 1) % 4;
+                cfg.anchor = (cfg.anchor + 1) % (HudConfig.ANCHOR_DEFAULT_VERTICAL + 1);
                 cfg.customPosition = false;
-                cfg.offsetX = 4;
-                cfg.offsetY = 4;
+                if (cfg.anchor == HudConfig.ANCHOR_DEFAULT_VERTICAL) {
+                    cfg.layout = HudConfig.LAYOUT_VERTICAL;
+                    cfg.offsetX = HudConfig.DEFAULT_VERTICAL_OFFSET_X;
+                    cfg.offsetY = HudConfig.DEFAULT_VERTICAL_OFFSET_Y;
+                } else {
+                    cfg.offsetX = 4;
+                    cfg.offsetY = 4;
+                }
                 break;
             case 4:
                 cfg.trackUpgrades = !cfg.trackUpgrades;
                 break;
             case 7:
+                if (!resetPending || System.currentTimeMillis() > resetConfirmUntil) {
+                    resetPending = true;
+                    resetConfirmUntil = System.currentTimeMillis() + RESET_CONFIRM_TIME_MS;
+                    updateLabels();
+                    return;
+                }
+                resetPending = false;
                 cfg.resetToDefaults();
                 break;
             case 8:
@@ -230,6 +252,7 @@ public class GuiHudSettings extends GuiScreen {
             cfg.save();
         }
         updateButtonFade();
+        updateResetConfirmation();
 
         // Poll the mouse while the slider is held: some GUI layers do not forward
         // mouseClickMove to buttons, which made the slider feel click-only.
@@ -282,6 +305,13 @@ public class GuiHudSettings extends GuiScreen {
                 && mouseY >= previewY - 2 && mouseY <= previewY + previewHeight + 2;
     }
 
+    private boolean isOverResetButton(int mouseX, int mouseY) {
+        return btnReset != null
+                && mouseX >= btnReset.xPosition && mouseY >= btnReset.yPosition
+                && mouseX < btnReset.xPosition + btnReset.width
+                && mouseY < btnReset.yPosition + btnReset.height;
+    }
+
     private void updateButtonFade() {
         long now = System.nanoTime();
         if (lastFadeNanos == 0L) {
@@ -304,6 +334,13 @@ public class GuiHudSettings extends GuiScreen {
         // is time based, so the easing stays consistent at any frame rate.
         buttonAlpha = buttonFade * buttonFade * (3.0F - 2.0F * buttonFade);
         applyButtonAlpha();
+    }
+
+    private void updateResetConfirmation() {
+        if (resetPending && System.currentTimeMillis() > resetConfirmUntil) {
+            resetPending = false;
+            updateLabels();
+        }
     }
 
     private void applyButtonAlpha() {
@@ -332,6 +369,10 @@ public class GuiHudSettings extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (resetPending && mouseButton == 0 && !isOverResetButton(mouseX, mouseY)) {
+            resetPending = false;
+            updateLabels();
+        }
         if (dragging) {
             return;
         }
@@ -363,12 +404,12 @@ public class GuiHudSettings extends GuiScreen {
             int newY = mouseY - dragOffsetY;
 
             // previewX / dragBoxWidth now describe the padded box, so no pad term.
-            if ((cfg.anchor & 1) == 1) {
+            if (HudRenderer.isRight(cfg.anchor)) {
                 cfg.offsetX = resolution.getScaledWidth() - newX - dragBoxWidth;
             } else {
                 cfg.offsetX = newX;
             }
-            if (cfg.anchor >= 2) {
+            if (HudRenderer.isBottom(cfg.anchor)) {
                 cfg.offsetY = resolution.getScaledHeight() - newY - dragBoxHeight;
             } else {
                 cfg.offsetY = newY;
@@ -408,6 +449,7 @@ public class GuiHudSettings extends GuiScreen {
     @Override
     public void onGuiClosed() {
         dragging = false;
+        resetPending = false;
         cfg.save();
         super.onGuiClosed();
     }
