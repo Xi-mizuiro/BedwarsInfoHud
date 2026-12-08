@@ -24,7 +24,7 @@ public class HudConfig {
     /** Sixth anchor option: the tuned horizontal layout position. */
     public static final int ANCHOR_DEFAULT_HORIZONTAL = 5;
     public static final int DEFAULT_VERTICAL_OFFSET_X = 625;
-    public static final int DEFAULT_VERTICAL_OFFSET_Y = 310;
+    public static final int DEFAULT_VERTICAL_OFFSET_Y = 295;
     public static final int DEFAULT_HORIZONTAL_OFFSET_X = 332;
     public static final int DEFAULT_HORIZONTAL_OFFSET_Y = 352;
 

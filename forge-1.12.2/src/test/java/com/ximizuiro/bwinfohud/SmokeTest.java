@@ -118,7 +118,7 @@ public class SmokeTest {
         failures += check("anchor 5 is not bottom", 0, HudRenderer.isBottom(5) ? 1 : 0);
         failures += check("default vertical anchor id", 4, HudConfig.ANCHOR_DEFAULT_VERTICAL);
         failures += check("default vertical x", 625, HudConfig.DEFAULT_VERTICAL_OFFSET_X);
-        failures += check("default vertical y", 310, HudConfig.DEFAULT_VERTICAL_OFFSET_Y);
+        failures += check("default vertical y", 295, HudConfig.DEFAULT_VERTICAL_OFFSET_Y);
         failures += check("default horizontal anchor id", 5, HudConfig.ANCHOR_DEFAULT_HORIZONTAL);
         failures += check("default horizontal x", 332, HudConfig.DEFAULT_HORIZONTAL_OFFSET_X);
         failures += check("default horizontal y", 352, HudConfig.DEFAULT_HORIZONTAL_OFFSET_Y);
