@@ -29,6 +29,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 
 - [Features](#features)
 - [What it shows](#display)
+- [Combat review](#combat)
 - [Where the levels come from](#sources)
 - [Install](#install)
 - [Keys and settings](#keys)
@@ -50,6 +51,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 | **Mining / Forge when detected** | These are normally checked at the base. Once the team tier is detected, the HUD appends it automatically; when it is not detected, it takes no space. Each can be disabled separately in the settings. |
 | **Chat + sidebar tracking** | When item enchantments are hidden, team upgrade messages fill the gap. Supports Chinese, English, Roman numerals, Chinese numerals and full-width digits. |
 | **Item cross-check** | Real enchantments on your armor and sword write back into the tracked tier, so a missed chat message does not leave the HUD stuck on an old value. |
+| **Combat review (1.3.0)** | Records every hit you take with its source, prints a death summary (combo, window damage, session totals) and writes a CSV for after-action review. |
 | **Lightweight and client-side** | No packet changes, no protocol changes and no server installation. It loads directly from Lunar Client 1.8.9 / 1.12.2's Forge mod folder. |
 
 <p align="center">
@@ -100,6 +102,20 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 - **Mining / Forge**: appended automatically once the team tier is detected. These are normally checked at the base; the HUD lets you see them without going back. When not detected, they take no space (and can be disabled in the config).
 - **Number transition animation**: the old number fades out and slides left, while the new number fades in from the right and settles into place. Each step takes 250 ms; multi-level jumps (such as 0 → 2) play every intermediate step. It runs on upgrades, downgrades and new-round resets.
 - **Level colors**: 0 dark gray / 1 white / 2 gold / 3 cyan / 4 red / 5+ purple.
+
+<a id="combat"></a>
+## Combat review
+
+1.3.0 adds a client-side damage log for after-action review. It reads the health the server sends to your client, so damage numbers are post-armor and match your hearts bar.
+
+- **Attribution**: melee hits are matched to the nearest player in front of you using swing animation, distance, facing, line of sight and knockback direction. A candidate must clear a score threshold and lead the runner-up; otherwise the hit is logged as `Unknown` instead of guessing. Teammates (scoreboard team) are excluded; projectiles and environmental damage get their own labels.
+- **Death summary**: about one second after you die, chat shows the last 10 seconds as a per-hit damage list in chronological order, starting a new line whenever the attacker or source changes. Long lines wrap between hits so they stay inside the chat box; the longest uninterrupted combo is underlined. Per-player match totals follow, also one row per player/source. The server kill feed already names the killer, so the summary does not repeat it.
+- **Commands**: `/bwih log` prints the last death as a hit-by-hit timeline (up to 12 hits); `/bwih log clear` resets it; `/bwih combat on|off` toggles recording.
+- **CSV**: each session writes `config/bwinfohud/combat/combat-<timestamp>.csv` (UTF-8 with BOM, Chinese headers), one row per hit, so you can analyze it in a spreadsheet.
+- **Cost**: one health comparison per client tick, scanning at most 16 nearby players only when damage is detected. No packets are added or modified.
+- **Config**: `combat.enabled` (default true), `combat.writeCsv` (default true), `combat.windowSeconds` (3–30, default 10).
+
+> The attacker is inferred from client-visible signals only; a hit from behind or from outside view range can be labelled `Unknown` or, rarely, attributed to the wrong nearby player.
 
 <a id="sources"></a>
 ## Where the levels come from
@@ -268,7 +284,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.2.6.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.3.0.jar
 gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
 ```
 

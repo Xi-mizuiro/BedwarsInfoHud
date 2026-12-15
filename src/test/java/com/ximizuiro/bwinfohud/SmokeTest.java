@@ -12,7 +12,10 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -89,6 +92,7 @@ public class SmokeTest {
         failures += debugTests();
         failures += sliderTests();
         failures += anchorTests();
+        failures += combatTests();
 
         System.out.println(failures == 0 ? "SMOKE TEST PASSED" : ("SMOKE TEST FAILED: " + failures));
         if (failures != 0) {
@@ -453,6 +457,138 @@ public class SmokeTest {
         System.out.println("[info] scoreboard line = "
                 + UpgradeParser.parseLevel("\u00a7e保护: \u00a7b\u00a7lIII", UpgradeParser.Type.PROTECTION));
         return failures;
+    }
+
+    private static int combatTests() {
+        int failures = 0;
+        List<CombatEvent> events = new ArrayList<CombatEvent>();
+        events.add(melee(1000L, "Steve", 4.0F));
+        events.add(melee(1500L, "Steve", 4.0F));
+        events.add(melee(2000L, "Steve", 4.0F));
+        events.add(new CombatEvent(2100L, null, 5.0F, 8.0F, 3.0F, -1.0D,
+                CombatEvent.Source.ARROW, ""));
+        events.add(melee(3000L, "Steve", 4.0F));
+
+        CombatStats.Combo combo = CombatStats.longestMeleeCombo(events, 0L, 4000L);
+        failures += check("combo attacker", 1, combo != null && "Steve".equals(combo.attacker) ? 1 : 0);
+        failures += check("combo hits", 3, combo == null ? -1 : combo.hits);
+        failures += check("combo duration", 1000, combo == null ? -1 : (int) combo.durationMs);
+        failures += checkFloat("combo damage", 12.0F, combo == null ? -1.0F : combo.damage);
+        failures += check("combo first index", 0, combo == null ? -1 : combo.firstIndex);
+        failures += check("combo last index", 2, combo == null ? -1 : combo.lastIndex);
+        List<CombatEvent> listEvents = new ArrayList<CombatEvent>();
+        listEvents.add(melee(1000L, "Steve", 4.0F));
+        listEvents.add(melee(1500L, "Steve", 4.0F));
+        listEvents.add(melee(2000L, "Steve", 4.0F));
+        listEvents.add(melee(2200L, "Alex", 5.0F));
+        listEvents.add(melee(2500L, "Steve", 4.0F));
+        CombatStats.Combo listCombo = CombatStats.longestMeleeCombo(listEvents, 0L, 4000L);
+        List<String> damageLines = CombatReport.hitLines(listEvents, 0L, 4000L, listCombo, null);
+        StringBuilder joinedBuilder = new StringBuilder();
+        for (int i = 0; i < damageLines.size(); i++) {
+            if (i > 0) {
+                joinedBuilder.append('\n');
+            }
+            joinedBuilder.append(damageLines.get(i));
+        }
+        String damageList = joinedBuilder.toString();
+        failures += check("hit list line per attacker", 3, damageLines.size());
+        failures += check("hit list underline count", 3, damageList.split("\u00a7n\u00a7c", -1).length - 1);
+        failures += check("hit list uses arrows", 1, damageList.contains("\u00a78 \u2192 ") ? 1 : 0);
+
+        List<CombatEvent> many = new ArrayList<CombatEvent>();
+        for (int i = 0; i < 20; i++) {
+            many.add(melee(1000L + i * 500L, "Steve", 1.0F));
+        }
+        List<String> wrapped = CombatReport.hitLines(many, 0L, 20000L, null, null);
+        failures += check("hit list wraps long group", 1, wrapped.size() > 1 ? 1 : 0);
+
+        Map<String, CombatStats.Totals> reportTotals = new HashMap<String, CombatStats.Totals>();
+        CombatStats.Totals steveTotal = new CombatStats.Totals();
+        steveTotal.damage = 10.0F;
+        reportTotals.put("Steve", steveTotal);
+        CombatStats.Totals alexTotal = new CombatStats.Totals();
+        alexTotal.damage = 5.0F;
+        reportTotals.put("Alex", alexTotal);
+        List<String> totalLines = CombatReport.totalLines(reportTotals);
+        failures += check("total lines per attacker", 2, totalLines.size());
+
+        List<CombatEvent> boundary = new ArrayList<CombatEvent>();
+        boundary.add(melee(0L, "Steve", 4.0F));
+        boundary.add(melee(650L, "Steve", 4.0F));
+        boundary.add(melee(1301L, "Steve", 4.0F));
+        CombatStats.Combo edge = CombatStats.longestMeleeCombo(boundary, 0L, 2000L);
+        failures += check("combo gap boundary", 2, edge == null ? -1 : edge.hits);
+
+        List<CombatEvent> mixed = new ArrayList<CombatEvent>();
+        mixed.add(melee(1000L, "Steve", 4.0F));
+        mixed.add(melee(1200L, "Alex", 3.0F));
+        mixed.add(melee(1500L, "Steve", 4.0F));
+        CombatStats.Combo mixedBest = CombatStats.longestMeleeCombo(mixed, 0L, 2000L);
+        failures += check("mixed combo attacker", 1,
+                mixedBest != null && "Steve".equals(mixedBest.attacker) ? 1 : 0);
+        failures += check("mixed combo interrupted", 1, mixedBest == null ? -1 : mixedBest.hits);
+
+        List<CombatEvent> uninterrupted = new ArrayList<CombatEvent>();
+        uninterrupted.add(melee(1000L, "Steve", 4.0F));
+        uninterrupted.add(melee(1500L, "Steve", 4.0F));
+        CombatStats.Combo two = CombatStats.longestMeleeCombo(uninterrupted, 0L, 2000L);
+        failures += check("uninterrupted combo", 2, two == null ? -1 : two.hits);
+
+        failures += check("window hits", 2, CombatStats.hitsInWindow(events, 1900L, 2500L));
+        failures += checkFloat("window damage", 9.0F, CombatStats.damageInWindow(events, 1900L, 2500L));
+
+        List<CombatStats.Tally> tallies = CombatStats.tallies(events, 0L, 4000L);
+        failures += check("tally rows", 1, tallies.size());
+        failures += check("tally first name", 1, "Steve".equals(tallies.get(0).name) ? 1 : 0);
+        failures += check("tally hits", 4, tallies.get(0).hits);
+        failures += checkFloat("tally damage", 16.0F, tallies.get(0).damage);
+        failures += check("tally longest combo", 3, tallies.get(0).longestCombo);
+
+        Map<String, CombatStats.Totals> totals = new HashMap<String, CombatStats.Totals>();
+        for (int i = 0; i < events.size(); i++) {
+            CombatStats.add(totals, events.get(i));
+        }
+        failures += check("session hits", 4, totals.get("Steve").hits);
+        failures += check("session longest combo", 3, totals.get("Steve").longestCombo);
+        failures += checkFloat("session damage", 21.0F, CombatStats.totalDamage(totals));
+        failures += checkFloat("session unknown bucket", 5.0F,
+                CombatStats.bucketDamage(totals, CombatStats.KEY_UNKNOWN));
+
+        failures += checkFloat("score clean melee", 7.2F,
+                AttackerResolver.score(true, 0.3F, 3.0D, 0.9D, true, 0.7D));
+        failures += checkFloat("score blocked melee", 3.6F,
+                AttackerResolver.score(true, 0.3F, 3.0D, 0.9D, false, -1.0D));
+        failures += check("blocked score rejected", 1,
+                AttackerResolver.score(true, 0.3F, 3.0D, 0.9D, false, -1.0D) < AttackerResolver.MIN_SCORE ? 1 : 0);
+
+        List<AttackerResolver.Candidate> candidates = new ArrayList<AttackerResolver.Candidate>();
+        candidates.add(new AttackerResolver.Candidate("Steve", 3.0D, 6.5F, "Diamond Sword"));
+        AttackerResolver.Candidate single = AttackerResolver.pick(candidates);
+        failures += check("pick single", 1, single != null && "Steve".equals(single.name) ? 1 : 0);
+        candidates.add(new AttackerResolver.Candidate("Alex", 3.1D, 6.0F, "Iron Sword"));
+        failures += check("pick ambiguous", 1, AttackerResolver.pick(candidates) == null ? 1 : 0);
+        candidates.clear();
+        candidates.add(new AttackerResolver.Candidate("Steve", 3.0D, 6.5F, ""));
+        candidates.add(new AttackerResolver.Candidate("Alex", 3.1D, 5.0F, ""));
+        AttackerResolver.Candidate clear = AttackerResolver.pick(candidates);
+        failures += check("pick clear margin", 1, clear != null && "Steve".equals(clear.name) ? 1 : 0);
+        candidates.clear();
+        candidates.add(new AttackerResolver.Candidate("Steve", 4.6D, 4.7F, ""));
+        failures += check("pick weak candidate", 1, AttackerResolver.pick(candidates) == null ? 1 : 0);
+
+        failures += check("csv plain", 1, "plain".equals(CombatLog.escape("plain")) ? 1 : 0);
+        failures += check("csv comma", 1, "\"a,b\"".equals(CombatLog.escape("a,b")) ? 1 : 0);
+        failures += check("csv quote", 1, "\"a\"\"b\"".equals(CombatLog.escape("a\"b")) ? 1 : 0);
+        failures += check("csv empty", 1, "".equals(CombatLog.escape("")) ? 1 : 0);
+
+        System.out.println("[info] combo = " + (combo == null ? "null" : combo.attacker + " x" + combo.hits));
+        return failures;
+    }
+
+    private static CombatEvent melee(long time, String attacker, float damage) {
+        return new CombatEvent(time, attacker, damage, damage + 8.0F, 8.0F, 3.0D,
+                CombatEvent.Source.MELEE, "Diamond Sword");
     }
 
     private static ItemStack namedStack(Item item, String name) {
