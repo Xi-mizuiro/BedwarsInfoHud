@@ -58,6 +58,10 @@ public final class UpgradeParser {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern MINING_BUFF_GRANT = Pattern.compile(
             "获得|效果|buff|药水|状态|granted|effect|received", Pattern.CASE_INSENSITIVE);
+    // Team traps share the "挖掘" prefix with the Haste upgrade. Buying the
+    // Mining Fatigue trap ("挖掘疲劳陷阱") must never raise the mining tier.
+    private static final Pattern MINING_FATIGUE_TRAP = Pattern.compile(
+            "挖掘疲劳|疲劳陷阱|mining fatigue", Pattern.CASE_INSENSITIVE);
 
     private static final int MAX_GAP = 14;
 
@@ -107,6 +111,9 @@ public final class UpgradeParser {
         }
         String text = stripColor(plain);
         if (MINING_FAILURE.matcher(text).find()) {
+            return false;
+        }
+        if (MINING_FATIGUE_TRAP.matcher(text).find()) {
             return false;
         }
         if (parseAliasLevel(text, Type.MINING) > 0) {
