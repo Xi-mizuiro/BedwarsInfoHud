@@ -131,7 +131,8 @@ public final class DamageTracker {
         }
 
         float delta = (lastHealth + lastAbsorption) - (health + absorption);
-        if (delta > 0.001F) {
+        if (delta > 0.001F && !isAbsorptionExpiry(lastHealth, lastAbsorption, health, absorption,
+                player.isPotionActive(Potion.absorption))) {
             // Effective health (hearts + absorption) keeps the timeline numbers
             // consistent with the damage value when a golden apple is active.
             handleDamage(mc, player, delta, lastHealth + lastAbsorption, health + absorption,
@@ -152,12 +153,25 @@ public final class DamageTracker {
             captureDeath(mc, cfg, now);
         } else if (health > 0.0F && dead && tick - deathTick > 2) {
             dead = false;
+            beginNewLife();
         }
 
         if (summaryPending && tick - deathTick >= SUMMARY_DELAY_TICKS) {
             summaryPending = false;
             printSummary(mc);
         }
+    }
+
+    /**
+     * A golden apple's absorption disappearing because its effect ran out is
+     * not incoming damage. Damage that consumes absorption keeps the effect
+     * active, so that case is still counted.
+     */
+    static boolean isAbsorptionExpiry(float previousHealth, float previousAbsorption,
+                                      float health, float absorption, boolean absorptionActive) {
+        return health >= previousHealth - 0.001F
+                && absorption < previousAbsorption
+                && !absorptionActive;
     }
 
     private void handleDamage(Minecraft mc, EntityPlayerSP player, float damage, float healthBefore,
@@ -330,6 +344,9 @@ public final class DamageTracker {
             resetSession();
             return;
         }
+        if (respawn) {
+            beginNewLife();
+        }
         if (missedDeath) {
             dead = true;
             deathTime = now;
@@ -339,6 +356,21 @@ public final class DamageTracker {
             captureDeath(mc, BedwarsInfoHud.config, now);
         }
         initialized = false;
+        maxFallDistance = 0.0F;
+    }
+
+    /**
+     * A respawn starts a new life but keeps the match totals. The previous
+     * death snapshot stays available for /bwih log; only the rolling timeline
+     * and current combo chains must not leak into the next life.
+     */
+    private void beginNewLife() {
+        recent.clear();
+        for (CombatStats.Totals total : totals.values()) {
+            total.currentCombo = 0;
+            total.lastHitTime = 0L;
+        }
+        lastDamageMs = 0L;
         maxFallDistance = 0.0F;
     }
 
@@ -358,17 +390,17 @@ public final class DamageTracker {
         lastHealth = 0.0F;
         lastAbsorption = 0.0F;
         lastDamageMs = 0L;
-    }
-
-    /** Also removes the last death snapshot, used by /bwih log clear. */
-    public void clearAll() {
-        resetSession();
         lastDeathEvents = null;
         lastDeathTotals = null;
         lastDeathTime = 0L;
         lastDeathWindowSeconds = 0;
         lastDeathHits = 0;
         lastDeathDamage = 0.0F;
+    }
+
+    /** Also removes the last death snapshot, used by /bwih log clear. */
+    public void clearAll() {
+        resetSession();
     }
 
     private boolean isFileEnabled() {

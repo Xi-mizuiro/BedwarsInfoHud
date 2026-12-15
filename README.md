@@ -11,7 +11,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v1.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.7) &nbsp;·&nbsp;
+[**下载 v2.0.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.0.0) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -51,7 +51,7 @@
 | **挖掘 / 熔炉按需出现** | 这两项平时要回基地确认；检测到队伍等级后直接追加显示，未检测到时不占位置，可在设置里单独关闭。 |
 | **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
 | **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
-| **战斗复盘（1.3.0）** | 每次受击记录伤害与来源，死亡后聊天栏输出被连击次数、窗口伤害和本局伤害，并写入 CSV 供事后复盘。 |
+| **战斗复盘（2.0.0）** | 每次受击记录伤害与来源，死亡后聊天栏输出被连击次数、窗口伤害和本局伤害，并写入 CSV 供事后复盘。 |
 | **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 / 1.12.2 的 Forge 模组目录可直接加载。 |
 
 <p align="center">
@@ -106,7 +106,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="combat"></a>
 ## 战斗复盘
 
-1.3.0 新增。只记录 **“我被打”**：每次掉血一条记录，死亡后自动在聊天栏输出复盘摘要。不做“我打对面多少”——对面的血量客户端拿不到，做出来也不准。
+2.0.0 新增。只记录 **“我被打”**：每次掉血一条记录，死亡后自动在聊天栏输出复盘摘要。不做“我打对面多少”——对面的血量客户端拿不到，做出来也不准。
 
 **死亡摘要**
 
@@ -190,10 +190,12 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.8.9-1.2.7.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.0/BedwarsInfoHud-1.8.9-2.0.0.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
 | **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
-两个版本功能一致。Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需要单独安装 Forge。
+1.8.9 已包含战斗复盘；1.12.2 目前仍为 1.2.7，暂未移植战斗复盘。
+
+Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需要单独安装 Forge。
 
 这是纯客户端模组，服务器不需要安装任何东西。
 
@@ -339,7 +341,7 @@ Alex 21.0(19%)
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-1.3.0.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.0.0.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 

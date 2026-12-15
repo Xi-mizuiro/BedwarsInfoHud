@@ -18,6 +18,7 @@ public final class CombatStats {
 
     public static final String KEY_ENVIRONMENT = "#env";
     public static final String KEY_UNKNOWN = "#unknown";
+    public static final String KEY_SOURCE_PREFIX = "#source.";
 
     private CombatStats() {
     }
@@ -219,7 +220,7 @@ public final class CombatStats {
         if (totals != null) {
             for (Map.Entry<String, Totals> entry : totals.entrySet()) {
                 String key = entry.getKey();
-                if (KEY_ENVIRONMENT.equals(key) || KEY_UNKNOWN.equals(key)) {
+                if (isBucketKey(key)) {
                     continue;
                 }
                 Totals total = entry.getValue();
@@ -245,12 +246,26 @@ public final class CombatStats {
         return total == null ? 0.0F : total.damage;
     }
 
-    /** Bucket name used for combo chaining: player name, environment or unknown. */
+    /** Bucket name used for combo chaining: player name, environment or source. */
     static String keyOf(CombatEvent event) {
         if (event.hasAttacker()) {
             return event.attacker;
         }
-        return event.source.kind() == CombatEvent.Source.Kind.ENVIRONMENT ? KEY_ENVIRONMENT : KEY_UNKNOWN;
+        if (event.source.kind() == CombatEvent.Source.Kind.ENVIRONMENT) {
+            return KEY_ENVIRONMENT;
+        }
+        if (event.source.kind() == CombatEvent.Source.Kind.UNKNOWN) {
+            return KEY_UNKNOWN;
+        }
+        // Projectiles still cannot be tied to a shooter on the client, but their
+        // damage should be bucketed as "arrow"/"fireball"/"snowball" instead of
+        // silently being folded into "unknown".
+        return KEY_SOURCE_PREFIX + event.source.id();
+    }
+
+    /** Internal aggregation buckets (environment, unknown, projectile types). */
+    public static boolean isBucketKey(String key) {
+        return key != null && key.startsWith("#");
     }
 
     private static void sortByDamage(List<Tally> rows) {

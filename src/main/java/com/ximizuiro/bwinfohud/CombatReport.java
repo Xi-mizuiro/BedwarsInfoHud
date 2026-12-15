@@ -222,13 +222,16 @@ public final class CombatReport {
             CombatStats.Tally tally = tallies.get(i);
             rows.add(new Row(tally.name, tally.damage, tally.hits, true));
         }
-        float environment = CombatStats.bucketDamage(totals, CombatStats.KEY_ENVIRONMENT);
-        if (environment > 0.0F) {
-            rows.add(new Row(tr("bwinfohud.combat.env"), environment, 0, false));
-        }
-        float unknown = CombatStats.bucketDamage(totals, CombatStats.KEY_UNKNOWN);
-        if (unknown > 0.0F) {
-            rows.add(new Row(tr("bwinfohud.combat.unknown"), unknown, 0, false));
+        for (Map.Entry<String, CombatStats.Totals> entry : totals.entrySet()) {
+            String key = entry.getKey();
+            if (!CombatStats.isBucketKey(key)) {
+                continue;
+            }
+            String label = bucketLabel(key);
+            float damage = entry.getValue().damage;
+            if (label != null && damage > 0.0F) {
+                rows.add(new Row(label, damage, 0, false));
+            }
         }
         sort(rows);
 
@@ -267,6 +270,24 @@ public final class CombatReport {
             return tr("bwinfohud.combat.unknown");
         }
         return sourceName(event.source);
+    }
+
+    private static String bucketLabel(String key) {
+        if (CombatStats.KEY_ENVIRONMENT.equals(key)) {
+            return tr("bwinfohud.combat.env");
+        }
+        if (CombatStats.KEY_UNKNOWN.equals(key)) {
+            return tr("bwinfohud.combat.unknown");
+        }
+        if (key.startsWith(CombatStats.KEY_SOURCE_PREFIX)) {
+            String id = key.substring(CombatStats.KEY_SOURCE_PREFIX.length());
+            for (CombatEvent.Source source : CombatEvent.Source.values()) {
+                if (source.id().equals(id)) {
+                    return sourceName(source);
+                }
+            }
+        }
+        return null;
     }
 
     private static String sourceName(CombatEvent.Source source) {

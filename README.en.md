@@ -9,7 +9,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v1.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v1.2.7) &nbsp;·&nbsp;
+[**Download v2.0.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.0.0) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Tracking](#tracking) &nbsp;·&nbsp;
@@ -51,7 +51,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 | **Mining / Forge when detected** | These are normally checked at the base. Once the team tier is detected, the HUD appends it automatically; when it is not detected, it takes no space. Each can be disabled separately in the settings. |
 | **Chat + sidebar tracking** | When item enchantments are hidden, team upgrade messages fill the gap. Supports Chinese, English, Roman numerals, Chinese numerals and full-width digits. |
 | **Item cross-check** | Real enchantments on your armor and sword write back into the tracked tier, so a missed chat message does not leave the HUD stuck on an old value. |
-| **Combat review (1.3.0)** | Records every hit you take with its source, prints a death summary (combo, window damage, session totals) and writes a CSV for after-action review. |
+| **Combat review (2.0.0)** | Records every hit you take with its source, prints a death summary (combo, window damage, session totals) and writes a CSV for after-action review. |
 | **Lightweight and client-side** | No packet changes, no protocol changes and no server installation. It loads directly from Lunar Client 1.8.9 / 1.12.2's Forge mod folder. |
 
 <p align="center">
@@ -106,7 +106,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="combat"></a>
 ## Combat review
 
-1.3.0 adds a client-side damage log for after-action review. It reads the health the server sends to your client, so damage numbers are post-armor and match your hearts bar.
+2.0.0 adds a client-side damage log for after-action review. It reads the health the server sends to your client, so damage numbers are post-armor and match your hearts bar.
 
 - **Attribution**: melee hits are matched to the nearest player in front of you using swing animation, distance, facing, line of sight and knockback direction. A candidate must clear a score threshold and lead the runner-up; otherwise the hit is logged as `Unknown` instead of guessing. Teammates (scoreboard team) are excluded; projectiles and environmental damage get their own labels.
 - **Death summary**: about one second after you die, chat shows the last 10 seconds as a per-hit damage list in chronological order, starting a new line whenever the attacker or source changes. Long lines wrap between hits so they stay inside the chat box; the longest uninterrupted combo is underlined. Per-player match totals follow, also one row per player/source. The server kill feed already names the killer, so the summary does not repeat it.
@@ -141,10 +141,12 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.8.9-1.2.7.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.0/BedwarsInfoHud-1.8.9-2.0.0.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
 | **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
-Both versions have the same features. Lunar Client only needs the matching jar in its Forge mod folder; Forge does not need to be installed separately.
+1.8.9 includes combat review; 1.12.2 is still 1.2.7 and does not have combat review yet.
+
+Lunar Client only needs the matching jar in its Forge mod folder; Forge does not need to be installed separately.
 
 This is a client-side-only mod. The server does not need to install anything.
 
@@ -284,7 +286,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-1.3.0.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.0.0.jar
 gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
 ```
 

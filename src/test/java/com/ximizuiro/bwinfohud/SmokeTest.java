@@ -560,8 +560,26 @@ public class SmokeTest {
         failures += check("session hits", 4, totals.get("Steve").hits);
         failures += check("session longest combo", 3, totals.get("Steve").longestCombo);
         failures += checkFloat("session damage", 21.0F, CombatStats.totalDamage(totals));
-        failures += checkFloat("session unknown bucket", 5.0F,
+        failures += checkFloat("session unknown bucket", 0.0F,
                 CombatStats.bucketDamage(totals, CombatStats.KEY_UNKNOWN));
+        failures += checkFloat("session arrow bucket", 5.0F,
+                CombatStats.bucketDamage(totals, CombatStats.KEY_SOURCE_PREFIX + "arrow"));
+        failures += check("projectile uses own bucket", 1,
+                (CombatStats.KEY_SOURCE_PREFIX + "arrow").equals(CombatStats.keyOf(events.get(3))) ? 1 : 0);
+        failures += check("bucket key detected", 1, CombatStats.isBucketKey("#source.arrow") ? 1 : 0);
+        failures += check("player key is not bucket", 0, CombatStats.isBucketKey("Steve") ? 1 : 0);
+        failures += check("sorted totals skips buckets", 1, CombatStats.sortedTotals(totals).size());
+
+        failures += check("absorption expiry ignored", 1,
+                DamageTracker.isAbsorptionExpiry(20.0F, 4.0F, 20.0F, 0.0F, false) ? 1 : 0);
+        failures += check("absorption expiry with regen ignored", 1,
+                DamageTracker.isAbsorptionExpiry(19.0F, 4.0F, 20.0F, 0.0F, false) ? 1 : 0);
+        failures += check("absorption damage counted", 0,
+                DamageTracker.isAbsorptionExpiry(20.0F, 4.0F, 20.0F, 0.0F, true) ? 1 : 0);
+        failures += check("health damage not expiry", 0,
+                DamageTracker.isAbsorptionExpiry(20.0F, 4.0F, 16.0F, 0.0F, false) ? 1 : 0);
+        failures += check("no absorption drop", 0,
+                DamageTracker.isAbsorptionExpiry(20.0F, 4.0F, 20.0F, 4.0F, false) ? 1 : 0);
 
         failures += checkFloat("score clean melee", 7.2F,
                 AttackerResolver.score(true, 0.3F, 3.0D, 0.9D, true, 0.7D));
