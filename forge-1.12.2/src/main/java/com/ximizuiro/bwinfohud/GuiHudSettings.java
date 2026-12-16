@@ -9,6 +9,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -16,7 +17,7 @@ import java.util.List;
  */
 public class GuiHudSettings extends GuiScreen {
 
-    private static final int PANEL_HEIGHT = 120;
+    private static final int PANEL_HEIGHT = 184;
     private static final long BUTTON_FADE_TIME_MS = 200L;
     private static final long RESET_CONFIRM_TIME_MS = 3000L;
     private static final float MIN_TEXT_ALPHA = 0.02F;
@@ -30,7 +31,10 @@ public class GuiHudSettings extends GuiScreen {
     private FadingButton btnTracking;
     private FadingButton btnLayout;
     private FadingButton btnLabels;
+    private FadingButton btnCombat;
+    private FadingButton btnCsv;
     private GuiScaleSlider btnScale;
+    private GuiWindowSlider btnWindow;
     private FadingButton btnReset;
     private FadingButton btnDone;
 
@@ -89,8 +93,12 @@ public class GuiHudSettings extends GuiScreen {
         btnLabels = new FadingButton(9, right, top + 48, buttonWidth, buttonHeight, "");
         btnScale = new GuiScaleSlider(5, width / 2 - (buttonWidth * 2 + gap) / 2, top + 72,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
-        btnReset = new FadingButton(7, left, top + 100, buttonWidth, buttonHeight, "");
-        btnDone = new FadingButton(0, right, top + 100, buttonWidth, buttonHeight, "");
+        btnCombat = new FadingButton(10, left, top + 106, buttonWidth, buttonHeight, "");
+        btnCsv = new FadingButton(11, right, top + 106, buttonWidth, buttonHeight, "");
+        btnWindow = new GuiWindowSlider(12, width / 2 - (buttonWidth * 2 + gap) / 2, top + 130,
+                buttonWidth * 2 + gap, buttonHeight, cfg);
+        btnReset = new FadingButton(7, left, top + 164, buttonWidth, buttonHeight, "");
+        btnDone = new FadingButton(0, right, top + 164, buttonWidth, buttonHeight, "");
 
         buttonList.add(btnEnabled);
         buttonList.add(btnBackground);
@@ -98,8 +106,11 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnTracking);
         buttonList.add(btnLayout);
         buttonList.add(btnLabels);
+        buttonList.add(btnCombat);
+        buttonList.add(btnCsv);
         buttonList.add(btnReset);
         buttonList.add(btnScale);
+        buttonList.add(btnWindow);
         buttonList.add(btnDone);
 
         buttonFade = 1.0F;
@@ -123,6 +134,8 @@ public class GuiHudSettings extends GuiScreen {
                         ? "bwinfohud.gui.layout.vertical" : "bwinfohud.gui.layout.horizontal"));
         btnLabels.displayString = I18n.format("bwinfohud.gui.labels",
                 I18n.format(labelStyleKey(cfg.labelStyle)));
+        btnCombat.displayString = I18n.format("bwinfohud.gui.combat", state(cfg.combatLog));
+        btnCsv.displayString = I18n.format("bwinfohud.gui.combat.csv", state(cfg.combatLogFile));
         btnReset.displayString = I18n.format(resetPending
                 ? "bwinfohud.gui.reset.confirm" : "bwinfohud.gui.reset");
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
@@ -162,6 +175,12 @@ public class GuiHudSettings extends GuiScreen {
 
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "0.3"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "3.0"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(false)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(false)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MIN_SECONDS));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MAX_SECONDS));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset.confirm"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.done"));
@@ -239,6 +258,12 @@ public class GuiHudSettings extends GuiScreen {
             case 9:
                 cfg.labelStyle = (cfg.labelStyle + 1) % 3;
                 break;
+            case 10:
+                cfg.combatLog = !cfg.combatLog;
+                break;
+            case 11:
+                cfg.combatLogFile = !cfg.combatLogFile;
+                break;
             default:
                 break;
         }
@@ -267,6 +292,14 @@ public class GuiHudSettings extends GuiScreen {
                 btnScale.dragTo(scaledX);
             } else {
                 btnScale.stopDragging();
+            }
+        }
+        if (btnWindow != null && btnWindow.isDragging()) {
+            if (Mouse.isButtonDown(0)) {
+                int scaledX = Mouse.getX() * this.width / this.mc.displayWidth;
+                btnWindow.dragTo(scaledX);
+            } else {
+                btnWindow.stopDragging();
             }
         }
         drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.title"), width / 2, 12, 0xFFFFFF);
@@ -303,6 +336,29 @@ public class GuiHudSettings extends GuiScreen {
                 previewX + previewWidth + 1, previewY + previewHeight + 1, outline);
 
         HudRenderer.drawEntries(fontRenderer, cfg, entries, previewX, previewY, textWidth);
+        drawButtonTooltips(mouseX, mouseY);
+    }
+
+    /**
+     * Short explanations shown while the mouse rests on the two settings whose
+     * effect is not obvious from the label alone.
+     */
+    private void drawButtonTooltips(int mouseX, int mouseY) {
+        if (dragging || buttonAlpha < 0.95F) {
+            return;
+        }
+        String prefix;
+        if (isOverButton(btnCsv, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.combat.csv.tooltip";
+        } else if (isOverButton(btnTracking, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.tracking.tooltip";
+        } else {
+            return;
+        }
+        List<String> lines = new ArrayList<String>();
+        lines.add(I18n.format(prefix + ".1"));
+        lines.add(I18n.format(prefix + ".2"));
+        drawHoveringText(lines, mouseX, mouseY);
     }
 
     private boolean isInside(int mouseX, int mouseY) {
@@ -417,6 +473,10 @@ public class GuiHudSettings extends GuiScreen {
             btnScale.dragTo(mouseX);
             return;
         }
+        if (btnWindow != null && btnWindow.isDragging()) {
+            btnWindow.dragTo(mouseX);
+            return;
+        }
         if (dragging) {
             ScaledResolution resolution = new ScaledResolution(mc);
             int newX = mouseX - dragOffsetX;
@@ -448,6 +508,9 @@ public class GuiHudSettings extends GuiScreen {
     protected void mouseReleased(int mouseX, int mouseY, int state) {
         if (btnScale != null && btnScale.isDragging()) {
             btnScale.stopDragging();
+        }
+        if (btnWindow != null && btnWindow.isDragging()) {
+            btnWindow.stopDragging();
         }
         if (dragging) {
             dragging = false;

@@ -134,6 +134,13 @@ public class SmokeTest {
         failures += checkFloat("scale round down", 1.0F, GuiScaleSlider.snapScale(1.04F));
         failures += checkFloat("scale round up", 1.1F, GuiScaleSlider.snapScale(1.06F));
         failures += checkFloat("scale exact", 2.0F, GuiScaleSlider.snapScale(2.0F));
+        failures += check("window clamp low", 3, GuiWindowSlider.snapSeconds(1));
+        failures += check("window clamp high", 30, GuiWindowSlider.snapSeconds(45));
+        failures += check("window min ratio", 3, GuiWindowSlider.secondsFor(0.0F));
+        failures += check("window max ratio", 30, GuiWindowSlider.secondsFor(1.0F));
+        failures += check("window middle ratio", 17, GuiWindowSlider.secondsFor(0.5F));
+        failures += check("window clamps ratio low", 3, GuiWindowSlider.secondsFor(-2.0F));
+        failures += check("window clamps ratio high", 30, GuiWindowSlider.secondsFor(3.0F));
         return failures;
     }
 

@@ -9,7 +9,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.0.1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.0.1) &nbsp;·&nbsp;
+[**Download v2.1.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.1.0) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Tracking](#tracking) &nbsp;·&nbsp;
@@ -141,8 +141,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.8.9-2.0.1.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.12.2-2.0.1.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.1.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.1.0/BedwarsInfoHud-1.8.9-2.1.0.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.1.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.1.0/BedwarsInfoHud-1.12.2-2.1.0.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -168,6 +168,8 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
+- Combat review toggle, CSV log toggle (requires Combat review), and summary window slider (3–30 s).
+- Hovering over **CSV log** or **Team upgrade tracking** shows a short tooltip.
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
 - Defaults to the **Default [Vertical]** anchor (625, 295).
@@ -286,7 +288,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.0.1.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.1.0.jar
 gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
 ```
 
@@ -294,7 +296,7 @@ gradle smokeTest      # headless logic tests (enchantments / lore / upgrade pars
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.0.1.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.1.0.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

@@ -11,7 +11,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.0.1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.0.1) &nbsp;·&nbsp;
+[**下载 v2.1.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.1.0) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [追踪](#tracking) &nbsp;·&nbsp;
@@ -190,8 +190,8 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.8.9-2.0.1.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.12.2-2.0.1.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.1.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.1.0/BedwarsInfoHud-1.8.9-2.1.0.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.1.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.1.0/BedwarsInfoHud-1.12.2-2.1.0.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -217,6 +217,8 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
+- 战斗复盘开关、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒）
+- 鼠标悬停在「CSV 日志」「队伍升级追踪」按钮上会显示简短说明
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
 - 默认锚点为「默认[竖排]」（625, 295）
@@ -341,7 +343,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.0.1.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.1.0.jar
 gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析）
 ```
 
@@ -349,7 +351,7 @@ gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.0.1.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.1.0.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 
