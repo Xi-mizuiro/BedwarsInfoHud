@@ -20,6 +20,7 @@ public class GuiHudSettings extends GuiScreen {
     private static final int PANEL_HEIGHT = 208;
     private static final long BUTTON_FADE_TIME_MS = 200L;
     private static final long RESET_CONFIRM_TIME_MS = 3000L;
+    private static final long WINDOW_TOOLTIP_RESUME_DELAY_MS = 600L;
     private static final float MIN_TEXT_ALPHA = 0.02F;
 
     private final HudConfig cfg;
@@ -57,6 +58,7 @@ public class GuiHudSettings extends GuiScreen {
     private long lastFadeNanos;
     private boolean resetPending;
     private long resetConfirmUntil;
+    private long windowTooltipHiddenUntil;
 
     public GuiHudSettings() {
         this(null);
@@ -342,6 +344,7 @@ public class GuiHudSettings extends GuiScreen {
                 btnWindow.dragTo(scaledX);
             } else {
                 btnWindow.stopDragging();
+                windowTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
             }
         }
         drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.title"), width / 2, 12, 0xFFFFFF);
@@ -389,6 +392,10 @@ public class GuiHudSettings extends GuiScreen {
         if (dragging || buttonAlpha < 0.95F) {
             return;
         }
+        if (btnWindow != null && (btnWindow.isDragging()
+                || System.currentTimeMillis() < windowTooltipHiddenUntil)) {
+            return;
+        }
         String prefix;
         if (isOverButton(btnCsv, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.csv.tooltip";
@@ -396,6 +403,8 @@ public class GuiHudSettings extends GuiScreen {
             prefix = "bwinfohud.gui.combat.global.tooltip";
         } else if (isOverButton(btnSummary, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.style.tooltip";
+        } else if (isOverButton(btnWindow, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.combat.window.tooltip";
         } else if (isOverButton(btnTracking, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.tracking.tooltip";
         } else {
@@ -557,6 +566,7 @@ public class GuiHudSettings extends GuiScreen {
         }
         if (btnWindow != null && btnWindow.isDragging()) {
             btnWindow.stopDragging();
+            windowTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
         }
         if (dragging) {
             dragging = false;
@@ -578,6 +588,7 @@ public class GuiHudSettings extends GuiScreen {
     public void onGuiClosed() {
         dragging = false;
         resetPending = false;
+        windowTooltipHiddenUntil = 0L;
         cfg.save();
         super.onGuiClosed();
     }

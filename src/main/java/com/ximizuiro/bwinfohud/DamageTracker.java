@@ -368,6 +368,7 @@ public final class DamageTracker {
         }
 
         float previousHealth = lastHealth;
+        float previousAbsorption = lastAbsorption;
         float delta = (lastHealth + lastAbsorption) - (health + absorption);
         if (!(global && dead) && delta > 0.001F && !isAbsorptionExpiry(lastHealth, lastAbsorption,
                 health, absorption, player.isPotionActive(Potion.absorption))) {
@@ -382,7 +383,7 @@ public final class DamageTracker {
         lastMotionZ = player.motionZ;
 
         if (global) {
-            checkGlobalDeath(mc, player, cfg, previousHealth, health, now);
+            checkGlobalDeath(mc, player, cfg, previousHealth, previousAbsorption, health, now);
         } else {
             if (health <= 0.0F && !dead) {
                 dead = true;
@@ -422,7 +423,8 @@ public final class DamageTracker {
      * with a spectator-like state before sending the player back to an arena.
      */
     private void checkGlobalDeath(Minecraft mc, EntityPlayerSP player, HudConfig cfg,
-                                  float previousHealth, float health, long now) {
+                                  float previousHealth, float previousAbsorption,
+                                  float health, long now) {
         if (dead) {
             return;
         }
@@ -444,12 +446,45 @@ public final class DamageTracker {
                 && !respawnHeal && !teleportDeath) {
             return;
         }
+        // Some PvP servers cancel the death screen and immediately restore full
+        // health in the same tick as the lethal blow, so the client never samples
+        // the final health drop. Close the timeline at 0 HP before capturing.
+        recordMissingLethalHit(now, previousHealth + previousAbsorption);
         dead = true;
         deathTime = now;
         deathTick = tick;
         summaryPending = true;
         lastDeathSessionMs = now;
         captureDeath(mc, cfg, now);
+    }
+
+    /**
+     * If death was detected without the sampled health ever reaching 0 (the
+     * server restored full health before the next tick, or discarded the lethal
+     * damage packet), append a final hit from the last known remaining health to
+     * 0. Attribution follows the latest hit when it is recent; otherwise it is
+     * reported as unknown instead of guessing.
+     */
+    private void recordMissingLethalHit(long now, float healthBefore) {
+        if (healthBefore <= 0.05F || recent.isEmpty()) {
+            return;
+        }
+        CombatEvent last = recent.peekLast();
+        if (last.healthAfter <= 0.01F) {
+            return;
+        }
+        String attacker = null;
+        CombatEvent.Source source = CombatEvent.Source.UNKNOWN;
+        String weapon = "";
+        double distance = -1.0D;
+        if (last.time > 0L && now - last.time <= 3000L) {
+            attacker = last.attacker;
+            source = last.source;
+            weapon = last.weapon;
+            distance = last.distance;
+        }
+        recordEvent(new CombatEvent(now, attacker, healthBefore, healthBefore, 0.0F,
+                distance, source, weapon));
     }
 
     private boolean isTeleportRespawn(EntityPlayerSP player, float previousHealth, float health, long now) {
