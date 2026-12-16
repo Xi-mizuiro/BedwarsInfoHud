@@ -268,6 +268,7 @@ public class GuiHudSettings extends GuiScreen {
                 break;
         }
         cfg.save();
+        DamageTracker.syncRegistration();
         updateLabels();
     }
 

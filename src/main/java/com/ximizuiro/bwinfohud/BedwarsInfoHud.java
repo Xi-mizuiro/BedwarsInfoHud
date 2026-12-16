@@ -25,7 +25,7 @@ public class BedwarsInfoHud {
 
     public static final String MODID = "bwinfohud";
     public static final String NAME = "Bedwars Info HUD";
-public static final String VERSION = "2.1.0";
+public static final String VERSION = "2.1.1";
 
     @Mod.Instance(MODID)
     public static BedwarsInfoHud instance;
@@ -48,7 +48,9 @@ public static final String VERSION = "2.1.0";
 
         MinecraftForge.EVENT_BUS.register(new HudRenderer());
         MinecraftForge.EVENT_BUS.register(new UpgradeTracker());
-        MinecraftForge.EVENT_BUS.register(new DamageTracker());
+        MinecraftForge.EVENT_BUS.register(new DamageTracker.ConnectionWatcher());
+        new DamageTracker();
+        DamageTracker.syncRegistration();
 
         // Client commands are best effort: some clients do not wire the handler.
         try {

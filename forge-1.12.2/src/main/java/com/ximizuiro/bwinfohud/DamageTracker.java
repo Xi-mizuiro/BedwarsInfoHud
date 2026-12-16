@@ -9,6 +9,7 @@ import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.entity.projectile.EntitySnowball;
 import net.minecraft.init.MobEffects;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
@@ -36,6 +37,7 @@ public final class DamageTracker {
     private static final long RESPAWN_GRACE_MS = 15000L;
 
     private static DamageTracker instance;
+    private static boolean registered;
 
     private final Map<String, CombatStats.Totals> totals = new HashMap<String, CombatStats.Totals>();
     private final ArrayDeque<CombatEvent> recent = new ArrayDeque<CombatEvent>(RECENT_CAPACITY);
@@ -76,6 +78,44 @@ public final class DamageTracker {
         return instance;
     }
 
+    /**
+     * Registers or unregisters the tracker to match the combat review setting.
+     * While combat review is off the event bus never calls us, so there is no
+     * per-tick combat overhead at all.
+     */
+    public static void syncRegistration() {
+        if (instance == null) {
+            return;
+        }
+        HudConfig cfg = BedwarsInfoHud.config;
+        boolean shouldListen = cfg == null || cfg.combatLog;
+        if (shouldListen) {
+            if (!registered) {
+                MinecraftForge.EVENT_BUS.register(instance);
+                registered = true;
+            }
+        } else if (registered) {
+            MinecraftForge.EVENT_BUS.unregister(instance);
+            registered = false;
+            instance.closeLog();
+            instance.initialized = false;
+        }
+    }
+
+    /**
+     * Stays on the event bus while combat review is off. It only listens for
+     * server joins (no tick work), so old data is still cleared on connect.
+     */
+    public static final class ConnectionWatcher {
+        @SubscribeEvent
+        public void onConnected(FMLNetworkEvent.ClientConnectedToServerEvent event) {
+            DamageTracker tracker = instance;
+            if (tracker != null) {
+                tracker.resetSession();
+            }
+        }
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -93,20 +133,16 @@ public final class DamageTracker {
         }
     }
 
-    @SubscribeEvent
-    public void onConnected(FMLNetworkEvent.ClientConnectedToServerEvent event) {
-        resetSession();
-    }
-
+    
     private void sample() {
         Minecraft mc = Minecraft.getMinecraft();
         HudConfig cfg = BedwarsInfoHud.config;
-        if (mc == null || mc.player == null || mc.world == null) {
+        if (cfg != null && !cfg.combatLog) {
+            closeLog();
             initialized = false;
             return;
         }
-        if (cfg != null && !cfg.combatLog) {
-            closeLog();
+        if (mc == null || mc.player == null || mc.world == null) {
             initialized = false;
             return;
         }

@@ -113,6 +113,7 @@ public class CommandBwih extends CommandBase {
             boolean on = args.length < 2 || !"off".equalsIgnoreCase(args[1]);
             cfg.combatLog = on;
             cfg.save();
+            DamageTracker.syncRegistration();
             reply(sender, tr(on ? "bwinfohud.combat.toggle.on" : "bwinfohud.combat.toggle.off"));
             return;
         }
