@@ -9,6 +9,7 @@ import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.entity.projectile.EntitySnowball;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -34,6 +35,7 @@ public final class DamageTracker {
 
     private static final int RECENT_CAPACITY = 512;
     private static final int SUMMARY_DELAY_TICKS = 20;
+    private static final int MATCH_SUMMARY_DELAY_TICKS = 5;
     private static final long RESPAWN_GRACE_MS = 15000L;
 
     private static DamageTracker instance;
@@ -67,6 +69,11 @@ public final class DamageTracker {
     private int deathTick;
     private long deathTime;
     private boolean summaryPending;
+
+    private volatile boolean matchEndRequested;
+    private volatile boolean matchEndPending;
+    private int matchEndTick;
+    private volatile boolean matchActive;
 
     private int tick;
     private boolean warned;
@@ -120,11 +127,29 @@ public final class DamageTracker {
     }
 
     @SubscribeEvent
+    public void onChat(ClientChatReceivedEvent event) {
+        HudConfig cfg = BedwarsInfoHud.config;
+        if (cfg == null || !cfg.combatLog || event == null || event.message == null) {
+            return;
+        }
+        if (!matchActive || matchEndRequested || matchEndPending) {
+            return;
+        }
+        String plain = UpgradeParser.stripColor(event.message.getUnformattedText()).trim();
+        if (plain.isEmpty() || UpgradeParser.isPlayerChat(plain)
+                || !UpgradeParser.isMatchEnd(plain)) {
+            return;
+        }
+        matchEndRequested = true;
+    }
+
+    @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
         tick++;
+        consumeMatchEndRequest();
         try {
             sample();
         } catch (Throwable t) {
@@ -134,6 +159,53 @@ public final class DamageTracker {
                 t.printStackTrace();
             }
         }
+        processMatchEnd(Minecraft.getMinecraft());
+    }
+
+    private void consumeMatchEndRequest() {
+        if (!matchEndRequested) {
+            return;
+        }
+        matchEndRequested = false;
+        if (matchEndPending || !matchActive || CombatStats.totalDamage(totals) <= 0.0F) {
+            return;
+        }
+        matchEndPending = true;
+        int due = tick + MATCH_SUMMARY_DELAY_TICKS;
+        if (summaryPending) {
+            due = Math.max(due, deathTick + SUMMARY_DELAY_TICKS + 2);
+        }
+        matchEndTick = due;
+    }
+
+    /**
+     * Prints the match totals once the round-ending chat has settled. If a
+     * death summary is still waiting for its one-second delay, the match
+     * summary waits until right after it so the chat order stays natural.
+     */
+    private void processMatchEnd(Minecraft mc) {
+        if (!matchEndPending) {
+            return;
+        }
+        HudConfig cfg = BedwarsInfoHud.config;
+        if (cfg == null || !cfg.combatLog) {
+            matchEndPending = false;
+            matchActive = false;
+            return;
+        }
+        if (tick < matchEndTick) {
+            return;
+        }
+        if (summaryPending) {
+            matchEndTick = Math.max(tick + 1, deathTick + SUMMARY_DELAY_TICKS + 2);
+            return;
+        }
+        if (mc == null || mc.ingameGUI == null) {
+            return;
+        }
+        matchEndPending = false;
+        CombatReport.matchSummary(mc, totals);
+        clearMatchAfterSummary();
     }
 
     
@@ -249,6 +321,7 @@ public final class DamageTracker {
             recent.removeFirst();
         }
         CombatStats.add(totals, event);
+        matchActive = true;
         // The fall signal is only valid for the landing itself; keeping it around
         // would mislabel unrelated damage a second later.
         maxFallDistance = 0.0F;
@@ -392,6 +465,13 @@ public final class DamageTracker {
                 && lastDamageMs > 0L && now - lastDamageMs < 5000L;
         worldKey = key;
         if (!respawn && !missedDeath) {
+            if (matchEndPending) {
+                // The round already ended; preserve the totals until the
+                // delayed match summary has been printed.
+                initialized = false;
+                maxFallDistance = 0.0F;
+                return;
+            }
             resetSession();
             return;
         }
@@ -449,6 +529,31 @@ public final class DamageTracker {
         lastDeathDamage = 0.0F;
         lastDeathSimulated = false;
         debugHealth = 20.0F;
+        matchActive = false;
+        matchEndRequested = false;
+        matchEndPending = false;
+        matchEndTick = 0;
+    }
+
+    /**
+     * Clears per-match accumulation after the match-end summary, while keeping
+     * the last death snapshot available for /bwih log until the next round.
+     */
+    private void clearMatchAfterSummary() {
+        totals.clear();
+        recent.clear();
+        closeLog();
+        initialized = false;
+        summaryPending = false;
+        maxFallDistance = 0.0F;
+        lastMotionX = 0.0D;
+        lastMotionZ = 0.0D;
+        lastDamageMs = 0L;
+        debugHealth = 20.0F;
+        matchActive = false;
+        matchEndRequested = false;
+        matchEndPending = false;
+        matchEndTick = 0;
     }
 
     /** Also removes the last death snapshot, used by /bwih log clear. */

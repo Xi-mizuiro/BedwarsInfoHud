@@ -38,12 +38,20 @@ public final class UpgradeParser {
             "升级|升到|升至|提升|购买|已购买|解锁|已解锁|获得|强化|获得|"
                     + "upgrade|upgraded|purchased|unlocked|bought|activated|now have",
             Pattern.CASE_INSENSITIVE);
+    private static final String ROUND_END_TERMS =
+            "游戏(?:已|已经)?结束|对局(?:已|已经)?结束|本局(?:已|已经)?结束|"
+                    + "游戏胜利|游戏失败|本局胜利|本局失败|对局胜利|对局失败|"
+                    + "你赢了|你输了|你获胜|获得胜利|获得了胜利|取得胜利|获胜|落败|"
+                    + "game over|victory|defeat|you win|you lose|you won|you lost";
     private static final Pattern ROUND_END = Pattern.compile(
             // Bare 胜利 / 失败 are deliberately absent: shop lines such as
             // "经验不足，购买失败" must never wipe the tracked tiers.
-            "游戏结束|游戏开始|对局结束|对局开始|本局结束|本局开始|"
-                    + "游戏胜利|游戏失败|本局胜利|本局失败|对局胜利|对局失败|"
-                    + "你赢了|你输了|game over|victory|defeat|you win|you lose",
+            "游戏开始|对局开始|本局开始|" + ROUND_END_TERMS,
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern MATCH_END = Pattern.compile(
+            ROUND_END_TERMS, Pattern.CASE_INSENSITIVE);
+    private static final Pattern MATCH_END_BARE = Pattern.compile(
+            "^(?:胜利|失败|win|lose|won|lost)[\\s!！。.,，~\\-]*$",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern PLAYER_CHAT = Pattern.compile("^<[^>]+>\\s*");
 
@@ -78,6 +86,18 @@ public final class UpgradeParser {
 
     public static boolean isRoundEnd(String plain) {
         return plain != null && ROUND_END.matcher(stripColor(plain)).find();
+    }
+
+    /** End-only check used for the match-end damage summary (never matches start messages). */
+    public static boolean isMatchEnd(String plain) {
+        if (plain == null) {
+            return false;
+        }
+        String clean = stripColor(plain).trim();
+        if (clean.isEmpty() || isPlayerChat(clean)) {
+            return false;
+        }
+        return MATCH_END.matcher(clean).find() || MATCH_END_BARE.matcher(clean).matches();
     }
 
     public static boolean isUpgradeMessage(String plain) {

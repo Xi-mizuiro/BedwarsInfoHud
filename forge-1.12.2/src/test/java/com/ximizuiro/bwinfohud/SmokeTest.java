@@ -417,6 +417,18 @@ public class SmokeTest {
                 UpgradeParser.isRoundEnd("经验不足，购买失败") ? 1 : 0);
         failures += check("bare 胜利 is not round end", 0,
                 UpgradeParser.isRoundEnd("胜利") ? 1 : 0);
+        failures += check("match end 游戏结束", 1,
+                UpgradeParser.isMatchEnd("游戏结束！") ? 1 : 0);
+        failures += check("match end team win", 1,
+                UpgradeParser.isMatchEnd("红队获胜！") ? 1 : 0);
+        failures += check("match end bare 胜利", 1,
+                UpgradeParser.isMatchEnd("胜利!") ? 1 : 0);
+        failures += check("match end ignores start", 0,
+                UpgradeParser.isMatchEnd("游戏开始！") ? 1 : 0);
+        failures += check("match end ignores purchase fail", 0,
+                UpgradeParser.isMatchEnd("经验不足，购买失败") ? 1 : 0);
+        failures += check("match end ignores player chat", 0,
+                UpgradeParser.isMatchEnd("<Steve> 游戏结束") ? 1 : 0);
         failures += check("roman 10", 10, UpgradeParser.toLevel("X"));
         failures += check("chinese 12", 12, UpgradeParser.toLevel("十二"));
         failures += check("unicode roman", 3,
@@ -580,6 +592,7 @@ public class SmokeTest {
         failures += check("session hits", 4, totals.get("Steve").hits);
         failures += check("session longest combo", 3, totals.get("Steve").longestCombo);
         failures += checkFloat("session damage", 21.0F, CombatStats.totalDamage(totals));
+        failures += check("session total hits", events.size(), CombatStats.totalHits(totals));
         failures += checkFloat("session unknown bucket", 0.0F,
                 CombatStats.bucketDamage(totals, CombatStats.KEY_UNKNOWN));
         failures += checkFloat("session arrow bucket", 5.0F,

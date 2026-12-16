@@ -71,6 +71,24 @@ public final class CombatReport {
         chat(mc, tr("bwinfohud.combat.hint"));
     }
 
+    /** Match-end summary: whole-match totals, printed once when the round ends. */
+    public static void matchSummary(Minecraft mc, Map<String, CombatStats.Totals> totals) {
+        if (mc == null || mc.ingameGUI == null) {
+            return;
+        }
+        List<String> totalRows = totalLines(totals);
+        if (totalRows.isEmpty()) {
+            return;
+        }
+        chat(mc, tr("bwinfohud.combat.header") + " " + tr("bwinfohud.combat.match.title"));
+        chat(mc, tr("bwinfohud.combat.match.stats",
+                Integer.valueOf(CombatStats.totalHits(totals)),
+                format(CombatStats.totalDamage(totals))));
+        for (int i = 0; i < totalRows.size(); i++) {
+            chat(mc, totalRows.get(i));
+        }
+    }
+
     public static void timeline(ICommandSender sender, List<CombatEvent> events, long deathTime,
                                 int windowSeconds, int windowHits, float windowDamage,
                                 Map<String, CombatStats.Totals> totals) {
@@ -304,7 +322,7 @@ public final class CombatReport {
         }
         sort(rows);
 
-        int shown = Math.min(rows.size(), 3);
+        int shown = Math.min(rows.size(), 4);
         List<Row> result = new ArrayList<Row>();
         for (int i = 0; i < shown; i++) {
             result.add(rows.get(i));

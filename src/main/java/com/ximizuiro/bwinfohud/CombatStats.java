@@ -241,6 +241,16 @@ public final class CombatStats {
         return damage;
     }
 
+    public static int totalHits(Map<String, Totals> totals) {
+        int hits = 0;
+        if (totals != null) {
+            for (Totals total : totals.values()) {
+                hits += total.hits;
+            }
+        }
+        return hits;
+    }
+
     public static float bucketDamage(Map<String, Totals> totals, String key) {
         Totals total = totals == null ? null : totals.get(key);
         return total == null ? 0.0F : total.damage;
