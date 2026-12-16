@@ -15,6 +15,9 @@ public class HudConfig {
     public static final int LABELS_SHORT = 1;
     public static final int LABELS_ENGLISH = 2;
 
+    public static final int SUMMARY_DETAILED = 0;
+    public static final int SUMMARY_COMPACT = 1;
+
     public static final int ANCHOR_TOP_LEFT = 0;
     public static final int ANCHOR_TOP_RIGHT = 1;
     public static final int ANCHOR_BOTTOM_LEFT = 2;
@@ -54,6 +57,8 @@ public class HudConfig {
     public boolean combatLog = true;
     public boolean combatLogFile = true;
     public int combatWindowSeconds = 10;
+    /** Death summary per-hit style: 0 = detailed timeline rows, 1 = compact grouped hits. */
+    public int combatSummaryStyle = SUMMARY_DETAILED;
 
     private final Configuration configuration;
     private Property pEnabled;
@@ -77,6 +82,7 @@ public class HudConfig {
     private Property pCombatLog;
     private Property pCombatLogFile;
     private Property pCombatWindow;
+    private Property pCombatSummaryStyle;
 
     public HudConfig(Configuration configuration) {
         this.configuration = configuration;
@@ -127,6 +133,8 @@ public class HudConfig {
                 "Write combat events to config/bwinfohud/combat as CSV");
         pCombatWindow = configuration.get("combat", "windowSeconds", 10,
                 "Seconds of damage shown in the death summary", 3, 30);
+        pCombatSummaryStyle = configuration.get("combat", "summaryStyle", SUMMARY_DETAILED,
+                "Death summary hit style: 0 = detailed timeline rows, 1 = compact grouped hits", 0, 1);
 
         enabled = pEnabled.getBoolean();
         background = pBackground.getBoolean();
@@ -149,6 +157,7 @@ public class HudConfig {
         combatLog = pCombatLog.getBoolean();
         combatLogFile = pCombatLogFile.getBoolean();
         combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
+        combatSummaryStyle = clamp(pCombatSummaryStyle.getInt(), SUMMARY_DETAILED, SUMMARY_COMPACT);
 
         if (configuration.hasChanged()) {
             configuration.save();
@@ -177,6 +186,7 @@ public class HudConfig {
         combatLog = true;
         combatLogFile = true;
         combatWindowSeconds = 10;
+        combatSummaryStyle = SUMMARY_DETAILED;
         save();
     }
 
@@ -205,6 +215,7 @@ public class HudConfig {
         pCombatLog.set(combatLog);
         pCombatLogFile.set(combatLogFile);
         pCombatWindow.set(combatWindowSeconds);
+        pCombatSummaryStyle.set(combatSummaryStyle);
         configuration.save();
     }
 

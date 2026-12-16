@@ -31,7 +31,7 @@ public class CommandBwih extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear]|combat <on|off>]";
+        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear]|combat <on|off>|debug ...]";
     }
 
     @Override
@@ -117,6 +117,10 @@ public class CommandBwih extends CommandBase {
             reply(sender, tr(on ? "bwinfohud.combat.toggle.on" : "bwinfohud.combat.toggle.off"));
             return;
         }
+        if ("debug".equalsIgnoreCase(args[0])) {
+            handleDebug(sender, args);
+            return;
+        }
         if ("dump".equalsIgnoreCase(args[0])) {
             File file = new File(Minecraft.getMinecraft().mcDataDir, "config/bwinfohud-chat.log");
             try {
@@ -149,6 +153,85 @@ public class CommandBwih extends CommandBase {
             return;
         }
         reply(sender, EnumChatFormatting.RED + getCommandUsage(sender));
+    }
+
+    private static void handleDebug(ICommandSender sender, String[] args) {
+        DamageTracker tracker = DamageTracker.get();
+        if (tracker == null) {
+            reply(sender, tr("bwinfohud.gui.combatdebug.status.notready"));
+            return;
+        }
+        String usage = "/bwih debug <hit <伤害> [攻击者] [来源]|combo [攻击者] [刀数]|mixed|match|death|clear>";
+        if (args.length < 2) {
+            reply(sender, EnumChatFormatting.RED + usage);
+            return;
+        }
+        String action = args[1];
+        if ("clear".equalsIgnoreCase(action)) {
+            tracker.debugClear();
+            reply(sender, tr("bwinfohud.gui.combatdebug.status.clear"));
+            return;
+        }
+        if ("death".equalsIgnoreCase(action)) {
+            boolean printed = tracker.debugDeath(Minecraft.getMinecraft());
+            reply(sender, tr(printed ? "bwinfohud.gui.combatdebug.status.death"
+                    : "bwinfohud.gui.combatdebug.status.empty"));
+            return;
+        }
+        if ("match".equalsIgnoreCase(action)) {
+            CombatDebug.match(tracker, Minecraft.getMinecraft());
+            reply(sender, tr("bwinfohud.gui.combatdebug.status.match"));
+            return;
+        }
+        if ("mixed".equalsIgnoreCase(action)) {
+            CombatDebug.mixed(tracker);
+            reply(sender, tr("bwinfohud.gui.combatdebug.status.mixed"));
+            return;
+        }
+        if ("combo".equalsIgnoreCase(action)) {
+            String attacker = args.length >= 3 ? args[2] : "Steve";
+            int hits = 3;
+            if (args.length >= 4) {
+                try {
+                    hits = Integer.parseInt(args[3]);
+                } catch (NumberFormatException e) {
+                    reply(sender, EnumChatFormatting.RED + "Hits must be a number, 2-10.");
+                    return;
+                }
+            }
+            hits = Math.max(2, Math.min(10, hits));
+            CombatDebug.combo(tracker, attacker, hits, 4.5F);
+            reply(sender, tr("bwinfohud.gui.combatdebug.status.combo"));
+            return;
+        }
+        if ("hit".equalsIgnoreCase(action)) {
+            if (args.length < 3) {
+                reply(sender, EnumChatFormatting.RED + usage);
+                return;
+            }
+            float damage;
+            try {
+                damage = Float.parseFloat(args[2]);
+            } catch (NumberFormatException e) {
+                reply(sender, EnumChatFormatting.RED + "Damage must be a number.");
+                return;
+            }
+            damage = Math.max(0.1F, Math.min(20.0F, damage));
+            CombatEvent.Source source = CombatEvent.Source.MELEE;
+            if (args.length >= 5) {
+                source = CombatDebug.parseSource(args[4]);
+                if (source == null) {
+                    reply(sender, EnumChatFormatting.RED + "Unknown source: " + args[4]
+                            + " (melee|arrow|fireball|snowball|fall|fire|lava|poison|wither|void|explosion|drown|unknown)");
+                    return;
+                }
+            }
+            String attacker = args.length >= 4 ? args[3] : null;
+            CombatDebug.hit(tracker, attacker, damage, source);
+            reply(sender, tr("bwinfohud.gui.combatdebug.status.hit"));
+            return;
+        }
+        reply(sender, EnumChatFormatting.RED + usage);
     }
 
     private static UpgradeParser.Type parseType(String arg) {

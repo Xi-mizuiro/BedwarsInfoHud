@@ -25,6 +25,19 @@ public final class CombatReport {
 
     public static void deathSummary(Minecraft mc, List<CombatEvent> window, long deathTime,
                                     int windowSeconds, Map<String, CombatStats.Totals> totals) {
+        deathSummary(mc, window, deathTime, windowSeconds, totals, false);
+    }
+
+    public static void deathSummary(Minecraft mc, List<CombatEvent> window, long deathTime,
+                                    int windowSeconds, Map<String, CombatStats.Totals> totals,
+                                    boolean simulated) {
+        deathSummary(mc, window, deathTime, windowSeconds, totals, simulated,
+                HudConfig.SUMMARY_DETAILED);
+    }
+
+    public static void deathSummary(Minecraft mc, List<CombatEvent> window, long deathTime,
+                                    int windowSeconds, Map<String, CombatStats.Totals> totals,
+                                    boolean simulated, int summaryStyle) {
         if (mc == null || mc.ingameGUI == null) {
             return;
         }
@@ -32,10 +45,13 @@ public final class CombatReport {
         CombatStats.Combo combo = CombatStats.longestMeleeCombo(window, since, deathTime);
         int hits = CombatStats.hitsInWindow(window, since, deathTime);
         float damage = CombatStats.damageInWindow(window, since, deathTime);
-        chat(mc, tr("bwinfohud.combat.header") + " " + tr("bwinfohud.combat.window",
+        chat(mc, tr(simulated ? "bwinfohud.combat.header.simulated" : "bwinfohud.combat.header")
+                + " " + tr("bwinfohud.combat.window",
                 Integer.valueOf(windowSeconds), Integer.valueOf(hits), format(damage)));
 
-        List<String> hitLines = hitLines(window, since, deathTime, combo, mc);
+        List<String> hitLines = summaryStyle == HudConfig.SUMMARY_COMPACT
+                ? hitLines(window, since, deathTime, combo, mc)
+                : detailedHitLines(window, since, deathTime, deathTime, combo, mc);
         if (hitLines.isEmpty()) {
             chat(mc, tr("bwinfohud.combat.hits.header") + " " + tr("bwinfohud.combat.empty"));
         } else {
@@ -68,13 +84,7 @@ public final class CombatReport {
         int start = events.size() - shown;
         for (int i = start; i < events.size(); i++) {
             CombatEvent event = events.get(i);
-            String name = event.hasAttacker() ? "§e" + displayName(event) : "§7" + displayName(event);
-            reply(sender, tr("bwinfohud.combat.log.row",
-                    formatSigned((event.time - deathTime) / 1000.0D),
-                    name,
-                    format(event.damage),
-                    format(event.healthBefore),
-                    format(event.healthAfter)));
+            reply(sender, eventLine(event, deathTime, false));
         }
         if (start > 0) {
             reply(sender, tr("bwinfohud.combat.log.more", Integer.valueOf(start)));
@@ -135,6 +145,65 @@ public final class CombatReport {
             appendGroupLines(lines, groups.get(i), mc, maxWidth);
         }
         return lines;
+    }
+
+    private static String eventLine(CombatEvent event, long deathTime, boolean highlight) {
+        String name = event.hasAttacker() ? "§e" + displayName(event) : "§7" + displayName(event);
+        return tr(highlight ? "bwinfohud.combat.log.row.combo" : "bwinfohud.combat.log.row",
+                formatSigned((event.time - deathTime) / 1000.0D),
+                name,
+                format(event.damage),
+                format(event.healthBefore),
+                format(event.healthAfter));
+    }
+
+    /**
+     * Detailed death-summary hits use the same per-hit rows as /bwih log,
+     * capped at the same number of recent hits to keep chat readable.
+     */
+    static List<String> detailedHitLines(List<CombatEvent> window, long since, long until,
+                                         long deathTime, CombatStats.Combo combo, Minecraft mc) {
+        List<String> lines = new ArrayList<String>();
+        if (window == null || window.isEmpty()) {
+            return lines;
+        }
+        List<Integer> indices = new ArrayList<Integer>();
+        for (int i = 0; i < window.size(); i++) {
+            long time = window.get(i).time;
+            if (time >= since && time <= until) {
+                indices.add(Integer.valueOf(i));
+            }
+        }
+        int total = indices.size();
+        int shown = Math.min(total, TIMELINE_ROWS);
+        int start = total - shown;
+        boolean underline = combo != null && combo.hits >= 2;
+        for (int k = start; k < total; k++) {
+            int i = indices.get(k).intValue();
+            CombatEvent event = window.get(i);
+            boolean inCombo = underline && i >= combo.firstIndex && i <= combo.lastIndex;
+            appendWrapped(lines, mc, eventLine(event, deathTime, inCombo));
+        }
+        if (start > 0) {
+            lines.add(tr("bwinfohud.combat.log.more", Integer.valueOf(start)));
+        }
+        return lines;
+    }
+
+    private static void appendWrapped(List<String> lines, Minecraft mc, String line) {
+        int maxWidth = maxChatWidth(mc);
+        if (textWidth(mc, line) <= maxWidth) {
+            lines.add(line);
+            return;
+        }
+        if (mc != null && mc.fontRenderer != null) {
+            List<String> wrapped = mc.fontRenderer.listFormattedStringToWidth(line, maxWidth);
+            if (wrapped != null && !wrapped.isEmpty()) {
+                lines.addAll(wrapped);
+                return;
+            }
+        }
+        lines.add(line);
     }
 
     private static void appendGroupLines(List<String> lines, HitGroup group, Minecraft mc, int maxWidth) {

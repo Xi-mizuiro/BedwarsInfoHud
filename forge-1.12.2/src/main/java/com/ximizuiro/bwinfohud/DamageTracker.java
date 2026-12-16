@@ -48,6 +48,7 @@ public final class DamageTracker {
     private int lastDeathWindowSeconds;
     private int lastDeathHits;
     private float lastDeathDamage;
+    private boolean lastDeathSimulated;
 
     private CombatLog log;
     private int worldKey;
@@ -69,6 +70,8 @@ public final class DamageTracker {
 
     private int tick;
     private boolean warned;
+    /** Virtual health used only by debug injections, independent of the real player. */
+    private float debugHealth = 20.0F;
 
     public DamageTracker() {
         instance = this;
@@ -236,6 +239,11 @@ public final class DamageTracker {
         }
 
         CombatEvent event = new CombatEvent(now, attacker, damage, healthBefore, healthAfter, distance, source, weapon);
+        recordEvent(event);
+    }
+
+    /** Shared by real hits and debug injection: timeline, totals and CSV. */
+    private void recordEvent(CombatEvent event) {
         recent.addLast(event);
         while (recent.size() > RECENT_CAPACITY) {
             recent.removeFirst();
@@ -246,8 +254,8 @@ public final class DamageTracker {
         maxFallDistance = 0.0F;
         if (isFileEnabled()) {
             int combo = 0;
-            if (attacker != null && event.isMelee()) {
-                CombatStats.Totals total = totals.get(attacker);
+            if (event.attacker != null && event.isMelee()) {
+                CombatStats.Totals total = totals.get(event.attacker);
                 if (total != null) {
                     combo = total.currentCombo;
                 }
@@ -325,6 +333,10 @@ public final class DamageTracker {
     }
 
     private void captureDeath(Minecraft mc, HudConfig cfg, long now) {
+        captureDeath(mc, cfg, now, false);
+    }
+
+    private void captureDeath(Minecraft mc, HudConfig cfg, long now, boolean simulated) {
         int seconds = cfg == null ? 10 : cfg.combatWindowSeconds;
         long since = now - seconds * 1000L;
         List<CombatEvent> snapshot = new ArrayList<CombatEvent>();
@@ -339,6 +351,7 @@ public final class DamageTracker {
         lastDeathHits = CombatStats.hitsInWindow(snapshot, since, now);
         lastDeathDamage = CombatStats.damageInWindow(snapshot, since, now);
         lastDeathTotals = copyTotals(totals);
+        lastDeathSimulated = simulated;
         if (isFileEnabled()) {
             log().death(now, killerName(snapshot), lastDeathDamage, lastDeathHits, seconds,
                     CombatStats.totalDamage(lastDeathTotals));
@@ -357,8 +370,10 @@ public final class DamageTracker {
         if (lastDeathEvents == null || lastDeathEvents.isEmpty()) {
             return;
         }
+        HudConfig cfg = BedwarsInfoHud.config;
         CombatReport.deathSummary(mc, lastDeathEvents, lastDeathTime, lastDeathWindowSeconds,
-                lastDeathTotals == null ? totals : lastDeathTotals);
+                lastDeathTotals == null ? totals : lastDeathTotals, lastDeathSimulated,
+                cfg == null ? HudConfig.SUMMARY_DETAILED : cfg.combatSummaryStyle);
     }
 
     private void ensureSession(Minecraft mc) {
@@ -432,11 +447,78 @@ public final class DamageTracker {
         lastDeathWindowSeconds = 0;
         lastDeathHits = 0;
         lastDeathDamage = 0.0F;
+        lastDeathSimulated = false;
+        debugHealth = 20.0F;
     }
 
     /** Also removes the last death snapshot, used by /bwih log clear. */
     public void clearAll() {
         resetSession();
+    }
+
+    /* ---- Debug helpers: inject synthetic hits through the real record path ---- */
+
+    /** Records one synthetic hit at {@code time} using the current virtual health. */
+    public void debugHit(long time, String attacker, float damage, CombatEvent.Source source,
+                         String weapon, double distance) {
+        if (damage <= 0.0F) {
+            damage = 1.0F;
+        }
+        if (debugHealth <= 0.0F) {
+            // Mimics a respawn: keep match totals, start a clean timeline.
+            beginNewLife();
+            debugHealth = 20.0F;
+        }
+        float before = debugHealth;
+        float after = Math.max(0.0F, before - damage);
+        debugHealth = after;
+        lastDamageMs = time;
+        recordEvent(new CombatEvent(time, attacker, damage, before, after, distance,
+                source == null ? CombatEvent.Source.UNKNOWN : source, weapon));
+    }
+
+    /** Starts a fresh virtual life when the next debug sequence would overkill. */
+    public void debugPrepareHealth(float totalDamage) {
+        if (debugHealth < totalDamage) {
+            beginNewLife();
+            debugHealth = 20.0F;
+        }
+    }
+
+    /** Captures and prints the current timeline as a death summary; writes the CSV death row too. */
+    public boolean debugDeath(Minecraft mc) {
+        long now = Math.max(System.currentTimeMillis(), debugLastEventTime());
+        captureDeath(mc, BedwarsInfoHud.config, now, true);
+        if (lastDeathEvents == null || lastDeathEvents.isEmpty()) {
+            return false;
+        }
+        printSummary(mc);
+        lastDeathSessionMs = now;
+        beginNewLife();
+        debugHealth = 20.0F;
+        return true;
+    }
+
+    /** Timestamp of the newest recorded event, used to keep debug clicks chronological. */
+    public long debugLastEventTime() {
+        CombatEvent last = recent.peekLast();
+        return last == null ? 0L : last.time;
+    }
+
+    public void debugClear() {
+        clearAll();
+    }
+
+    public int debugHits() {
+        int hits = 0;
+        for (CombatStats.Totals total : totals.values()) {
+            hits += total.hits;
+        }
+        return hits;
+    }
+
+    public float debugDamage() {
+        return CombatStats.totalDamage(totals);
     }
 
     private boolean isFileEnabled() {

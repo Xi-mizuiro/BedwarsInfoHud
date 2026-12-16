@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class GuiHudSettings extends GuiScreen {
 
-    private static final int PANEL_HEIGHT = 184;
+    private static final int PANEL_HEIGHT = 208;
     private static final long BUTTON_FADE_TIME_MS = 200L;
     private static final long RESET_CONFIRM_TIME_MS = 3000L;
     private static final float MIN_TEXT_ALPHA = 0.02F;
@@ -35,6 +35,7 @@ public class GuiHudSettings extends GuiScreen {
     private FadingButton btnCsv;
     private GuiScaleSlider btnScale;
     private GuiWindowSlider btnWindow;
+    private FadingButton btnSummary;
     private FadingButton btnReset;
     private FadingButton btnDone;
 
@@ -97,8 +98,10 @@ public class GuiHudSettings extends GuiScreen {
         btnCsv = new FadingButton(11, right, top + 106, buttonWidth, buttonHeight, "");
         btnWindow = new GuiWindowSlider(12, width / 2 - (buttonWidth * 2 + gap) / 2, top + 130,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
-        btnReset = new FadingButton(7, left, top + 164, buttonWidth, buttonHeight, "");
-        btnDone = new FadingButton(0, right, top + 164, buttonWidth, buttonHeight, "");
+        btnSummary = new FadingButton(13, width / 2 - (buttonWidth * 2 + gap) / 2, top + 154,
+                buttonWidth * 2 + gap, buttonHeight, "");
+        btnReset = new FadingButton(7, left, top + 188, buttonWidth, buttonHeight, "");
+        btnDone = new FadingButton(0, right, top + 188, buttonWidth, buttonHeight, "");
 
         buttonList.add(btnEnabled);
         buttonList.add(btnBackground);
@@ -111,6 +114,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnReset);
         buttonList.add(btnScale);
         buttonList.add(btnWindow);
+        buttonList.add(btnSummary);
         buttonList.add(btnDone);
 
         buttonFade = 1.0F;
@@ -136,6 +140,8 @@ public class GuiHudSettings extends GuiScreen {
                 I18n.format(labelStyleKey(cfg.labelStyle)));
         btnCombat.displayString = I18n.format("bwinfohud.gui.combat", state(cfg.combatLog));
         btnCsv.displayString = I18n.format("bwinfohud.gui.combat.csv", state(cfg.combatLogFile));
+        btnSummary.displayString = I18n.format("bwinfohud.gui.combat.style",
+                I18n.format(summaryStyleKey(cfg.combatSummaryStyle)));
         btnReset.displayString = I18n.format(resetPending
                 ? "bwinfohud.gui.reset.confirm" : "bwinfohud.gui.reset");
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
@@ -181,6 +187,10 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MIN_SECONDS));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MAX_SECONDS));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.style",
+                I18n.format(summaryStyleKey(HudConfig.SUMMARY_DETAILED))));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.style",
+                I18n.format(summaryStyleKey(HudConfig.SUMMARY_COMPACT))));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset.confirm"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.done"));
@@ -204,6 +214,12 @@ public class GuiHudSettings extends GuiScreen {
             default:
                 return "bwinfohud.gui.labels.chinese";
         }
+    }
+
+    private String summaryStyleKey(int style) {
+        return style == HudConfig.SUMMARY_COMPACT
+                ? "bwinfohud.gui.combat.style.compact"
+                : "bwinfohud.gui.combat.style.detailed";
     }
 
     @Override
@@ -263,6 +279,10 @@ public class GuiHudSettings extends GuiScreen {
                 break;
             case 11:
                 cfg.combatLogFile = !cfg.combatLogFile;
+                break;
+            case 13:
+                cfg.combatSummaryStyle = cfg.combatSummaryStyle == HudConfig.SUMMARY_COMPACT
+                        ? HudConfig.SUMMARY_DETAILED : HudConfig.SUMMARY_COMPACT;
                 break;
             default:
                 break;
@@ -351,6 +371,8 @@ public class GuiHudSettings extends GuiScreen {
         String prefix;
         if (isOverButton(btnCsv, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.csv.tooltip";
+        } else if (isOverButton(btnSummary, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.combat.style.tooltip";
         } else if (isOverButton(btnTracking, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.tracking.tooltip";
         } else {

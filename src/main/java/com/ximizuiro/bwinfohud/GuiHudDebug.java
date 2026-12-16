@@ -27,9 +27,12 @@ public class GuiHudDebug extends GuiScreen {
     private static final int PLUS_BUTTON = 200;
     private static final int RESET_BUTTON = 300;
     private static final int BACK_BUTTON = 301;
+    private static final int COMBAT_BUTTON = 302;
 
     private final GuiScreen parent;
     private final HudConfig cfg;
+    /** Set while handing over to the combat debug screen, so HudDebug stays active on return. */
+    private boolean childOpen;
 
     private int controlsLeft;
     private int controlsWidth;
@@ -62,6 +65,8 @@ public class GuiHudDebug extends GuiScreen {
                 I18n.format("bwinfohud.gui.debug.reset")));
         buttonList.add(new GuiButton(BACK_BUTTON, controlsLeft + controlsWidth - actionWidth,
                 actionY, actionWidth, 20, I18n.format("bwinfohud.gui.debug.back")));
+        buttonList.add(new GuiButton(COMBAT_BUTTON, controlsLeft, actionY + 24, controlsWidth, 20,
+                I18n.format("bwinfohud.gui.combatdebug.entry")));
     }
 
     @Override
@@ -80,6 +85,11 @@ public class GuiHudDebug extends GuiScreen {
         }
         if (button.id == BACK_BUTTON) {
             closeDebug();
+            return;
+        }
+        if (button.id == COMBAT_BUTTON) {
+            childOpen = true;
+            mc.displayGuiScreen(new GuiCombatDebug(this));
         }
     }
 
@@ -162,6 +172,12 @@ public class GuiHudDebug extends GuiScreen {
 
     @Override
     public void onGuiClosed() {
+        if (childOpen) {
+            // Switching to the combat debug screen must not end the upgrade debug
+            // preview; it stays active for when the player returns here.
+            childOpen = false;
+            return;
+        }
         HudDebug.end();
         super.onGuiClosed();
     }

@@ -513,12 +513,23 @@ public class SmokeTest {
         failures += check("hit list underline count", 3, damageList.split("\u00a7n\u00a7c", -1).length - 1);
         failures += check("hit list uses arrows", 1, damageList.contains("\u00a78 \u2192 ") ? 1 : 0);
 
+        List<String> detailLines = CombatReport.detailedHitLines(listEvents, 0L, 4000L, 4000L, listCombo, null);
+        StringBuilder detailBuilder = new StringBuilder();
+        for (int i = 0; i < detailLines.size(); i++) {
+            detailBuilder.append(detailLines.get(i));
+        }
+        String detailList = detailBuilder.toString();
+        failures += check("detail hit line per hit", 5, detailLines.size());
+        failures += check("detail hit lines populated", 1, detailList.length() > 0 ? 1 : 0);
+
         List<CombatEvent> many = new ArrayList<CombatEvent>();
         for (int i = 0; i < 20; i++) {
             many.add(melee(1000L + i * 500L, "Steve", 1.0F));
         }
         List<String> wrapped = CombatReport.hitLines(many, 0L, 20000L, null, null);
         failures += check("hit list wraps long group", 1, wrapped.size() > 1 ? 1 : 0);
+        List<String> detailMany = CombatReport.detailedHitLines(many, 0L, 20000L, 20000L, null, null);
+        failures += check("detail caps recent hits", 13, detailMany.size());
 
         Map<String, CombatStats.Totals> reportTotals = new HashMap<String, CombatStats.Totals>();
         CombatStats.Totals steveTotal = new CombatStats.Totals();
