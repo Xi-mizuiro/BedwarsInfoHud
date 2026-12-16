@@ -67,6 +67,7 @@ public final class DamageTracker {
     private float lastHealth;
     private float lastAbsorption;
     private float maxFallDistance;
+    private EntityPlayerSP lastPlayer;
     private double lastMotionX;
     private double lastMotionZ;
     private double lastPosX;
@@ -345,6 +346,7 @@ public final class DamageTracker {
             lastPosZ = player.posZ;
             hasLastPos = true;
             wasSpectator = player.isSpectator();
+            lastPlayer = player;
             return;
         }
 
@@ -362,6 +364,7 @@ public final class DamageTracker {
             lastPosZ = player.posZ;
             hasLastPos = true;
             wasSpectator = player.isSpectator();
+            lastPlayer = player;
         }
 
         float previousHealth = lastHealth;
@@ -404,6 +407,7 @@ public final class DamageTracker {
         lastPosZ = player.posZ;
         hasLastPos = true;
         wasSpectator = player.isSpectator();
+        lastPlayer = player;
     }
 
     private static boolean isGlobalMode(HudConfig cfg) {
@@ -412,9 +416,10 @@ public final class DamageTracker {
 
     /**
      * Global PvP mode: ends the current life on health 0, the vanilla death
-     * screen, entering spectator mode, or a far server teleport back to an
-     * arena/lobby after taking damage. Servers that instantly turn the dead
-     * player into a spectator-like state are handled by the last three cases.
+     * screen, entering spectator mode, a replaced player instance from a
+     * respawn packet, a full-health respawn reset, or a far server teleport
+     * after damage. This also covers servers that replace the death screen
+     * with a spectator-like state before sending the player back to an arena.
      */
     private void checkGlobalDeath(Minecraft mc, EntityPlayerSP player, HudConfig cfg,
                                   float previousHealth, float health, long now) {
@@ -429,8 +434,14 @@ public final class DamageTracker {
         boolean screenDeath = mc.currentScreen instanceof GuiGameOver;
         boolean spectatorNow = player.isSpectator();
         boolean spectatorDeath = spectatorNow && !wasSpectator;
+        boolean playerReplaced = lastPlayer != null && lastPlayer != player;
+        // Servers that cancel the death screen often restore health before teleporting,
+        // or respawn at a nearby spawn point: a large jump straight to full health
+        // after taking damage is a respawn even without a far teleport.
+        boolean respawnHeal = isRespawnHeal(previousHealth, health, player.getMaxHealth());
         boolean teleportDeath = isTeleportRespawn(player, previousHealth, health, now);
-        if (!healthDeath && !screenDeath && !spectatorDeath && !teleportDeath) {
+        if (!healthDeath && !screenDeath && !spectatorDeath && !playerReplaced
+                && !respawnHeal && !teleportDeath) {
             return;
         }
         dead = true;
@@ -470,6 +481,25 @@ public final class DamageTracker {
         return health >= previousHealth - 0.001F
                 && absorption < previousAbsorption
                 && !absorptionActive;
+    }
+
+    /**
+     * Detects a respawn health reset in global mode: health jumps straight back
+     * to full from at most half health after recent damage. A single Instant
+     * Health II heals at most 8 HP (plus at most one regeneration tick), so the
+     * 9.5 HP / half-health floor keeps potion healing from ending a life early.
+     */
+    static boolean isRespawnHeal(float previousHealth, float health, float maxHealth) {
+        if (maxHealth <= 0.0F) {
+            return false;
+        }
+        float full = maxHealth - 0.5F;
+        if (health < full || previousHealth >= full) {
+            return false;
+        }
+        float gain = health - previousHealth;
+        return previousHealth <= maxHealth * 0.5F
+                && gain >= Math.min(9.5F, maxHealth * 0.5F);
     }
 
     private void handleDamage(Minecraft mc, EntityPlayerSP player, float damage, float healthBefore,
@@ -752,6 +782,7 @@ public final class DamageTracker {
         lastPosZ = 0.0D;
         hasLastPos = false;
         wasSpectator = false;
+        lastPlayer = null;
         lastHealth = 0.0F;
         lastAbsorption = 0.0F;
         lastDamageMs = 0L;
@@ -796,6 +827,7 @@ public final class DamageTracker {
         lastPosZ = 0.0D;
         hasLastPos = false;
         wasSpectator = false;
+        lastPlayer = null;
         lastDeathSessionMs = 0L;
         lastHealth = 0.0F;
         lastAbsorption = 0.0F;

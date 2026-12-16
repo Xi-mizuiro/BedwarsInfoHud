@@ -653,6 +653,17 @@ public class SmokeTest {
         failures += check("no absorption drop", 0,
                 DamageTracker.isAbsorptionExpiry(20.0F, 4.0F, 20.0F, 4.0F, false) ? 1 : 0);
 
+        failures += check("respawn heal from low", 1,
+                DamageTracker.isRespawnHeal(0.6F, 20.0F, 20.0F) ? 1 : 0);
+        failures += check("respawn heal from half", 1,
+                DamageTracker.isRespawnHeal(10.0F, 20.0F, 20.0F) ? 1 : 0);
+        failures += check("potion heal is not respawn", 0,
+                DamageTracker.isRespawnHeal(11.5F, 20.0F, 20.0F) ? 1 : 0);
+        failures += check("partial heal is not respawn", 0,
+                DamageTracker.isRespawnHeal(6.0F, 14.0F, 20.0F) ? 1 : 0);
+        failures += check("already full is not respawn", 0,
+                DamageTracker.isRespawnHeal(20.0F, 20.0F, 20.0F) ? 1 : 0);
+
         failures += checkFloat("score clean melee", 7.2F,
                 AttackerResolver.score(true, 0.3F, 3.0D, 0.9D, true, 0.7D));
         failures += checkFloat("score blocked melee", 3.6F,
