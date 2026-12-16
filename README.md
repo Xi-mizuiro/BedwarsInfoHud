@@ -4,7 +4,7 @@
 
 **起床战争纯客户端信息 HUD**<br>
 保护 · 锋利 · 挖掘 · 熔炉，一屏看完；妈妈再也不用担心我记不得附魔等级了。<br>
-受击逐刀记录：伤害数值、来源与血量变化，死亡自动摘要，对局结束汇总本局伤害。
+2.0.0新增受击逐刀记录，方便复盘
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9%20%2F%201.12.2-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
