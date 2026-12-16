@@ -2,8 +2,9 @@
 
 # Bedwars Info HUD
 
-**A client-side Bedwars HUD**<br>
-Team Protection, held-sword Sharpness, Mining and Forge at a glance, plus hit logging, death summaries and match-end damage reports. Lightweight and no server setup required.
+**A client-side Bedwars information HUD**<br>
+Protection, Sharpness, Mining and Forge in one glance — no more memorizing enchantment levels.<br>
+Captures every hit you take: per-hit damage, source and health change, death summaries, and a match-end damage report.
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9%20%2F%201.12.2-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
