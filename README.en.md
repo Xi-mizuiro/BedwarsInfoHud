@@ -2,8 +2,8 @@
 
 # Bedwars Info HUD
 
-**A client-side Bedwars information HUD**<br>
-Protection, Sharpness, Mining and Forge in one glance — no more memorizing enchantment levels.
+**A client-side Bedwars HUD**<br>
+Team Protection, held-sword Sharpness, Mining and Forge at a glance, plus hit logging, death summaries and match-end damage reports. Lightweight and no server setup required.
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9%20%2F%201.12.2-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
@@ -12,6 +12,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 [**Download v2.2.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.0) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
+[Combat review](#combat) &nbsp;·&nbsp;
 [Tracking](#tracking) &nbsp;·&nbsp;
 [Config](#config) &nbsp;·&nbsp;
 [Build](#build)
@@ -20,7 +21,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 
 </div>
 
-> **Three-step setup**: download the jar → put it in `mods` → launch the game and press `H` to adjust the layout. Nothing needs to be installed on the server.
+> **Three-step setup**: download the jar → put it in `mods` → launch the game and press `H` to open settings and drag the layout. Nothing needs to be installed on the server.
 
 ---
 
@@ -48,10 +49,10 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 |---|---|
 | **One team Protection level** | Bedwars protection is a team-wide upgrade, so the HUD shows one total level instead of splitting it across helmet, chestplate, leggings and boots. |
 | **Held sword Sharpness** | Reads the Sharpness level of the sword in your hand and updates when you switch weapons. |
-| **Mining / Forge when detected** | These are normally checked at the base. Once the team tier is detected, the HUD appends it automatically; when it is not detected, it takes no space. Each can be disabled separately in the settings. |
+| **Mining / Forge when detected** | These are normally checked at the base. Once the team tier is detected, the HUD appends it automatically; when it is not detected, it takes no space. Each can be disabled separately in the config file. |
 | **Chat + sidebar tracking** | When item enchantments are hidden, team upgrade messages fill the gap. Supports Chinese, English, Roman numerals, Chinese numerals and full-width digits. |
 | **Item cross-check** | Real enchantments on your armor and sword write back into the tracked tier, so a missed chat message does not leave the HUD stuck on an old value. |
-| **Combat review (2.0.0)** | Records every hit you take with its source, prints a death summary (combo, window damage, session totals) and writes a CSV for after-action review. |
+| **Combat review** | Logs every hit you take with damage, source and health change; includes detailed / compact death summaries, match-end damage summaries, CSV logs and simulated debug tools. |
 | **Lightweight and client-side** | No packet changes, no protocol changes and no server installation. It loads directly from Lunar Client 1.8.9 / 1.12.2's Forge mod folder. |
 
 <p align="center">
@@ -71,17 +72,18 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 
 Two layouts, switched from the settings screen opened with `H`:
 
-**Horizontal (default, one row)**
+**Horizontal (one row)**
 
 ```text
-Protection 2   Sharpness 1   Forge 3
+Protection 2   Sharpness 1   Haste 1   Forge 3
 ```
 
-**Vertical (one entry per line)**
+**Vertical (default, one entry per line)**
 
 ```text
 Protection 2
 Sharpness 1
+Haste 1
 Forge 3
 ```
 
@@ -106,16 +108,95 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="combat"></a>
 ## Combat review
 
-2.0.0 adds a client-side damage log for after-action review. It reads the health the server sends to your client, so damage numbers are post-armor and match your hearts bar.
+Introduced in 2.0.0 and expanded in 2.2.0. It only records **damage you take**: each health drop becomes one entry, a summary is printed when you die, a match total is printed when the round ends, and records can be exported to CSV. It does not track damage you deal — the client cannot read enemy health, so the result would be unreliable.
 
-- **Attribution**: melee hits are matched to the nearest player in front of you using swing animation, distance, facing, line of sight and knockback direction. A candidate must clear a score threshold and lead the runner-up; otherwise the hit is logged as `Unknown` instead of guessing. Teammates (scoreboard team) are excluded; projectiles and environmental damage get their own labels.
-- **Death summary**: about one second after you die, chat shows the last 10 seconds as a per-hit damage list in chronological order, starting a new line whenever the attacker or source changes. Long lines wrap between hits so they stay inside the chat box; the longest uninterrupted combo is underlined. Per-player match totals follow, also one row per player/source. The server kill feed already names the killer, so the summary does not repeat it.
-- **Commands**: `/bwih log` prints the last death as a hit-by-hit timeline (up to 12 hits); `/bwih log clear` resets it; `/bwih combat on|off` toggles recording.
-- **CSV**: each session writes `config/bwinfohud/combat/combat-<timestamp>.csv` (UTF-8 with BOM, Chinese headers), one row per hit, so you can analyze it in a spreadsheet.
-- **Cost**: one health comparison per client tick, scanning at most 16 nearby players only when damage is detected. No packets are added or modified.
-- **Config**: `combat.enabled` (default true), `combat.writeCsv` (default true), `combat.windowSeconds` (3–30, default 10).
+**Death summary**
 
-> The attacker is inferred from client-visible signals only; a hit from behind or from outside view range can be labelled `Unknown` or, rarely, attributed to the wrong nearby player.
+The default style is Detailed (switch to Compact from the settings screen):
+
+```text
+[Combat] Last 10 s: 4 hits for 17.0 damage
+Hits:
+-8.4s Steve -3.5 (20.0→16.5)
+-7.9s Steve -4.0 (16.5→12.5)
+-5.1s Alex -4.5 (12.5→8.0)
+-2.0s arrow -5.0 (8.0→3.0)
+Match damage:
+Steve 63.0(58%)
+Alex 21.0(19%)
+Environment 12.0(11%)
+Type /bwih log for the hit-by-hit timeline
+```
+
+- **Detailed (default)**: the hit section matches the `/bwih log` timeline — one line per hit with relative time, attacker, damage and health before → after; up to the latest 12 hits, with a hint to check the CSV for earlier records.
+- **Compact**: groups damage by attacker/source into arrow sequences; consecutive hits from the same target stay on one line, and long lines wrap between hits.
+- Both styles underline every hit in the **longest uninterrupted melee combo** (at least 2 hits) inside the summary window.
+- The match damage list shows at most **5 rows**: the top 4 specific sources plus an `Other` row when there are more.
+- The server already names the killer, so the summary omits killer and weapon and keeps only the damage data.
+
+**Match-end summary**
+
+When a recognizable round-end message arrives, chat prints the accumulated match damage once:
+
+```text
+[Combat] Match damage summary
+10 hits taken, 26.0 damage total
+Steve 16.0 (61%)
+Alex 10.0 (39%)
+```
+
+- Recognizes common endings such as `游戏结束 / 本局结束 / 获胜 / 落败 / 你赢了 / 你输了 / Game Over / Victory / Defeat`, plus a line containing only `胜利 / 失败`; game start, failed purchases and player chat are ignored.
+- Printed 5 ticks after the end message so last-moment hits are included. If a death summary is still pending, the death summary is printed first and the match summary follows immediately.
+- Printed only once per match; totals are cleared afterwards so they do not leak into the next round, while the last death snapshot stays available to `/bwih log`.
+
+**Hit timeline**
+
+`/bwih log` prints the latest death record (up to 12 rows), with time relative to death:
+
+```text
+In the 10 s before death: 4 hits for 17.0 damage
+-8.4s Steve -3.5 (20.0→16.5)
+-7.9s Steve -4.0 (16.5→12.5)
+-5.1s Alex -4.5 (12.5→8.0)
+-2.0s arrow -5.0 (8.0→3.0)
+```
+
+**CSV**
+
+One file per match: `config/bwinfohud/combat/combat-YYYYMMDD-HHmmss-SSS.csv`, UTF-8 with BOM, opens directly in Excel. Columns: time, event, attacker, damage, health before, health after, distance, source, weapon, notes.
+
+**How attribution works**
+
+- **Damage**: the health difference sent by the server — the real value after armor, Protection and Resistance; the client records exactly what the server sends.
+- **Attacker**: scored from swing animation + distance + facing + line of sight + knockback direction. If the top score is too low or its lead over the runner-up is too small, the hit is recorded as `Unknown` rather than guessing a name.
+- **Arrow / fireball / snowball**: identified from projectile position and velocity; the shooter cannot be reliably read on the client, so most projectile hits only record the source.
+- **Fall / fire / lava / poison / wither / void**: classified from player state and tracked separately from player rankings.
+- **Teammates**: players on your scoreboard team are excluded (Bedwars disables friendly fire), avoiding false attribution when a teammate swings nearby.
+
+**Commands**
+
+| Command | Purpose |
+|---|---|
+| `/bwih log` | Hit timeline of the latest death + match damage; shows session totals when there is no death snapshot |
+| `/bwih log clear` | Clear current combat records, match totals and the death snapshot |
+| `/bwih combat on\|off` | Toggle combat review (no argument means `on`); when off, listeners are unregistered and no combat-related overhead remains |
+| `/bwih debug hit <damage> [attacker] [source]` | Simulate one hit (attacker is required before specifying a source) |
+| `/bwih debug combo [attacker] [hits]` | Simulate a combo from one attacker (2–10 hits, default 3) |
+| `/bwih debug mixed` | Simulate a two-player fight |
+| `/bwih debug match` | Generate a full sample match and print a simulated death summary |
+| `/bwih debug death` | Trigger a death summary from the current simulated records |
+| `/bwih debug clear` | Clear simulated records and combat data |
+
+**Debug tools**
+
+In the settings screen, hold `Shift` and right-click **Done** to open the hidden debug page, then click **Combat debug**: simulate melee / arrow / fall hits, same-attacker combos, a two-player fight, a full match sample, a simulated death and clearing records. Simulated data runs through the real pipeline; summaries triggered this way are labelled `[Combat (sim)]` so they cannot be confused with real reviews.
+
+**Known limitations**
+
+- Attacker attribution is inferred on the client: 1v1 melee is mostly accurate; with several players stacked on you it may show `Unknown` or misattribute to another nearby player.
+- Only records damage you take, not damage you deal.
+- The match-end summary depends on the server sending a recognizable end-chat message; servers with no message or unusual wording will not trigger it automatically.
+- After a detected match end and summary, match totals are cleared; changing worlds / reconnecting also starts a new match, while death and respawn do not reset them.
 
 <a id="sources"></a>
 ## Where the levels come from
@@ -168,16 +249,16 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
-- Combat review toggle, CSV log toggle (requires Combat review), and summary window slider (3–30 s).
-- Hovering over **CSV log** or **Team upgrade tracking** shows a short tooltip.
+- Combat review toggle, CSV log toggle (requires Combat review), summary window slider (3–30 s), and summary style button (Detailed / Compact).
+- Hovering over **CSV log**, **Summary style** or **Team upgrade tracking** shows a short tooltip (the Summary style tooltip uses plain white text).
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
-- Defaults to the **Default [Vertical]** anchor (625, 295).
 - Switch labels between Chinese, Short and English.
 - The settings screen follows Minecraft's language; English displays the English menu.
 - Reset all settings (next to **Done**, with a second-click confirmation within 3 seconds).
 - The control panel is centered. While dragging the HUD, it eases out; it eases back in when you release, so it does not cover the preview.
 - Changes are written to the config file immediately.
+- Debug entry: hold `Shift` and right-click **Done** to open the hidden debug page (see [Combat review](#combat)).
 
 <p align="center">
   <img src="docs/images/settings.png" width="420" alt="Chinese settings screen">
@@ -235,7 +316,7 @@ This server does not include numbers in its upgrade messages; fixed item names r
 
 ### Round reset
 
-- Resets on "game start / game end / victory / defeat / you win / you lose / Game Over".
+- Resets on "game start / game end / game over / round end / round won / round lost / victory / defeat / you win / you lose / Game Over".
 - Resets when changing dimensions or re-entering a world.
 - **Death and respawn do not reset the tiers.**
 
@@ -251,7 +332,7 @@ Tracking only understands the messages it knows. For a server that is not covere
 | `/bwih track off` | Temporarily disable automatic tracking. |
 | `/bwih dump` | Write the last 100 system chat lines to `config/bwinfohud-chat.log`. |
 
-`/bwih dump` is for adding server support: play a round, buy an upgrade, then send me that log so I can add exact rules for that server's wording (no more guessing).
+`/bwih dump` is for adding server support: play a round, buy an upgrade, then send me that log so I can add exact rules for that server's wording (no more guessing). Combat commands (`log`, `combat`, `debug`) are listed under [Combat review](#combat).
 
 <a id="config"></a>
 ## Config file
@@ -276,6 +357,10 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `tracking.sharpnessOverride` | -1 | Same for Sharpness |
 | `tracking.miningOverride` | -1 | Same for Mining |
 | `tracking.forgeOverride` | -1 | Same for Forge |
+| `combat.enabled` | true | Master switch for combat logging and summaries |
+| `combat.writeCsv` | true | Write hit records to `config/bwinfohud/combat` |
+| `combat.windowSeconds` | 10 | Death summary window, 3–30 seconds |
+| `combat.summaryStyle` | 0 | Death summary hit style: 0 = detailed (one line per hit), 1 = compact (grouped by attacker) |
 
 > Legacy internal-test keys `compact / showArmor / showSword / showDamage / showTotal` have been removed; leftover keys are ignored.
 
@@ -289,7 +374,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
 gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.0.jar
-gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
+gradle smokeTest      # headless logic tests
 ```
 
 **1.12.2 (`forge-1.12.2` directory)**
@@ -306,7 +391,7 @@ The build is pinned to:
 - 1.12.2: Forge `1.12.2-14.23.5.2847`, MCP mappings `stable_39`
 - `reobfJar` outputs srg names, ready for FML / Lunar's Forge loader; the 1.12.2 `build` triggers reobf automatically
 
-`smokeTest` covers NBT enchantments, lore fallback, diamond sword 7.0 / Sharp I 8.25, Chinese and English upgrade messages, Roman / Chinese / Unicode numerals, casual chat exclusion, and language-file key / placeholder consistency.
+`smokeTest` covers NBT enchantments, lore fallback, diamond sword 7.0 / Sharp I 8.25, Chinese and English upgrade messages, Roman / Chinese / Unicode numerals, casual chat exclusion, match-end message detection, combat statistics, and language-file key / placeholder consistency.
 
 <a id="limits"></a>
 ## Known limitations
@@ -314,11 +399,12 @@ The build is pinned to:
 - The HUD hook uses `RenderGameOverlayEvent.Post` + `ElementType.TEXT` (the same hook used by Lunar Armor Hud, verified under Lunar). Pressing `F1` hides the HUD.
 - Upgrade tracking is **text recognition**, not a server data feed. If a server only writes upgrades inside a GUI menu and never in chat or the sidebar, the mod cannot detect them automatically; use `/bwih set` to calibrate manually.
 - Tiers only reset on a **real round change**: death and respawn do not reset (1.8.9 respawn recreates `WorldClient`, so the mod checks dimension / re-entry rather than comparing the `world` object).
-- Mining does not read Haste buffs (on this server Haste has another source); it only accepts the "Maniac Miner / Frenzied Miner" chat messages. Forge only accepts "Iron / Gold / Diamond / Supreme Forge". If either never appears, run `/bwih` and check whether `Chat seen` increases. If it does not, the chat event is not reaching the mod; send me the `/bwih dump` log.
+- Mining does not read Haste buffs (on this server Haste has another source); it only accepts the "Maniac Miner / Frenzied Miner" chat messages. Forge only accepts "Iron / Gold / Diamond / Supreme Forge". `showMining` / `showForge` can hide them in the config file. If either never appears, run `/bwih` and check whether `Chat seen` increases. If it does not, the chat event is not reaching the mod; send me the `/bwih dump` log.
 - The base forge / mining upgrade tiers are physically at the base. The mod relies on chat / sidebar tracking; if the server does not announce these two, the HUD cannot know them and you still need to check at the base.
 - Item cross-check only writes back when the item enchantment is **higher** than the tracked value; it does not automatically lower a tier (when the server hides NBT, "not upgraded" and "cannot read" look the same). If a value is too high, use `/bwih reset` or change worlds.
 - The Luohua Xingyu messages are built in from the actual wording (Fine / Advanced / Super / Supreme armor, Whetstone, Maniac / Frenzied Miner, Iron / Gold / Diamond / Supreme Forge). This server does not broadcast enemy purchases. If another server broadcasts **enemy** purchases globally, the tracked numbers can be raised by the enemy; send me the `/bwih dump` log and I will add team filtering.
 - The HUD shows **your own** gear and **your team's** upgrades only. It does not read other players' information.
+- Combat attacker attribution is inferred on the client and may show `Unknown` in messy fights; only damage you take is counted; the match-end summary relies on a recognizable server end message. See [Combat review](#combat).
 
 <a id="license"></a>
 ## License
