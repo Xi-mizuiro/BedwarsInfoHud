@@ -9,7 +9,7 @@ Protection, Sharpness, Mining and Forge in one glance — no more memorizing enc
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.0.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.0.0) &nbsp;·&nbsp;
+[**Download v2.0.1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.0.1) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Tracking](#tracking) &nbsp;·&nbsp;
@@ -141,7 +141,7 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.0/BedwarsInfoHud-1.8.9-2.0.0.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.8.9-2.0.1.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
 | **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 1.8.9 includes combat review; 1.12.2 is still 1.2.7 and does not have combat review yet.
@@ -286,7 +286,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.0.0.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.0.1.jar
 gradle smokeTest      # headless logic tests (enchantments / lore / upgrade parsing)
 ```
 
