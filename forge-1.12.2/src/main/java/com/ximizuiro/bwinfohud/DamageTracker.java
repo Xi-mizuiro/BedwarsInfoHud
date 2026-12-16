@@ -74,6 +74,9 @@ public final class DamageTracker {
     private volatile boolean matchEndPending;
     private int matchEndTick;
     private volatile boolean matchActive;
+    /** Totals carried across a server switch (lobby transfer) so the summary is not lost. */
+    private volatile Map<String, CombatStats.Totals> carriedMatchTotals;
+    private volatile int carriedMatchDueTick;
 
     private int tick;
     private boolean warned;
@@ -121,8 +124,25 @@ public final class DamageTracker {
         public void onConnected(FMLNetworkEvent.ClientConnectedToServerEvent event) {
             DamageTracker tracker = instance;
             if (tracker != null) {
-                tracker.resetSession();
+                tracker.onServerConnected();
             }
+        }
+    }
+
+    /**
+     * Joining a server starts a fresh session, except when the previous session
+     * still had unsummarised combat and the switch was a lobby transfer. In that
+     * case keep a snapshot of the totals and print the match summary once the
+     * new world is ready.
+     */
+    private void onServerConnected() {
+        boolean carry = (matchActive || matchEndPending || matchEndRequested)
+                && CombatStats.totalDamage(totals) > 0.0F;
+        Map<String, CombatStats.Totals> snapshot = carry ? copyTotals(totals) : null;
+        resetSession();
+        if (snapshot != null) {
+            carriedMatchDueTick = tick + 10;
+            carriedMatchTotals = snapshot;
         }
     }
 
@@ -132,15 +152,41 @@ public final class DamageTracker {
         if (cfg == null || !cfg.combatLog || event == null || event.getMessage() == null) {
             return;
         }
+        String plain = UpgradeParser.stripColor(event.getMessage().getUnformattedText()).trim();
+        if (plain.isEmpty() || UpgradeParser.isPlayerChat(plain)) {
+            return;
+        }
+        if (UpgradeParser.isRoundStart(plain)) {
+            // A new round starts clean even when the previous round ended without
+            // a recognized end message or world change.
+            if (!matchEndPending && !matchEndRequested) {
+                onRoundStart();
+            }
+            return;
+        }
         if (!matchActive || matchEndRequested || matchEndPending) {
             return;
         }
-        String plain = UpgradeParser.stripColor(event.getMessage().getUnformattedText()).trim();
-        if (plain.isEmpty() || UpgradeParser.isPlayerChat(plain)
-                || !UpgradeParser.isMatchEnd(plain)) {
-            return;
+        if (UpgradeParser.isMatchEnd(plain)) {
+            matchEndRequested = true;
         }
-        matchEndRequested = true;
+    }
+
+    /**
+     * Resets live totals at the start of a new round. If the previous round still
+     * had unsummarised damage, keep a snapshot so its summary is printed without
+     * leaking into the new round's death summaries.
+     */
+    private void onRoundStart() {
+        Map<String, CombatStats.Totals> leftover = null;
+        if (carriedMatchTotals == null && matchActive && CombatStats.totalDamage(totals) > 0.0F) {
+            leftover = copyTotals(totals);
+        }
+        clearMatchState();
+        if (leftover != null) {
+            carriedMatchDueTick = tick + MATCH_SUMMARY_DELAY_TICKS;
+            carriedMatchTotals = leftover;
+        }
     }
 
     @SubscribeEvent
@@ -159,7 +205,9 @@ public final class DamageTracker {
                 t.printStackTrace();
             }
         }
-        processMatchEnd(Minecraft.getMinecraft());
+        Minecraft mc = Minecraft.getMinecraft();
+        processMatchEnd(mc);
+        processCarriedMatch(mc);
     }
 
     private void consumeMatchEndRequest() {
@@ -167,6 +215,10 @@ public final class DamageTracker {
             return;
         }
         matchEndRequested = false;
+        scheduleMatchEnd();
+    }
+
+    private void scheduleMatchEnd() {
         if (matchEndPending || !matchActive || CombatStats.totalDamage(totals) <= 0.0F) {
             return;
         }
@@ -176,6 +228,27 @@ public final class DamageTracker {
             due = Math.max(due, deathTick + SUMMARY_DELAY_TICKS + 2);
         }
         matchEndTick = due;
+    }
+
+    /** Prints a carried server-switch summary once the new world/chat is ready. */
+    private void processCarriedMatch(Minecraft mc) {
+        Map<String, CombatStats.Totals> snapshot = carriedMatchTotals;
+        if (snapshot == null) {
+            return;
+        }
+        HudConfig cfg = BedwarsInfoHud.config;
+        if (cfg == null || !cfg.combatLog) {
+            carriedMatchTotals = null;
+            return;
+        }
+        if (tick < carriedMatchDueTick) {
+            return;
+        }
+        if (mc == null || mc.player == null || mc.world == null || mc.ingameGUI == null) {
+            return;
+        }
+        carriedMatchTotals = null;
+        CombatReport.matchSummary(mc, snapshot);
     }
 
     /**
@@ -465,14 +538,23 @@ public final class DamageTracker {
                 && lastDamageMs > 0L && now - lastDamageMs < 5000L;
         worldKey = key;
         if (!respawn && !missedDeath) {
-            if (matchEndPending) {
+            if (matchEndPending || matchEndRequested) {
                 // The round already ended; preserve the totals until the
                 // delayed match summary has been printed.
                 initialized = false;
                 maxFallDistance = 0.0F;
                 return;
             }
-            resetSession();
+            if (matchActive && CombatStats.totalDamage(totals) > 0.0F) {
+                // Returning to the lobby / a new arena: the server may send the
+                // result as a title or after the teleport, so end the match here
+                // instead of silently throwing the accumulated damage away.
+                scheduleMatchEnd();
+                initialized = false;
+                maxFallDistance = 0.0F;
+                return;
+            }
+            clearMatchState();
             return;
         }
         if (respawn) {
@@ -505,22 +587,9 @@ public final class DamageTracker {
         maxFallDistance = 0.0F;
     }
 
-    /** Starts a new match: clears totals, timeline and the current CSV file. */
+    /** Starts a new match: clears totals, timeline, snapshot and the current CSV file. */
     public void resetSession() {
-        totals.clear();
-        recent.clear();
-        closeLog();
-        initialized = false;
-        dead = false;
-        summaryPending = false;
-        deathTick = -1;
-        maxFallDistance = 0.0F;
-        lastMotionX = 0.0D;
-        lastMotionZ = 0.0D;
-        lastDeathSessionMs = 0L;
-        lastHealth = 0.0F;
-        lastAbsorption = 0.0F;
-        lastDamageMs = 0L;
+        clearMatchState();
         lastDeathEvents = null;
         lastDeathTotals = null;
         lastDeathTime = 0L;
@@ -528,6 +597,29 @@ public final class DamageTracker {
         lastDeathHits = 0;
         lastDeathDamage = 0.0F;
         lastDeathSimulated = false;
+        carriedMatchTotals = null;
+        carriedMatchDueTick = 0;
+    }
+
+    /**
+     * Clears live match accumulation while keeping the last death snapshot and
+     * any server-switch summary that is still waiting to print.
+     */
+    private void clearMatchState() {
+        totals.clear();
+        recent.clear();
+        closeLog();
+        initialized = false;
+        dead = false;
+        deathTick = -1;
+        summaryPending = false;
+        maxFallDistance = 0.0F;
+        lastMotionX = 0.0D;
+        lastMotionZ = 0.0D;
+        lastDeathSessionMs = 0L;
+        lastHealth = 0.0F;
+        lastAbsorption = 0.0F;
+        lastDamageMs = 0L;
         debugHealth = 20.0F;
         matchActive = false;
         matchEndRequested = false;
@@ -540,20 +632,7 @@ public final class DamageTracker {
      * the last death snapshot available for /bwih log until the next round.
      */
     private void clearMatchAfterSummary() {
-        totals.clear();
-        recent.clear();
-        closeLog();
-        initialized = false;
-        summaryPending = false;
-        maxFallDistance = 0.0F;
-        lastMotionX = 0.0D;
-        lastMotionZ = 0.0D;
-        lastDamageMs = 0L;
-        debugHealth = 20.0F;
-        matchActive = false;
-        matchEndRequested = false;
-        matchEndPending = false;
-        matchEndTick = 0;
+        clearMatchState();
     }
 
     /** Also removes the last death snapshot, used by /bwih log clear. */

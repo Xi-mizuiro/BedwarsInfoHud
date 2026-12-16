@@ -38,22 +38,52 @@ public final class UpgradeParser {
             "升级|升到|升至|提升|购买|已购买|解锁|已解锁|获得|强化|获得|"
                     + "upgrade|upgraded|purchased|unlocked|bought|activated|now have",
             Pattern.CASE_INSENSITIVE);
-    private static final String ROUND_END_TERMS =
-            "游戏(?:已|已经)?结束|对局(?:已|已经)?结束|本局(?:已|已经)?结束|"
-                    + "游戏胜利|游戏失败|本局胜利|本局失败|对局胜利|对局失败|"
-                    + "你赢了|你输了|你获胜|获得胜利|获得了胜利|取得胜利|获胜|落败|"
-                    + "game over|victory|defeat|you win|you lose|you won|you lost";
+    private static final String START_PHRASES =
+            "游戏(?:已经?|已)?开始|对局(?:已经?|已)?开始|本局(?:已经?|已)?开始|"
+                    + "比赛(?:已经?|已)?开始|本场(?:比赛|游戏|对局)?(?:已经?|已)?开始|"
+                    + "game start(?:ed|ing)?|round start(?:ed|ing)?|match start(?:ed|ing)?";
+    private static final Pattern ROUND_START = Pattern.compile(
+            START_PHRASES, Pattern.CASE_INSENSITIVE);
+    private static final String END_PHRASES =
+            "游戏(?:已经?|已)?结束|对局(?:已经?|已)?结束|本局(?:已经?|已)?结束|"
+                    + "比赛(?:已经?|已)?结束|本场(?:已经?|已)?结束|本场(?:比赛|游戏|对局)(?:已经?|已)?结束|"
+                    + "回合(?:已经?|已)?结束|本轮(?:已经?|已)?结束|"
+                    + "(?:游戏|本局|本场|对局|比赛)(?:胜利|失败|获胜|落败|战败)|"
+                    + "你赢了|你输了|你获胜|你失败了|你战败了|你落败了|"
+                    + "(?:你|你们)赢了|(?:你|你们)输了|"
+                    + "game over|round over|match over|match (?:has )?ended|round (?:has )?ended|"
+                    + "you win|you lose|you won|you lost|has won|has lost|wins!";
+    private static final Pattern MATCH_END_STRONG = Pattern.compile(
+            END_PHRASES, Pattern.CASE_INSENSITIVE);
+    // Flexible result wording: "红队获胜", "恭喜 XXX 所在的队伍获得了本局游戏的胜利".
+    private static final Pattern MATCH_END_WEAK = Pattern.compile(
+            "胜利|失败|获胜|落败|战败|败北|夺冠|赢了|输了|"
+                    + "victory|defeat|winner(?:s)?|winning team|losing team|\\bwins\\b",
+            Pattern.CASE_INSENSITIVE);
+    // Weak tokens appear in shop / help lines too ("购买失败", "胜利条件",
+    // "购买胜利特效"); those lines must never end a match.
+    private static final Pattern MATCH_END_WEAK_IGNORE = Pattern.compile(
+            "购买失败|升级失败|解锁失败|操作失败|请求失败|连接失败|挑战失败|兑换失败|"
+                    + "加入失败|发送失败|经验不足|余额不足|金币不足|点券不足|无法购买|不能购买|"
+                    + "购买|升级|解锁|商店|点击|输入|指令|命令|帮助|提示|规则|说明|条件|方法|"
+                    + "教程|奖励|称号|成就|任务|"
+                    + "purchase|shop|click|type|command|help|tip|rule|guide|reward|quest|"
+                    + "achievement|unlock|upgrade|failed to|not enough|insufficient|cannot",
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern ROUND_END = Pattern.compile(
             // Bare 胜利 / 失败 are deliberately absent: shop lines such as
             // "经验不足，购买失败" must never wipe the tracked tiers.
-            "游戏开始|对局开始|本局开始|" + ROUND_END_TERMS,
-            Pattern.CASE_INSENSITIVE);
+            START_PHRASES + "|" + END_PHRASES
+                    + "|获胜|落败|战败|败北|夺冠", Pattern.CASE_INSENSITIVE);
     private static final Pattern MATCH_END = Pattern.compile(
-            ROUND_END_TERMS, Pattern.CASE_INSENSITIVE);
+            END_PHRASES, Pattern.CASE_INSENSITIVE);
     private static final Pattern MATCH_END_BARE = Pattern.compile(
-            "^(?:胜利|失败|win|lose|won|lost)[\\s!！。.,，~\\-]*$",
+            "^(?:胜利|失败|获胜|落败|战败|败北|赢|输了|赢了|win|lose|won|lost|victory|defeat|winner|winners)"
+                    + "[\\s!！。.,，~\\-]*$",
             Pattern.CASE_INSENSITIVE);
-    private static final Pattern PLAYER_CHAT = Pattern.compile("^<[^>]+>\\s*");
+    // Vanilla "<name> msg" plus rank-formatted "name > msg" used by Chinese servers.
+    // Server system lines use ">>" and must not be mistaken for player chat.
+    private static final Pattern PLAYER_CHAT = Pattern.compile("^<[^>]+>\\s*|\\s>(?!>)\\s");
 
     // Mining is special: Haste can come from potions, beacons or a pickaxe, so
     // a bare "急迫 I" / "挖掘加速 I" line is not proof of the team upgrade.
@@ -88,6 +118,18 @@ public final class UpgradeParser {
         return plain != null && ROUND_END.matcher(stripColor(plain)).find();
     }
 
+    /** Start-only check used to clear per-match combat totals for the next round. */
+    public static boolean isRoundStart(String plain) {
+        if (plain == null) {
+            return false;
+        }
+        String clean = stripColor(plain).trim();
+        if (clean.isEmpty() || isPlayerChat(clean)) {
+            return false;
+        }
+        return ROUND_START.matcher(clean).find();
+    }
+
     /** End-only check used for the match-end damage summary (never matches start messages). */
     public static boolean isMatchEnd(String plain) {
         if (plain == null) {
@@ -97,7 +139,13 @@ public final class UpgradeParser {
         if (clean.isEmpty() || isPlayerChat(clean)) {
             return false;
         }
-        return MATCH_END.matcher(clean).find() || MATCH_END_BARE.matcher(clean).matches();
+        if (MATCH_END.matcher(clean).find() || MATCH_END_BARE.matcher(clean).matches()) {
+            return true;
+        }
+        if (MATCH_END_WEAK_IGNORE.matcher(clean).find()) {
+            return false;
+        }
+        return MATCH_END_WEAK.matcher(clean).find();
     }
 
     public static boolean isUpgradeMessage(String plain) {

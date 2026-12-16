@@ -407,6 +407,22 @@ public class SmokeTest {
                 UpgradeParser.isPlayerChat("<Steve> 锋利 II 好用") ? 1 : 0);
         failures += check("round start detected", 1,
                 UpgradeParser.isRoundEnd("游戏开始！") ? 1 : 0);
+        failures += check("round start-only 游戏开始", 1,
+                UpgradeParser.isRoundStart("游戏开始！") ? 1 : 0);
+        failures += check("round start-only 游戏已开始", 1,
+                UpgradeParser.isRoundStart("游戏已开始") ? 1 : 0);
+        failures += check("round start-only 比赛开始", 1,
+                UpgradeParser.isRoundStart("比赛开始！") ? 1 : 0);
+        failures += check("round start ignores upcoming countdown", 0,
+                UpgradeParser.isRoundStart("游戏即将开始") ? 1 : 0);
+        failures += check("round start ignores purchase fail", 0,
+                UpgradeParser.isRoundStart("经验不足，购买失败") ? 1 : 0);
+        failures += check("round start ignores player chat", 0,
+                UpgradeParser.isRoundStart("<Steve> 游戏开始") ? 1 : 0);
+        failures += check("round start ignores click prompt", 0,
+                UpgradeParser.isRoundStart("[点击这里开始游戏]") ? 1 : 0);
+        failures += check("round start ignores match end", 0,
+                UpgradeParser.isRoundStart("游戏结束！") ? 1 : 0);
         failures += check("round end 游戏失败", 1,
                 UpgradeParser.isRoundEnd("游戏失败！") ? 1 : 0);
         failures += check("round end 你输了", 1,
@@ -427,6 +443,28 @@ public class SmokeTest {
                 UpgradeParser.isMatchEnd("经验不足，购买失败") ? 1 : 0);
         failures += check("match end ignores player chat", 0,
                 UpgradeParser.isMatchEnd("<Steve> 游戏结束") ? 1 : 0);
+        failures += check("match end ignores Chinese server player chat", 0,
+                UpgradeParser.isMatchEnd("[VIP]Steve > 红队胜利！") ? 1 : 0);
+        failures += check("match end 比赛结束", 1,
+                UpgradeParser.isMatchEnd("比赛结束！") ? 1 : 0);
+        failures += check("match end 本场比赛已经结束", 1,
+                UpgradeParser.isMatchEnd("本场比赛已经结束") ? 1 : 0);
+        failures += check("match end 红队胜利", 1,
+                UpgradeParser.isMatchEnd("红队胜利！") ? 1 : 0);
+        failures += check("match end 你们赢了", 1,
+                UpgradeParser.isMatchEnd("恭喜，你们赢了！") ? 1 : 0);
+        failures += check("match end sentence with win phrase", 1,
+                UpgradeParser.isMatchEnd("恭喜VIPXXXi所在的队伍获得了本局起床战争的胜利！") ? 1 : 0);
+        failures += check("match end English win phrase", 1,
+                UpgradeParser.isMatchEnd("Blue Team wins!") ? 1 : 0);
+        failures += check("match end bare Victory", 1,
+                UpgradeParser.isMatchEnd("Victory!") ? 1 : 0);
+        failures += check("match end ignores victory cosmetic", 0,
+                UpgradeParser.isMatchEnd("你购买了胜利特效") ? 1 : 0);
+        failures += check("match end ignores victory condition", 0,
+                UpgradeParser.isMatchEnd("获胜条件：摧毁所有敌人的床") ? 1 : 0);
+        failures += check("match end ignores countdown hint", 0,
+                UpgradeParser.isMatchEnd("游戏将在 5 秒后结束") ? 1 : 0);
         failures += check("roman 10", 10, UpgradeParser.toLevel("X"));
         failures += check("chinese 12", 12, UpgradeParser.toLevel("十二"));
         failures += check("unicode roman", 3,
