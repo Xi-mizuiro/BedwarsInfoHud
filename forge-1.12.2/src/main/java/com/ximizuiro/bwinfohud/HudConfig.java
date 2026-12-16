@@ -4,7 +4,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
 /**
- * Persistent settings, stored in config/BedwarsInfoHud.cfg.
+ * Persistent settings, stored in config/bwinfohud.cfg.
  */
 public class HudConfig {
 

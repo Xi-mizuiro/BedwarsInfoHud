@@ -92,10 +92,16 @@ public final class CombatLog implements Closeable {
             disable("cannot create " + directory.getAbsolutePath());
             return false;
         }
-        file = new File(directory, "combat-" + fileFormat.format(new Date()) + ".csv");
+        String stamp = fileFormat.format(new Date());
+        file = new File(directory, "combat-" + stamp + ".csv");
+        int suffix = 1;
+        while (file.exists()) {
+            file = new File(directory, "combat-" + stamp + "-" + suffix + ".csv");
+            suffix++;
+        }
         try {
             writer = new BufferedWriter(new OutputStreamWriter(
-                    new FileOutputStream(file, true), StandardCharsets.UTF_8));
+                    new FileOutputStream(file, false), StandardCharsets.UTF_8));
             writer.write('\uFEFF');
             writer.write(HEADER);
             writer.write('\n');

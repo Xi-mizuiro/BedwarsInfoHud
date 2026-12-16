@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.2.1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.1) &nbsp;·&nbsp;
+[**下载 v2.2.2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.2) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -197,8 +197,8 @@ Alex 10.0 (39%)
 
 - 攻击者是客户端推断：1v1 近战基本准确；两人以上同时贴脸时可能显示“未知”或误判为附近其他玩家。
 - 只记录“我被打”，不做“我打对面”。
-- 对局结束总结依赖服务器发送可识别的结束聊天消息；如果服务器不发送或使用特殊文案，不会自动触发。
-- 检测到对局结束并输出总结后清空本局累计；换世界 / 重进也会切成新的一局，死亡重生不会清零。
+- 对局结束总结会识别服务器发送的结束 / 获胜消息；若服务器用标题提示或结束消息晚于传送，返回大厅 / 切换世界或服务器时会补发本局总结。
+- 输出总结或开始新一局后会清空本局累计；死亡重生不会清零。切换服务器后会补发此前尚未汇总的本局总结。
 
 <a id="sources"></a>
 ## 等级从哪里来
@@ -224,8 +224,8 @@ Alex 10.0 (39%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.1/BedwarsInfoHud-1.8.9-2.2.1.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.1/BedwarsInfoHud-1.12.2-2.2.1.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.8.9-2.2.2.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.12.2-2.2.2.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -375,7 +375,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.1.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.2.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -383,7 +383,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.1.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.2.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

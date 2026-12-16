@@ -257,6 +257,9 @@ public class GuiHudSettings extends GuiScreen {
                 break;
             case 4:
                 cfg.trackUpgrades = !cfg.trackUpgrades;
+                if (!cfg.trackUpgrades) {
+                    UpgradeTracker.reset();
+                }
                 break;
             case 7:
                 if (!resetPending || System.currentTimeMillis() > resetConfirmUntil) {
@@ -267,6 +270,9 @@ public class GuiHudSettings extends GuiScreen {
                 }
                 resetPending = false;
                 cfg.resetToDefaults();
+                if (!cfg.trackUpgrades) {
+                    UpgradeTracker.reset();
+                }
                 break;
             case 8:
                 cfg.layout = (cfg.layout + 1) % 2;
@@ -361,8 +367,8 @@ public class GuiHudSettings extends GuiScreen {
     }
 
     /**
-     * Short explanations shown while the mouse rests on the two settings whose
-     * effect is not obvious from the label alone.
+     * Short explanations shown while the mouse rests on settings whose effect
+     * is not obvious from the label alone.
      */
     private void drawButtonTooltips(int mouseX, int mouseY) {
         if (dragging || buttonAlpha < 0.95F) {

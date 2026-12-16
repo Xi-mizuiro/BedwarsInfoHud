@@ -110,8 +110,12 @@ public final class DamageTracker {
         } else if (registered) {
             MinecraftForge.EVENT_BUS.unregister(instance);
             registered = false;
+            // Drop any half-recorded round or pending summary so re-enabling
+            // combat review later starts from a clean state.
+            instance.resetSession();
+        }
+        if (shouldListen && cfg != null && !cfg.combatLogFile && instance.log != null) {
             instance.closeLog();
-            instance.initialized = false;
         }
     }
 
@@ -136,7 +140,9 @@ public final class DamageTracker {
      * new world is ready.
      */
     private void onServerConnected() {
-        boolean carry = (matchActive || matchEndPending || matchEndRequested)
+        HudConfig cfg = BedwarsInfoHud.config;
+        boolean carry = (cfg == null || cfg.combatLog)
+                && (matchActive || matchEndPending || matchEndRequested)
                 && CombatStats.totalDamage(totals) > 0.0F;
         Map<String, CombatStats.Totals> snapshot = carry ? copyTotals(totals) : null;
         resetSession();
@@ -239,6 +245,7 @@ public final class DamageTracker {
         HudConfig cfg = BedwarsInfoHud.config;
         if (cfg == null || !cfg.combatLog) {
             carriedMatchTotals = null;
+            carriedMatchDueTick = 0;
             return;
         }
         if (tick < carriedMatchDueTick) {
@@ -248,6 +255,7 @@ public final class DamageTracker {
             return;
         }
         carriedMatchTotals = null;
+        carriedMatchDueTick = 0;
         CombatReport.matchSummary(mc, snapshot);
     }
 
@@ -663,9 +671,9 @@ public final class DamageTracker {
 
     /** Starts a fresh virtual life when the next debug sequence would overkill. */
     public void debugPrepareHealth(float totalDamage) {
-        if (debugHealth < totalDamage) {
+        if (debugHealth < totalDamage || debugHealth <= 0.0F) {
             beginNewLife();
-            debugHealth = 20.0F;
+            debugHealth = Math.max(20.0F, totalDamage);
         }
     }
 

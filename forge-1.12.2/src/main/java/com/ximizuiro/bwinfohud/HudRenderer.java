@@ -50,7 +50,9 @@ public class HudRenderer {
             return;
         }
         // The settings / debug screens draw their own preview.
-        if (mc.currentScreen instanceof GuiHudSettings || mc.currentScreen instanceof GuiHudDebug) {
+        if (mc.currentScreen instanceof GuiHudSettings
+                || mc.currentScreen instanceof GuiHudDebug
+                || mc.currentScreen instanceof GuiCombatDebug) {
             return;
         }
 
@@ -69,7 +71,7 @@ public class HudRenderer {
 
     private void handleKeys(Minecraft mc, HudConfig cfg) {
         // Keys belong to the open screen (chat, inventory, settings); otherwise
-        // typing an 'h' or 'j' in chat would toggle the HUD.
+        // typing the hotkey in chat would toggle the HUD.
         if (mc.currentScreen != null) {
             return;
         }
@@ -185,7 +187,7 @@ public class HudRenderer {
     }
 
     private static int entryWidth(FontRenderer fontRenderer, HudText.Entry entry) {
-        HudAnimator.Frame frame = HudAnimator.frame(entry.type);
+        HudAnimator.Frame frame = entry.frame;
         int labelWidth = fontRenderer.getStringWidth(entry.label + " ");
         int digitWidth = Math.max(fontRenderer.getStringWidth(Integer.toString(frame.from)),
                 fontRenderer.getStringWidth(Integer.toString(frame.to)));
@@ -262,7 +264,7 @@ public class HudRenderer {
         fontRenderer.drawStringWithShadow(label, x, drawY, rowAlpha << 24 | 0xAAAAAA);
         int digitX = x + fontRenderer.getStringWidth(label);
 
-        HudAnimator.Frame frame = HudAnimator.frame(entry.type);
+        HudAnimator.Frame frame = entry.frame;
         if (!frame.animating) {
             fontRenderer.drawStringWithShadow(Integer.toString(frame.to), digitX, drawY,
                     rowAlpha << 24 | HudText.rgbForLevel(frame.to));
@@ -274,21 +276,22 @@ public class HudRenderer {
         t = t * t * (3.0F - 2.0F * t);
         int oldX = Math.round(digitX - SLIDE_PX * t);
         int newX = Math.round(digitX + SLIDE_PX * (1.0F - t));
-        int oldAlpha = clampAlpha(Math.round((1.0F - t) * reveal * 255.0F));
-        int newAlpha = clampAlpha(Math.round(t * reveal * 255.0F));
+        int oldAlpha = Math.round((1.0F - t) * reveal * 255.0F);
+        int newAlpha = Math.round(t * reveal * 255.0F);
 
         // Mining / forge are hidden at 0, so their 0 is not a visible state:
         // fade the first real digit in, and fade the last one out, without
-        // flashing a 0 at either end.
+        // flashing a 0 at either end. Skip fully transparent sides instead of
+        // clamping them up to the minimum visible alpha.
         boolean zeroEdge = entry.type == UpgradeParser.Type.MINING
                 || entry.type == UpgradeParser.Type.FORGE;
-        if (!(zeroEdge && frame.from == 0)) {
+        if (oldAlpha > 0 && !(zeroEdge && frame.from == 0)) {
             fontRenderer.drawStringWithShadow(Integer.toString(frame.from), oldX, drawY,
-                    oldAlpha << 24 | HudText.rgbForLevel(frame.from));
+                    clampAlpha(oldAlpha) << 24 | HudText.rgbForLevel(frame.from));
         }
-        if (!(zeroEdge && frame.to == 0)) {
+        if (newAlpha > 0 && !(zeroEdge && frame.to == 0)) {
             fontRenderer.drawStringWithShadow(Integer.toString(frame.to), newX, drawY,
-                    newAlpha << 24 | HudText.rgbForLevel(frame.to));
+                    clampAlpha(newAlpha) << 24 | HudText.rgbForLevel(frame.to));
         }
     }
 

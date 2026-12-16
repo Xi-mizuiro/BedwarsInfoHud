@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * Hooks the normal Forge mod list "Config" button to the same settings screen
- * that the J key and /bwih open.
+ * that the H key and /bwih open.
  */
 public class GuiFactory implements IModGuiFactory {
 

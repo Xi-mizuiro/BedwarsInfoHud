@@ -263,7 +263,8 @@ public class SmokeTest {
     private static int placeholderCount(String value) {
         int count = 0;
         for (int i = 0; i + 1 < value.length(); i++) {
-            if (value.charAt(i) == '%' && value.charAt(i + 1) == 's') {
+            if (value.charAt(i) == '%'
+                    && (value.charAt(i + 1) == 's' || value.charAt(i + 1) == 'd')) {
                 count++;
                 i++;
             }

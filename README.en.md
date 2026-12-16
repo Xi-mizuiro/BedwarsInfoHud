@@ -4,13 +4,13 @@
 
 **A client-side Bedwars information HUD**<br>
 Protection, Sharpness, Mining and Forge in one glance — no more memorizing enchantment levels.<br>
-Captures every hit you take: per-hit damage, source and health change, death summaries, and a match-end damage report.
+Per-hit damage logging added in 2.0.0 for easy review.
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9%20%2F%201.12.2-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.2.1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.1) &nbsp;·&nbsp;
+[**Download v2.2.2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.2) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -197,8 +197,8 @@ In the settings screen, hold `Shift` and right-click **Done** to open the hidden
 
 - Attacker attribution is inferred on the client: 1v1 melee is mostly accurate; with several players stacked on you it may show `Unknown` or misattribute to another nearby player.
 - Only records damage you take, not damage you deal.
-- The match-end summary depends on the server sending a recognizable end-chat message; servers with no message or unusual wording will not trigger it automatically.
-- After a detected match end and summary, match totals are cleared; changing worlds / reconnecting also starts a new match, while death and respawn do not reset them.
+- The match-end summary recognizes server end / victory messages; if the result is shown as a title or the end message arrives after teleporting, it is also emitted when returning to the lobby, changing worlds or switching servers.
+- Match totals are cleared after a summary or when a new round starts; death and respawn do not reset them. If damage is still unsummarised when switching servers, the summary is emitted once the new server is ready.
 
 <a id="sources"></a>
 ## Where the levels come from
@@ -224,8 +224,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.1/BedwarsInfoHud-1.8.9-2.2.1.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.1/BedwarsInfoHud-1.12.2-2.2.1.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.8.9-2.2.2.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.12.2-2.2.2.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -375,7 +375,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.1.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.2.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -383,7 +383,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.1.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.2.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

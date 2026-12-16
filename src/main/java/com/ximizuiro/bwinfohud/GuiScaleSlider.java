@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 
+import java.util.Locale;
+
 /**
  * 1.8.9 style slider, rendered exactly like GuiOptionSlider (the FOV slider):
  * a normal button texture as the groove, plus the 8x20 knob sprite at
@@ -59,7 +61,8 @@ public class GuiScaleSlider extends FadingButton {
 
     @Override
     public void drawButton(Minecraft mc, int mouseX, int mouseY) {
-        this.displayString = I18n.format("bwinfohud.gui.scale", String.format("%.1f", this.cfg.scale));
+        this.displayString = I18n.format("bwinfohud.gui.scale",
+                String.format(Locale.ROOT, "%.1f", this.cfg.scale));
         // GuiButton.drawButton paints the groove, then calls mouseDragged()
         // (which paints the knob) and finally the centered label.
         super.drawButton(mc, mouseX, mouseY);
