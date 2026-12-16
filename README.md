@@ -191,9 +191,9 @@ Alex 21.0(19%)
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
 | **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.8.9-2.0.1.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.12.2-2.0.1.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
-1.8.9 已包含战斗复盘；1.12.2 目前仍为 1.2.7，暂未移植战斗复盘。
+1.8.9 与 1.12.2 均已包含战斗复盘。
 
 Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需要单独安装 Forge。
 
@@ -349,7 +349,7 @@ gradle smokeTest      # 无头逻辑测试（附魔 / lore / 升级文案解析�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-1.2.7.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.0.1.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

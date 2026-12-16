@@ -142,9 +142,9 @@ Download the jar for your version, put it in the matching folder and restart the
 | Version | Download | Folder |
 |---|---|---|
 | **1.8.9** | [BedwarsInfoHud-1.8.9-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.8.9-2.0.1.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-1.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v1.2.7/BedwarsInfoHud-1.12.2-1.2.7.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.0.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.0.1/BedwarsInfoHud-1.12.2-2.0.1.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
-1.8.9 includes combat review; 1.12.2 is still 1.2.7 and does not have combat review yet.
+Both 1.8.9 and 1.12.2 include combat review.
 
 Lunar Client only needs the matching jar in its Forge mod folder; Forge does not need to be installed separately.
 
@@ -294,7 +294,7 @@ gradle smokeTest      # headless logic tests (enchantments / lore / upgrade pars
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-1.2.7.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.0.1.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

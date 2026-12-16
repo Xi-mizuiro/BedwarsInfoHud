@@ -50,6 +50,11 @@ public class HudConfig {
     public int miningOverride = -1;
     public int forgeOverride = -1;
 
+    /** Combat review: record damage taken and print a summary on death. */
+    public boolean combatLog = true;
+    public boolean combatLogFile = true;
+    public int combatWindowSeconds = 10;
+
     private final Configuration configuration;
     private Property pEnabled;
     private Property pBackground;
@@ -69,6 +74,9 @@ public class HudConfig {
     private Property pSharpnessOverride;
     private Property pMiningOverride;
     private Property pForgeOverride;
+    private Property pCombatLog;
+    private Property pCombatLogFile;
+    private Property pCombatWindow;
 
     public HudConfig(Configuration configuration) {
         this.configuration = configuration;
@@ -113,6 +121,13 @@ public class HudConfig {
         pForgeOverride = configuration.get("tracking", "forgeOverride", -1,
                 "Force the forge tier, -1 = automatic", -1, 20);
 
+        pCombatLog = configuration.get("combat", "enabled", true,
+                "Record damage taken and print a review summary on death");
+        pCombatLogFile = configuration.get("combat", "writeCsv", true,
+                "Write combat events to config/bwinfohud/combat as CSV");
+        pCombatWindow = configuration.get("combat", "windowSeconds", 10,
+                "Seconds of damage shown in the death summary", 3, 30);
+
         enabled = pEnabled.getBoolean();
         background = pBackground.getBoolean();
         labelStyle = clamp(pLabelStyle.getInt(), LABELS_CHINESE, LABELS_ENGLISH);
@@ -130,6 +145,10 @@ public class HudConfig {
         sharpnessOverride = clamp(pSharpnessOverride.getInt(), -1, 20);
         miningOverride = clamp(pMiningOverride.getInt(), -1, 20);
         forgeOverride = clamp(pForgeOverride.getInt(), -1, 20);
+
+        combatLog = pCombatLog.getBoolean();
+        combatLogFile = pCombatLogFile.getBoolean();
+        combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
 
         if (configuration.hasChanged()) {
             configuration.save();
@@ -155,6 +174,9 @@ public class HudConfig {
         sharpnessOverride = -1;
         miningOverride = -1;
         forgeOverride = -1;
+        combatLog = true;
+        combatLogFile = true;
+        combatWindowSeconds = 10;
         save();
     }
 
@@ -180,6 +202,9 @@ public class HudConfig {
         pSharpnessOverride.set(sharpnessOverride);
         pMiningOverride.set(miningOverride);
         pForgeOverride.set(forgeOverride);
+        pCombatLog.set(combatLog);
+        pCombatLogFile.set(combatLogFile);
+        pCombatWindow.set(combatWindowSeconds);
         configuration.save();
     }
 

@@ -7,9 +7,13 @@ import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.translation.I18n;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Client side helper command:
@@ -28,7 +32,7 @@ public class CommandBwih extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump]";
+        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear]|combat <on|off>]";
     }
 
     @Override
@@ -57,6 +61,10 @@ public class CommandBwih extends CommandBase {
                     + UpgradeTracker.get(UpgradeParser.Type.MINING)
                     + TextFormatting.GRAY + "  Forge " + TextFormatting.WHITE
                     + UpgradeTracker.get(UpgradeParser.Type.FORGE));
+            DamageTracker tracker = DamageTracker.get();
+            String logPath = tracker == null ? "" : tracker.logPath();
+            reply(sender, tr(cfg.combatLog ? "bwinfohud.combat.status.on" : "bwinfohud.combat.status.off")
+                    + (logPath.isEmpty() ? "" : TextFormatting.DARK_GRAY + "  " + logPath));
             reply(sender, TextFormatting.DARK_GRAY + "Override: /bwih set prot 2, /bwih reset");
             return;
         }
@@ -73,6 +81,35 @@ public class CommandBwih extends CommandBase {
                 UpgradeTracker.reset();
             }
             reply(sender, TextFormatting.GREEN + "Upgrade tracking " + (on ? "enabled" : "disabled") + ".");
+            return;
+        }
+        if ("log".equalsIgnoreCase(args[0])) {
+            DamageTracker tracker = DamageTracker.get();
+            if (tracker == null) {
+                reply(sender, TextFormatting.RED + "Combat tracker is not ready yet.");
+                return;
+            }
+            if (args.length >= 2 && "clear".equalsIgnoreCase(args[1])) {
+                tracker.clearAll();
+                reply(sender, tr("bwinfohud.combat.log.cleared"));
+                return;
+            }
+            List<CombatEvent> events = tracker.lastDeathEvents();
+            if (events == null || events.isEmpty()) {
+                CombatReport.sessionSummary(sender, tracker.totals());
+                return;
+            }
+            Map<String, CombatStats.Totals> totals = tracker.lastDeathTotals();
+            CombatReport.timeline(sender, events, tracker.lastDeathTime(), tracker.lastDeathWindowSeconds(),
+                    tracker.lastDeathHits(), tracker.lastDeathDamage(),
+                    totals == null ? tracker.totals() : totals);
+            return;
+        }
+        if ("combat".equalsIgnoreCase(args[0])) {
+            boolean on = args.length < 2 || !"off".equalsIgnoreCase(args[1]);
+            cfg.combatLog = on;
+            cfg.save();
+            reply(sender, tr(on ? "bwinfohud.combat.toggle.on" : "bwinfohud.combat.toggle.off"));
             return;
         }
         if ("dump".equalsIgnoreCase(args[0])) {
@@ -127,6 +164,18 @@ public class CommandBwih extends CommandBase {
 
     private static String shorten(String text) {
         return text.length() <= 48 ? text : text.substring(0, 48) + "...";
+    }
+
+    private static String tr(String key, Object... args) {
+        String pattern = I18n.translateToLocal(key);
+        if (args.length == 0) {
+            return pattern;
+        }
+        try {
+            return String.format(Locale.ROOT, pattern, args);
+        } catch (RuntimeException e) {
+            return pattern;
+        }
     }
 
     private static void reply(ICommandSender sender, String message) {
