@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.2.2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.2) &nbsp;·&nbsp;
+[**下载 v2.2.3**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.3) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -109,7 +109,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="combat"></a>
 ## 战斗复盘
 
-2.0.0 引入，2.2.0 完善。只记录 **“我被打”**：每次掉血一条记录，死亡后输出摘要，对局结束时输出本局伤害总结，并可写入 CSV。不统计“我打对面”——客户端拿不到对手血量，结果不可靠。
+2.0.0 引入，2.2.0 完善。只记录 **“我被打”**：每次掉血一条记录，死亡后输出摘要，对局结束时输出本局伤害总结，并可写入 CSV。不统计“我打对面”——客户端拿不到对手血量，结果不可靠。 设置中开启「全局伤害计算」后还可用于其他 PvP 服务器/模式，按每次重生到死亡统计整条命。
 
 **死亡摘要**
 
@@ -151,6 +151,16 @@ Alex 10.0 (39%)
 - 每局只输出一次；输出后清空本局累计，避免带入下一局，上一次死亡的快照仍保留给 `/bwih log` 查询。
 - 如果服务器用标题显示结果，或结束消息在传送之后才发出，返回大厅 / 切换世界或服务器时也会自动补发本局总结。
 
+**全局伤害计算模式**
+
+在设置界面开启「全局伤害计算」后，模组不再依赖起床战争对局边界，可用于其他 PvP 服务器和模式：
+
+- 每次重生到死亡算一条命，死亡摘要统计整条命受到的全部伤害（不受 3–30 秒统计窗口限制），摘要标题显示「本次生命」，总伤害标题显示「本次生命总伤害」。
+- 治疗不会冲抵统计，金苹果 / 回血期间受到的伤害仍会累计，因此总伤害可以超过 20。
+- 环境伤害同样计入，并继续按玩家 / 环境分开标注。
+- 不解析起床战争的开始 / 结束聊天，不输出对局结束总结；死亡、重生、切换世界 / 服务器或传送回大厅 / 新场地都会结束当前生命并清空重新计。
+- CSV 在全局模式下按一次服务器连接一个文件，`death` 行备注以 `mode=global` 开头。
+
 **逐刀时间线**
 
 `/bwih log` 打印最近一次死亡的记录（最多 12 条），时间相对死亡时刻：
@@ -165,7 +175,7 @@ Alex 10.0 (39%)
 
 **CSV**
 
-每局一个文件：`config/bwinfohud/combat/combat-YYYYMMDD-HHmmss-SSS.csv`，UTF-8 带 BOM，Excel 直接打开。列为：时间、事件、攻击者、伤害、受前总血量、受后总血量、距离、来源、武器、备注。
+每局一个文件（全局模式下按一次服务器连接一个文件）：`config/bwinfohud/combat/combat-YYYYMMDD-HHmmss-SSS.csv`，UTF-8 带 BOM，Excel 直接打开。列为：时间、事件、攻击者、伤害、受前总血量、受后总血量、距离、来源、武器、备注；全局模式的 `death` 行备注为 `mode=global;hits=...;total=...`。
 
 **怎么判定**
 
@@ -197,6 +207,7 @@ Alex 10.0 (39%)
 
 - 攻击者是客户端推断：1v1 近战基本准确；两人以上同时贴脸时可能显示“未知”或误判为附近其他玩家。
 - 只记录“我被打”，不做“我打对面”。
+- 全局模式下每死亡一次即结算当前生命并清空重新计；若服务器秒重生且血量、世界和位置均没有可观测变化，可能漏判该次死亡摘要。
 - 对局结束总结会识别服务器发送的结束 / 获胜消息；若服务器用标题提示或结束消息晚于传送，返回大厅 / 切换世界或服务器时会补发本局总结。
 - 输出总结或开始新一局后会清空本局累计；死亡重生不会清零。切换服务器后会补发此前尚未汇总的本局总结。
 
@@ -224,8 +235,8 @@ Alex 10.0 (39%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.8.9-2.2.2.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.12.2-2.2.2.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.3/BedwarsInfoHud-1.8.9-2.2.3.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.3/BedwarsInfoHud-1.12.2-2.2.3.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -251,8 +262,8 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
-- 战斗复盘开关、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒）、摘要样式按钮（详细 / 紧凑）
-- 鼠标悬停在「CSV 日志」「摘要样式」「队伍升级追踪」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
+- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、摘要样式按钮（详细 / 紧凑）
+- 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「队伍升级追踪」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
 - 切换中文 / 简称 / English 标签
@@ -363,6 +374,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 | `combat.writeCsv` | true | 把受击记录写入 `config/bwinfohud/combat` |
 | `combat.windowSeconds` | 10 | 死亡摘要的统计窗口，3–30 秒 |
 | `combat.summaryStyle` | 0 | 死亡摘要逐刀样式：0 = 详细（每刀一行），1 = 紧凑（按攻击者合并） |
+| combat.globalDamageMode | false | 全局伤害计算模式：按每次重生到死亡统计，忽略起床战争对局边界 |
 
 > 早期内部测试版遗留的 `compact / showArmor / showSword / showDamage / showTotal` 已移除，残留键不会影响使用。
 
@@ -375,7 +387,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.2.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.3.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -383,7 +395,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.2.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.3.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

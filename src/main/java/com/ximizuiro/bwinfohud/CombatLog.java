@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * CSV combat log, one file per match.
+ * CSV combat log, one file per match (or per server connection in global mode).
  *
  * Files live in config/bwinfohud/combat and are written with a UTF-8 BOM so
  * Excel opens the Chinese header correctly. Every row is flushed immediately:
@@ -48,8 +48,14 @@ public final class CombatLog implements Closeable {
 
     public void death(long time, String killer, float windowDamage, int windowHits, int windowSeconds,
                       float sessionDamage) {
-        String note = "window=" + windowSeconds + "s;hits=" + windowHits
-                + ";total=" + format(sessionDamage);
+        death(time, killer, windowDamage, windowHits, windowSeconds, sessionDamage, false);
+    }
+
+    public void death(long time, String killer, float windowDamage, int windowHits, int windowSeconds,
+                      float sessionDamage, boolean globalMode) {
+        String note = globalMode
+                ? "mode=global;hits=" + windowHits + ";total=" + format(sessionDamage)
+                : "window=" + windowSeconds + "s;hits=" + windowHits + ";total=" + format(sessionDamage);
         writeRow(time, "death", killer, windowDamage, 0.0F, 0.0F, -1.0D, "death", "", note);
     }
 

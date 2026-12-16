@@ -38,16 +38,25 @@ public final class CombatReport {
     public static void deathSummary(Minecraft mc, List<CombatEvent> window, long deathTime,
                                     int windowSeconds, Map<String, CombatStats.Totals> totals,
                                     boolean simulated, int summaryStyle) {
+        deathSummary(mc, window, deathTime, windowSeconds, totals, simulated, summaryStyle, false);
+    }
+
+    public static void deathSummary(Minecraft mc, List<CombatEvent> window, long deathTime,
+                                    int windowSeconds, Map<String, CombatStats.Totals> totals,
+                                    boolean simulated, int summaryStyle, boolean globalLife) {
         if (mc == null || mc.ingameGUI == null) {
             return;
         }
-        long since = deathTime - windowSeconds * 1000L;
+        long since = globalLife ? Long.MIN_VALUE : deathTime - windowSeconds * 1000L;
         CombatStats.Combo combo = CombatStats.longestMeleeCombo(window, since, deathTime);
         int hits = CombatStats.hitsInWindow(window, since, deathTime);
         float damage = CombatStats.damageInWindow(window, since, deathTime);
+        String scope = globalLife
+                ? tr("bwinfohud.combat.window.life", Integer.valueOf(hits), format(damage))
+                : tr("bwinfohud.combat.window", Integer.valueOf(windowSeconds),
+                Integer.valueOf(hits), format(damage));
         chat(mc, tr(simulated ? "bwinfohud.combat.header.simulated" : "bwinfohud.combat.header")
-                + " " + tr("bwinfohud.combat.window",
-                Integer.valueOf(windowSeconds), Integer.valueOf(hits), format(damage)));
+                + " " + scope);
 
         List<String> hitLines = summaryStyle == HudConfig.SUMMARY_COMPACT
                 ? hitLines(window, since, deathTime, combo, mc)
@@ -63,7 +72,7 @@ public final class CombatReport {
 
         List<String> totalRows = totalLines(totals);
         if (!totalRows.isEmpty()) {
-            chat(mc, tr("bwinfohud.combat.total.header"));
+            chat(mc, tr(globalLife ? "bwinfohud.combat.total.header.life" : "bwinfohud.combat.total.header"));
             for (int i = 0; i < totalRows.size(); i++) {
                 chat(mc, totalRows.get(i));
             }
@@ -92,12 +101,23 @@ public final class CombatReport {
     public static void timeline(ICommandSender sender, List<CombatEvent> events, long deathTime,
                                 int windowSeconds, int windowHits, float windowDamage,
                                 Map<String, CombatStats.Totals> totals) {
+        timeline(sender, events, deathTime, windowSeconds, windowHits, windowDamage, totals, false);
+    }
+
+    public static void timeline(ICommandSender sender, List<CombatEvent> events, long deathTime,
+                                int windowSeconds, int windowHits, float windowDamage,
+                                Map<String, CombatStats.Totals> totals, boolean globalLife) {
         if (events == null || events.isEmpty()) {
             reply(sender, tr("bwinfohud.combat.log.empty"));
             return;
         }
-        reply(sender, tr("bwinfohud.combat.log.header", Integer.valueOf(windowSeconds),
-                Integer.valueOf(windowHits), format(windowDamage)));
+        if (globalLife) {
+            reply(sender, tr("bwinfohud.combat.window.life", Integer.valueOf(windowHits),
+                    format(windowDamage)));
+        } else {
+            reply(sender, tr("bwinfohud.combat.log.header", Integer.valueOf(windowSeconds),
+                    Integer.valueOf(windowHits), format(windowDamage)));
+        }
         int shown = Math.min(events.size(), TIMELINE_ROWS);
         int start = events.size() - shown;
         for (int i = start; i < events.size(); i++) {
@@ -109,7 +129,7 @@ public final class CombatReport {
         }
         List<String> totalRows = totalLines(totals);
         if (!totalRows.isEmpty()) {
-            reply(sender, tr("bwinfohud.combat.total.header"));
+            reply(sender, tr(globalLife ? "bwinfohud.combat.total.header.life" : "bwinfohud.combat.total.header"));
             for (int i = 0; i < totalRows.size(); i++) {
                 reply(sender, totalRows.get(i));
             }
@@ -117,12 +137,17 @@ public final class CombatReport {
     }
 
     public static void sessionSummary(ICommandSender sender, Map<String, CombatStats.Totals> totals) {
+        sessionSummary(sender, totals, false);
+    }
+
+    public static void sessionSummary(ICommandSender sender, Map<String, CombatStats.Totals> totals,
+                                      boolean globalLife) {
         List<String> totalRows = totalLines(totals);
         if (totalRows.isEmpty()) {
             reply(sender, tr("bwinfohud.combat.log.empty"));
             return;
         }
-        reply(sender, tr("bwinfohud.combat.total.header"));
+        reply(sender, tr(globalLife ? "bwinfohud.combat.total.header.life" : "bwinfohud.combat.total.header"));
         for (int i = 0; i < totalRows.size(); i++) {
             reply(sender, totalRows.get(i));
         }

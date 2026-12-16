@@ -25,7 +25,7 @@ public class BedwarsInfoHud {
 
     public static final String MODID = "bwinfohud";
     public static final String NAME = "Bedwars Info HUD";
-public static final String VERSION = "2.2.2";
+public static final String VERSION = "2.2.3";
 
     @Mod.Instance(MODID)
     public static BedwarsInfoHud instance;

@@ -32,6 +32,7 @@ public class GuiHudSettings extends GuiScreen {
     private FadingButton btnLayout;
     private FadingButton btnLabels;
     private FadingButton btnCombat;
+    private FadingButton btnGlobal;
     private FadingButton btnCsv;
     private GuiScaleSlider btnScale;
     private GuiWindowSlider btnWindow;
@@ -95,11 +96,11 @@ public class GuiHudSettings extends GuiScreen {
         btnScale = new GuiScaleSlider(5, width / 2 - (buttonWidth * 2 + gap) / 2, top + 72,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
         btnCombat = new FadingButton(10, left, top + 106, buttonWidth, buttonHeight, "");
-        btnCsv = new FadingButton(11, right, top + 106, buttonWidth, buttonHeight, "");
-        btnWindow = new GuiWindowSlider(12, width / 2 - (buttonWidth * 2 + gap) / 2, top + 130,
+        btnGlobal = new FadingButton(14, right, top + 106, buttonWidth, buttonHeight, "");
+        btnCsv = new FadingButton(11, left, top + 130, buttonWidth, buttonHeight, "");
+        btnSummary = new FadingButton(13, right, top + 130, buttonWidth, buttonHeight, "");
+        btnWindow = new GuiWindowSlider(12, width / 2 - (buttonWidth * 2 + gap) / 2, top + 154,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
-        btnSummary = new FadingButton(13, width / 2 - (buttonWidth * 2 + gap) / 2, top + 154,
-                buttonWidth * 2 + gap, buttonHeight, "");
         btnReset = new FadingButton(7, left, top + 188, buttonWidth, buttonHeight, "");
         btnDone = new FadingButton(0, right, top + 188, buttonWidth, buttonHeight, "");
 
@@ -110,6 +111,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnLayout);
         buttonList.add(btnLabels);
         buttonList.add(btnCombat);
+        buttonList.add(btnGlobal);
         buttonList.add(btnCsv);
         buttonList.add(btnReset);
         buttonList.add(btnScale);
@@ -139,6 +141,7 @@ public class GuiHudSettings extends GuiScreen {
         btnLabels.displayString = I18n.format("bwinfohud.gui.labels",
                 I18n.format(labelStyleKey(cfg.labelStyle)));
         btnCombat.displayString = I18n.format("bwinfohud.gui.combat", state(cfg.combatLog));
+        btnGlobal.displayString = I18n.format("bwinfohud.gui.combat.global", state(cfg.globalDamageMode));
         btnCsv.displayString = I18n.format("bwinfohud.gui.combat.csv", state(cfg.combatLogFile));
         btnSummary.displayString = I18n.format("bwinfohud.gui.combat.style",
                 I18n.format(summaryStyleKey(cfg.combatSummaryStyle)));
@@ -183,10 +186,13 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "3.0"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(false)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.global", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.global", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MIN_SECONDS));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MAX_SECONDS));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window.global"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.style",
                 I18n.format(summaryStyleKey(HudConfig.SUMMARY_DETAILED))));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.style",
@@ -282,6 +288,15 @@ public class GuiHudSettings extends GuiScreen {
                 break;
             case 10:
                 cfg.combatLog = !cfg.combatLog;
+                if (!cfg.combatLog) {
+                    cfg.globalDamageMode = false;
+                }
+                break;
+            case 14:
+                cfg.globalDamageMode = !cfg.globalDamageMode;
+                if (cfg.globalDamageMode) {
+                    cfg.combatLog = true;
+                }
                 break;
             case 11:
                 cfg.combatLogFile = !cfg.combatLogFile;
@@ -377,6 +392,8 @@ public class GuiHudSettings extends GuiScreen {
         String prefix;
         if (isOverButton(btnCsv, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.csv.tooltip";
+        } else if (isOverButton(btnGlobal, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.combat.global.tooltip";
         } else if (isOverButton(btnSummary, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.style.tooltip";
         } else if (isOverButton(btnTracking, mouseX, mouseY)) {

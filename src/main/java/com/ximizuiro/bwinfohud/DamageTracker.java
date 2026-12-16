@@ -3,6 +3,7 @@ package com.ximizuiro.bwinfohud;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.GuiGameOver;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityFireball;
@@ -37,9 +38,12 @@ public final class DamageTracker {
     private static final int SUMMARY_DELAY_TICKS = 20;
     private static final int MATCH_SUMMARY_DELAY_TICKS = 5;
     private static final long RESPAWN_GRACE_MS = 15000L;
+    private static final long MISSED_DEATH_DAMAGE_GRACE_MS = 10000L;
+    private static final double TELEPORT_DEATH_DISTANCE_SQ = 16.0D * 16.0D;
 
     private static DamageTracker instance;
     private static boolean registered;
+    private static boolean registeredGlobalMode;
 
     private final Map<String, CombatStats.Totals> totals = new HashMap<String, CombatStats.Totals>();
     private final ArrayDeque<CombatEvent> recent = new ArrayDeque<CombatEvent>(RECENT_CAPACITY);
@@ -51,6 +55,7 @@ public final class DamageTracker {
     private int lastDeathHits;
     private float lastDeathDamage;
     private boolean lastDeathSimulated;
+    private boolean lastDeathGlobal;
 
     private CombatLog log;
     private int worldKey;
@@ -64,6 +69,11 @@ public final class DamageTracker {
     private float maxFallDistance;
     private double lastMotionX;
     private double lastMotionZ;
+    private double lastPosX;
+    private double lastPosY;
+    private double lastPosZ;
+    private boolean hasLastPos;
+    private boolean wasSpectator;
 
     private boolean dead;
     private int deathTick;
@@ -102,14 +112,22 @@ public final class DamageTracker {
         }
         HudConfig cfg = BedwarsInfoHud.config;
         boolean shouldListen = cfg == null || cfg.combatLog;
+        boolean wantGlobal = isGlobalMode(cfg);
         if (shouldListen) {
             if (!registered) {
                 MinecraftForge.EVENT_BUS.register(instance);
                 registered = true;
+                registeredGlobalMode = wantGlobal;
+            } else if (registeredGlobalMode != wantGlobal) {
+                // Switching between Bedwars mode and global PvP mode must not
+                // mix the previous match/life state into the new mode.
+                instance.resetSession();
+                registeredGlobalMode = wantGlobal;
             }
         } else if (registered) {
             MinecraftForge.EVENT_BUS.unregister(instance);
             registered = false;
+            registeredGlobalMode = false;
             // Drop any half-recorded round or pending summary so re-enabling
             // combat review later starts from a clean state.
             instance.resetSession();
@@ -141,7 +159,7 @@ public final class DamageTracker {
      */
     private void onServerConnected() {
         HudConfig cfg = BedwarsInfoHud.config;
-        boolean carry = (cfg == null || cfg.combatLog)
+        boolean carry = !isGlobalMode(cfg) && (cfg == null || cfg.combatLog)
                 && (matchActive || matchEndPending || matchEndRequested)
                 && CombatStats.totalDamage(totals) > 0.0F;
         Map<String, CombatStats.Totals> snapshot = carry ? copyTotals(totals) : null;
@@ -155,7 +173,7 @@ public final class DamageTracker {
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent event) {
         HudConfig cfg = BedwarsInfoHud.config;
-        if (cfg == null || !cfg.combatLog || event == null || event.message == null) {
+        if (cfg == null || !cfg.combatLog || cfg.globalDamageMode || event == null || event.message == null) {
             return;
         }
         String plain = UpgradeParser.stripColor(event.message.getUnformattedText()).trim();
@@ -313,18 +331,43 @@ public final class DamageTracker {
         float fall = player.fallDistance;
         maxFallDistance = fall > maxFallDistance ? fall : maxFallDistance * 0.97F;
 
+        boolean global = isGlobalMode(cfg);
+        long now = System.currentTimeMillis();
+
         if (!initialized) {
             initialized = true;
             lastHealth = health;
             lastAbsorption = absorption;
             lastMotionX = player.motionX;
             lastMotionZ = player.motionZ;
+            lastPosX = player.posX;
+            lastPosY = player.posY;
+            lastPosZ = player.posZ;
+            hasLastPos = true;
+            wasSpectator = player.isSpectator();
             return;
         }
 
+        if (global && dead && health > 0.0F) {
+            // Respawning (or leaving the spectator-like death state) starts the
+            // next measurement life. The captured death snapshot is kept.
+            dead = false;
+            beginNewLife();
+            lastHealth = health;
+            lastAbsorption = absorption;
+            lastMotionX = player.motionX;
+            lastMotionZ = player.motionZ;
+            lastPosX = player.posX;
+            lastPosY = player.posY;
+            lastPosZ = player.posZ;
+            hasLastPos = true;
+            wasSpectator = player.isSpectator();
+        }
+
+        float previousHealth = lastHealth;
         float delta = (lastHealth + lastAbsorption) - (health + absorption);
-        if (delta > 0.001F && !isAbsorptionExpiry(lastHealth, lastAbsorption, health, absorption,
-                player.isPotionActive(Potion.absorption))) {
+        if (!(global && dead) && delta > 0.001F && !isAbsorptionExpiry(lastHealth, lastAbsorption,
+                health, absorption, player.isPotionActive(Potion.absorption))) {
             // Effective health (hearts + absorption) keeps the timeline numbers
             // consistent with the damage value when a golden apple is active.
             handleDamage(mc, player, delta, lastHealth + lastAbsorption, health + absorption,
@@ -335,23 +378,86 @@ public final class DamageTracker {
         lastMotionX = player.motionX;
         lastMotionZ = player.motionZ;
 
-        long now = System.currentTimeMillis();
-        if (health <= 0.0F && !dead) {
-            dead = true;
-            deathTime = now;
-            deathTick = tick;
-            summaryPending = true;
-            lastDeathSessionMs = now;
-            captureDeath(mc, cfg, now);
-        } else if (health > 0.0F && dead && tick - deathTick > 2) {
-            dead = false;
-            beginNewLife();
+        if (global) {
+            checkGlobalDeath(mc, player, cfg, previousHealth, health, now);
+        } else {
+            if (health <= 0.0F && !dead) {
+                dead = true;
+                deathTime = now;
+                deathTick = tick;
+                summaryPending = true;
+                lastDeathSessionMs = now;
+                captureDeath(mc, cfg, now);
+            } else if (health > 0.0F && dead && tick - deathTick > 2) {
+                dead = false;
+                beginNewLife();
+            }
         }
 
         if (summaryPending && tick - deathTick >= SUMMARY_DELAY_TICKS) {
             summaryPending = false;
             printSummary(mc);
         }
+
+        lastPosX = player.posX;
+        lastPosY = player.posY;
+        lastPosZ = player.posZ;
+        hasLastPos = true;
+        wasSpectator = player.isSpectator();
+    }
+
+    private static boolean isGlobalMode(HudConfig cfg) {
+        return cfg != null && cfg.combatLog && cfg.globalDamageMode;
+    }
+
+    /**
+     * Global PvP mode: ends the current life on health 0, the vanilla death
+     * screen, entering spectator mode, or a far server teleport back to an
+     * arena/lobby after taking damage. Servers that instantly turn the dead
+     * player into a spectator-like state are handled by the last three cases.
+     */
+    private void checkGlobalDeath(Minecraft mc, EntityPlayerSP player, HudConfig cfg,
+                                  float previousHealth, float health, long now) {
+        if (dead) {
+            return;
+        }
+        boolean lifeHasDamage = CombatStats.totalDamage(totals) > 0.0F;
+        if (!lifeHasDamage) {
+            return;
+        }
+        boolean healthDeath = health <= 0.0F;
+        boolean screenDeath = mc.currentScreen instanceof GuiGameOver;
+        boolean spectatorNow = player.isSpectator();
+        boolean spectatorDeath = spectatorNow && !wasSpectator;
+        boolean teleportDeath = isTeleportRespawn(player, previousHealth, health, now);
+        if (!healthDeath && !screenDeath && !spectatorDeath && !teleportDeath) {
+            return;
+        }
+        dead = true;
+        deathTime = now;
+        deathTick = tick;
+        summaryPending = true;
+        lastDeathSessionMs = now;
+        captureDeath(mc, cfg, now);
+    }
+
+    private boolean isTeleportRespawn(EntityPlayerSP player, float previousHealth, float health, long now) {
+        if (!hasLastPos) {
+            return false;
+        }
+        double dx = player.posX - lastPosX;
+        double dy = player.posY - lastPosY;
+        double dz = player.posZ - lastPosZ;
+        if (dx * dx + dy * dy + dz * dz < TELEPORT_DEATH_DISTANCE_SQ) {
+            return false;
+        }
+        if (lastDamageMs <= 0L || now - lastDamageMs > MISSED_DEATH_DAMAGE_GRACE_MS) {
+            return false;
+        }
+        float maxHealth = player.getMaxHealth();
+        boolean restoredToFull = health >= maxHealth - 0.5F && previousHealth < maxHealth - 0.5F;
+        boolean healedALot = health - previousHealth >= 4.0F;
+        return restoredToFull || healedALot;
     }
 
     /**
@@ -491,24 +597,34 @@ public final class DamageTracker {
     }
 
     private void captureDeath(Minecraft mc, HudConfig cfg, long now, boolean simulated) {
+        boolean global = isGlobalMode(cfg);
         int seconds = cfg == null ? 10 : cfg.combatWindowSeconds;
-        long since = now - seconds * 1000L;
+        long since = global ? Long.MIN_VALUE : now - seconds * 1000L;
         List<CombatEvent> snapshot = new ArrayList<CombatEvent>();
         for (CombatEvent event : recent) {
-            if (event.time >= since && event.time <= now) {
+            if (event.time <= now && (global || event.time >= since)) {
                 snapshot.add(event);
             }
         }
         lastDeathEvents = snapshot;
         lastDeathTime = now;
-        lastDeathWindowSeconds = seconds;
+        lastDeathWindowSeconds = global ? 0 : seconds;
         lastDeathHits = CombatStats.hitsInWindow(snapshot, since, now);
         lastDeathDamage = CombatStats.damageInWindow(snapshot, since, now);
         lastDeathTotals = copyTotals(totals);
         lastDeathSimulated = simulated;
+        lastDeathGlobal = global;
         if (isFileEnabled()) {
-            log().death(now, killerName(snapshot), lastDeathDamage, lastDeathHits, seconds,
-                    CombatStats.totalDamage(lastDeathTotals));
+            log().death(now, killerName(snapshot), lastDeathDamage, lastDeathHits,
+                    global ? 0 : seconds, CombatStats.totalDamage(lastDeathTotals), global);
+        }
+        if (global) {
+            // In global mode totals belong to one life. Keep the CSV open across
+            // lives; it rotates on connection or mode changes.
+            recent.clear();
+            totals.clear();
+            lastDamageMs = 0L;
+            maxFallDistance = 0.0F;
         }
     }
 
@@ -527,7 +643,7 @@ public final class DamageTracker {
         HudConfig cfg = BedwarsInfoHud.config;
         CombatReport.deathSummary(mc, lastDeathEvents, lastDeathTime, lastDeathWindowSeconds,
                 lastDeathTotals == null ? totals : lastDeathTotals, lastDeathSimulated,
-                cfg == null ? HudConfig.SUMMARY_DETAILED : cfg.combatSummaryStyle);
+                cfg == null ? HudConfig.SUMMARY_DETAILED : cfg.combatSummaryStyle, lastDeathGlobal);
     }
 
     private void ensureSession(Minecraft mc) {
@@ -535,8 +651,29 @@ public final class DamageTracker {
         if (hasWorld && key == worldKey) {
             return;
         }
-        hasWorld = true;
+        HudConfig cfg = BedwarsInfoHud.config;
         long now = System.currentTimeMillis();
+        if (isGlobalMode(cfg)) {
+            boolean firstWorld = !hasWorld;
+            hasWorld = true;
+            worldKey = key;
+            if (!firstWorld && !dead && CombatStats.totalDamage(totals) > 0.0F) {
+                // Global mode: changing world (arena -> lobby / next arena)
+                // ends the current life even if the server skipped health 0.
+                dead = true;
+                deathTime = now;
+                deathTick = tick;
+                summaryPending = true;
+                lastDeathSessionMs = now;
+                captureDeath(mc, cfg, now);
+            } else {
+                resetGlobalLifeState();
+            }
+            initialized = false;
+            maxFallDistance = 0.0F;
+            return;
+        }
+        hasWorld = true;
         boolean respawn = lastDeathSessionMs > 0
                 && now - lastDeathSessionMs < RESPAWN_GRACE_MS;
         // Some servers replace the world on death without ever showing a health
@@ -591,8 +728,37 @@ public final class DamageTracker {
             total.currentCombo = 0;
             total.lastHitTime = 0L;
         }
+        if (isGlobalMode(BedwarsInfoHud.config)) {
+            totals.clear();
+        }
         lastDamageMs = 0L;
         maxFallDistance = 0.0F;
+    }
+
+    /**
+     * Global-mode life reset that keeps the CSV writer and any pending death
+     * summary / last-death snapshot alive across world changes.
+     */
+    private void resetGlobalLifeState() {
+        totals.clear();
+        recent.clear();
+        initialized = false;
+        dead = false;
+        maxFallDistance = 0.0F;
+        lastMotionX = 0.0D;
+        lastMotionZ = 0.0D;
+        lastPosX = 0.0D;
+        lastPosY = 0.0D;
+        lastPosZ = 0.0D;
+        hasLastPos = false;
+        wasSpectator = false;
+        lastHealth = 0.0F;
+        lastAbsorption = 0.0F;
+        lastDamageMs = 0L;
+        matchActive = false;
+        matchEndRequested = false;
+        matchEndPending = false;
+        matchEndTick = 0;
     }
 
     /** Starts a new match: clears totals, timeline, snapshot and the current CSV file. */
@@ -605,6 +771,7 @@ public final class DamageTracker {
         lastDeathHits = 0;
         lastDeathDamage = 0.0F;
         lastDeathSimulated = false;
+        lastDeathGlobal = false;
         carriedMatchTotals = null;
         carriedMatchDueTick = 0;
     }
@@ -624,6 +791,11 @@ public final class DamageTracker {
         maxFallDistance = 0.0F;
         lastMotionX = 0.0D;
         lastMotionZ = 0.0D;
+        lastPosX = 0.0D;
+        lastPosY = 0.0D;
+        lastPosZ = 0.0D;
+        hasLastPos = false;
+        wasSpectator = false;
         lastDeathSessionMs = 0L;
         lastHealth = 0.0F;
         lastAbsorption = 0.0F;
@@ -757,6 +929,10 @@ public final class DamageTracker {
 
     public int lastDeathWindowSeconds() {
         return lastDeathWindowSeconds;
+    }
+
+    public boolean lastDeathGlobalMode() {
+        return lastDeathGlobal;
     }
 
     public int lastDeathHits() {

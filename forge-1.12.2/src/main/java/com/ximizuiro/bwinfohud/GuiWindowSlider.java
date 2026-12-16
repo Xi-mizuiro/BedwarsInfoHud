@@ -57,13 +57,17 @@ public class GuiWindowSlider extends FadingButton {
 
     @Override
     public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
-        this.displayString = I18n.format("bwinfohud.gui.combat.window", this.cfg.combatWindowSeconds);
+        if (this.cfg.globalDamageMode) {
+            this.displayString = I18n.format("bwinfohud.gui.combat.window.global");
+        } else {
+            this.displayString = I18n.format("bwinfohud.gui.combat.window", this.cfg.combatWindowSeconds);
+        }
         super.drawButton(mc, mouseX, mouseY, partialTicks);
     }
 
     @Override
     public void mouseDragged(Minecraft mc, int mouseX, int mouseY) {
-        if (!this.visible) {
+        if (!this.visible || this.cfg.globalDamageMode) {
             return;
         }
         if (this.dragging) {
@@ -81,6 +85,9 @@ public class GuiWindowSlider extends FadingButton {
 
     @Override
     public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
+        if (this.cfg.globalDamageMode) {
+            return false;
+        }
         if (super.mousePressed(mc, mouseX, mouseY)) {
             this.dragging = true;
             updateFromMouse(mouseX);

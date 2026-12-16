@@ -59,6 +59,8 @@ public class HudConfig {
     public int combatWindowSeconds = 10;
     /** Death summary per-hit style: 0 = detailed timeline rows, 1 = compact grouped hits. */
     public int combatSummaryStyle = SUMMARY_DETAILED;
+    /** Global PvP mode: record every respawn-to-death life separately, ignoring Bedwars rounds. */
+    public boolean globalDamageMode = false;
 
     private final Configuration configuration;
     private Property pEnabled;
@@ -83,6 +85,7 @@ public class HudConfig {
     private Property pCombatLogFile;
     private Property pCombatWindow;
     private Property pCombatSummaryStyle;
+    private Property pCombatGlobal;
 
     public HudConfig(Configuration configuration) {
         this.configuration = configuration;
@@ -135,6 +138,8 @@ public class HudConfig {
                 "Seconds of damage shown in the death summary", 3, 30);
         pCombatSummaryStyle = configuration.get("combat", "summaryStyle", SUMMARY_DETAILED,
                 "Death summary hit style: 0 = detailed timeline rows, 1 = compact grouped hits", 0, 1);
+        pCombatGlobal = configuration.get("combat", "globalDamageMode", false,
+                "Global PvP mode: record every hit from spawn to death as one life, ignoring Bedwars rounds");
 
         enabled = pEnabled.getBoolean();
         background = pBackground.getBoolean();
@@ -158,6 +163,11 @@ public class HudConfig {
         combatLogFile = pCombatLogFile.getBoolean();
         combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
         combatSummaryStyle = clamp(pCombatSummaryStyle.getInt(), SUMMARY_DETAILED, SUMMARY_COMPACT);
+        boolean storedGlobal = pCombatGlobal.getBoolean();
+        globalDamageMode = combatLog && storedGlobal;
+        if (storedGlobal && !globalDamageMode) {
+            pCombatGlobal.set(false);
+        }
 
         if (configuration.hasChanged()) {
             configuration.save();
@@ -187,6 +197,7 @@ public class HudConfig {
         combatLogFile = true;
         combatWindowSeconds = 10;
         combatSummaryStyle = SUMMARY_DETAILED;
+        globalDamageMode = false;
         save();
     }
 
@@ -216,6 +227,7 @@ public class HudConfig {
         pCombatLogFile.set(combatLogFile);
         pCombatWindow.set(combatWindowSeconds);
         pCombatSummaryStyle.set(combatSummaryStyle);
+        pCombatGlobal.set(globalDamageMode);
         configuration.save();
     }
 

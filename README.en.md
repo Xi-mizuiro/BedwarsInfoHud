@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.2.2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.2) &nbsp;·&nbsp;
+[**Download v2.2.3**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.3) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -109,7 +109,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 <a id="combat"></a>
 ## Combat review
 
-Introduced in 2.0.0 and expanded in 2.2.0. It only records **damage you take**: each health drop becomes one entry, a summary is printed when you die, a match total is printed when the round ends, and records can be exported to CSV. It does not track damage you deal — the client cannot read enemy health, so the result would be unreliable.
+Introduced in 2.0.0 and expanded in 2.2.0. It only records **damage you take**: each health drop becomes one entry, a summary is printed when you die, a match total is printed when the round ends, and records can be exported to CSV. It does not track damage you deal — the client cannot read enemy health, so the result would be unreliable. Enable **Global damage** in settings to use it on other PvP servers/modes, measuring each respawn-to-death life.
 
 **Death summary**
 
@@ -151,6 +151,16 @@ Alex 10.0 (39%)
 - Printed only once per match; totals are cleared afterwards so they do not leak into the next round, while the last death snapshot stays available to `/bwih log`.
 - If the server shows the result as a title or sends the end message after teleporting, returning to the lobby / changing worlds or servers also triggers the match summary automatically.
 
+**Global damage mode**
+
+Enable **Global damage** in the settings screen to use combat review without Bedwars round boundaries, on other PvP servers and modes:
+
+- Every respawn-to-death segment is one life. The death summary covers the whole life (ignoring the 3–30 s window), with headers “This life” and “Life damage”.
+- Healing does not offset the total: damage taken during golden apples / regeneration still accumulates, so the total can exceed 20.
+- Environmental damage is included and still labelled separately from player sources.
+- Bedwars start/end chat is ignored and no match-end summary is emitted. Death, respawn, world/server change, or a lobby/arena teleport ends the current life and starts fresh.
+- CSV uses one file per server connection in global mode; `death` rows start their note with `mode=global`.
+
 **Hit timeline**
 
 `/bwih log` prints the latest death record (up to 12 rows), with time relative to death:
@@ -165,7 +175,7 @@ In the 10 s before death: 4 hits for 17.0 damage
 
 **CSV**
 
-One file per match: `config/bwinfohud/combat/combat-YYYYMMDD-HHmmss-SSS.csv`, UTF-8 with BOM, opens directly in Excel. Columns: time, event, attacker, damage, health before, health after, distance, source, weapon, notes.
+One file per match (one per server connection in global mode): `config/bwinfohud/combat/combat-YYYYMMDD-HHmmss-SSS.csv`, UTF-8 with BOM, opens directly in Excel. Columns: time, event, attacker, damage, health before, health after, distance, source, weapon, notes; global-mode `death` rows use `mode=global;hits=...;total=...` in notes.
 
 **How attribution works**
 
@@ -197,6 +207,7 @@ In the settings screen, hold `Shift` and right-click **Done** to open the hidden
 
 - Attacker attribution is inferred on the client: 1v1 melee is mostly accurate; with several players stacked on you it may show `Unknown` or misattribute to another nearby player.
 - Only records damage you take, not damage you deal.
+- In global mode each death settles the current life and resets it; a server that respawns instantly with no observable change in health, world or position may skip that death summary.
 - The match-end summary recognizes server end / victory messages; if the result is shown as a title or the end message arrives after teleporting, it is also emitted when returning to the lobby, changing worlds or switching servers.
 - Match totals are cleared after a summary or when a new round starts; death and respawn do not reset them. If damage is still unsummarised when switching servers, the summary is emitted once the new server is ready.
 
@@ -224,8 +235,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.8.9-2.2.2.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.2/BedwarsInfoHud-1.12.2-2.2.2.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.3/BedwarsInfoHud-1.8.9-2.2.3.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.3/BedwarsInfoHud-1.12.2-2.2.3.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -251,8 +262,8 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
-- Combat review toggle, CSV log toggle (requires Combat review), summary window slider (3–30 s), and summary style button (Detailed / Compact).
-- Hovering over **CSV log**, **Summary style** or **Team upgrade tracking** shows a short tooltip (the Summary style tooltip uses plain white text).
+- Combat review toggle, Global damage toggle (auto-enables Combat review and measures each whole life), CSV log toggle (requires Combat review), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), and summary style button (Detailed / Compact).
+- Hovering over **CSV log**, **Global damage**, **Summary style** or **Team upgrade tracking** shows a short tooltip (the Summary style tooltip uses plain white text).
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
 - Switch labels between Chinese, Short and English.
@@ -363,6 +374,7 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `combat.writeCsv` | true | Write hit records to `config/bwinfohud/combat` |
 | `combat.windowSeconds` | 10 | Death summary window, 3–30 seconds |
 | `combat.summaryStyle` | 0 | Death summary hit style: 0 = detailed (one line per hit), 1 = compact (grouped by attacker) |
+| combat.globalDamageMode | false | Global PvP mode: measure each respawn-to-death life, ignoring Bedwars round boundaries |
 
 > Legacy internal-test keys `compact / showArmor / showSword / showDamage / showTotal` have been removed; leftover keys are ignored.
 
@@ -375,7 +387,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.2.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.3.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -383,7 +395,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.2.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.3.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

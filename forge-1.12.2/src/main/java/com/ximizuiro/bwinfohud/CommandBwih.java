@@ -96,18 +96,22 @@ public class CommandBwih extends CommandBase {
             }
             List<CombatEvent> events = tracker.lastDeathEvents();
             if (events == null || events.isEmpty()) {
-                CombatReport.sessionSummary(sender, tracker.totals());
+                CombatReport.sessionSummary(sender, tracker.totals(),
+                        cfg.combatLog && cfg.globalDamageMode);
                 return;
             }
             Map<String, CombatStats.Totals> totals = tracker.lastDeathTotals();
             CombatReport.timeline(sender, events, tracker.lastDeathTime(), tracker.lastDeathWindowSeconds(),
                     tracker.lastDeathHits(), tracker.lastDeathDamage(),
-                    totals == null ? tracker.totals() : totals);
+                    totals == null ? tracker.totals() : totals, tracker.lastDeathGlobalMode());
             return;
         }
         if ("combat".equalsIgnoreCase(args[0])) {
             boolean on = args.length < 2 || !"off".equalsIgnoreCase(args[1]);
             cfg.combatLog = on;
+            if (!on) {
+                cfg.globalDamageMode = false;
+            }
             cfg.save();
             DamageTracker.syncRegistration();
             reply(sender, tr(on ? "bwinfohud.combat.toggle.on" : "bwinfohud.combat.toggle.off"));
