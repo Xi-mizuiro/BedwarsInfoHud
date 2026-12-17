@@ -20,7 +20,7 @@ public class HudRenderer {
 
     public static final int LINE_HEIGHT = 10;
     public static final int PADDING = 3;
-    public static final int EDGE_MARGIN = 4;
+    public static final int EDGE_MARGIN = 0;
 
     private static final String ENTRY_GAP = "   ";
     private static final int SLIDE_PX = 4;
@@ -125,7 +125,7 @@ public class HudRenderer {
     }
 
     /**
-     * Keeps a box fully on screen with a small edge margin. When a left/top
+     * Keeps a box fully on screen (zero margin, so it may sit flush against an edge). When a left/top
      * anchored HUD grows toward the right/bottom edge, it shifts just enough
      * to stay visible instead of being clipped outside the window.
      */

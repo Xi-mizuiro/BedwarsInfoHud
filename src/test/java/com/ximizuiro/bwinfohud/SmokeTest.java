@@ -125,24 +125,24 @@ public class SmokeTest {
         failures += check("default horizontal anchor id", 5, HudConfig.ANCHOR_DEFAULT_HORIZONTAL);
         failures += check("default horizontal x", 332, HudConfig.DEFAULT_HORIZONTAL_OFFSET_X);
         failures += check("default horizontal y", 352, HudConfig.DEFAULT_HORIZONTAL_OFFSET_Y);
-        failures += check("default vertical narrow stays on screen", 586,
+        failures += check("default vertical narrow stays on screen", 590,
                 HudRenderer.clampToViewport(HudRenderer.anchorX(HudConfig.ANCHOR_DEFAULT_VERTICAL,
                         640, 50, 0, HudConfig.DEFAULT_VERTICAL_OFFSET_X), 50, 640));
-        failures += check("default vertical wide stays on screen", 536,
+        failures += check("default vertical wide stays on screen", 540,
                 HudRenderer.clampToViewport(HudRenderer.anchorX(HudConfig.ANCHOR_DEFAULT_VERTICAL,
                         640, 100, 0, HudConfig.DEFAULT_VERTICAL_OFFSET_X), 100, 640));
-        failures += check("default vertical right edge pinned", 636,
+        failures += check("default vertical right edge pinned", 640,
                 HudRenderer.clampToViewport(HudRenderer.anchorX(HudConfig.ANCHOR_DEFAULT_VERTICAL,
                         640, 100, 0, HudConfig.DEFAULT_VERTICAL_OFFSET_X), 100, 640) + 100);
-        failures += check("viewport keeps left edge margin", 4,
+        failures += check("viewport allows flush left", 0,
                 HudRenderer.clampToViewport(0, 50, 640));
-        failures += check("viewport keeps top edge margin", 4,
+        failures += check("viewport allows flush top", 0,
                 HudRenderer.clampToViewport(0, 40, 400));
         failures += check("viewport leaves inner box alone", 300,
                 HudRenderer.clampToViewport(300, 100, 640));
-        failures += check("viewport bottom edge", 356,
+        failures += check("viewport flush bottom", 360,
                 HudRenderer.clampToViewport(380, 40, 400));
-        failures += check("viewport handles oversized box", 4,
+        failures += check("viewport oversized box starts flush", 0,
                 HudRenderer.clampToViewport(100, 700, 640));
         failures += check("nearest corner top left", 0,
                 HudRenderer.nearestCornerAnchor(100, 50, 80, 30, 640, 400));
