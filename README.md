@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.6) &nbsp;·&nbsp;
+[**下载 v2.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.7) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -117,7 +117,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```text
 [战斗复盘] 最后 10 秒: 4 次受击，共 17.0 伤害
-本命概览: 8.5s · 受击4次 · 总伤17.0 · 最高5.0 · 每秒2.0
+本命概览: 存活8.50s · 受击4次 · 总伤17.0 · 最高5.0 · 平均每秒2.0
 逐刀:
 -8.4s Steve -3.5 (20.0→16.5)
 -7.9s Steve -4.0 (16.5→12.5)
@@ -131,7 +131,7 @@ Alex 21.0(19%)
 输入 /bwih log 查看逐刀明细
 ```
 
-- `本命概览` 显示统计范围内从第一次受击到死亡的持续时间、受击次数、总伤害、最高单次伤害与平均每秒承伤。
+- `本命概览` 显示统计范围内从第一次受击到死亡的存活时间（保留 2 位小数）、受击次数、总伤害、最高单次伤害与平均每秒承伤。
 - **详细模式（默认）**：逐刀部分与 `/bwih log` 时间线一致，每刀一行，显示相对时间、攻击者、伤害与受击前后的总血量；最多显示最近 12 刀，更早的记录会提示见 CSV。
 - **紧凑模式**：按攻击者/来源合并伤害序列，同一目标连续命中写在一行并用箭头连接；换目标换行，过长时在刀与刀之间自动折行。
 - 两种样式都会给统计窗口内 **最长的一次连续近战连击**（至少 2 刀）中的每一刀伤害加下划线。
@@ -257,8 +257,8 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.6/BedwarsInfoHud-1.8.9-2.2.6.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.6/BedwarsInfoHud-1.12.2-2.2.6.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.7/BedwarsInfoHud-1.8.9-2.2.7.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.7/BedwarsInfoHud-1.12.2-2.2.7.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -280,7 +280,8 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 设置界面支持：
 
-- 拖拽预览移动位置；拖过之后锚点按钮显示「自定义」，再点一下进入六档循环：左上 → 右上 → 左下 → 右下 → 默认[竖排] → 默认[横版]
+- 拖拽预览移动位置；拖拽时会自动吸附到最近的屏幕角落（右侧右对齐、底部底对齐），之后文字变长或行数增加只会向屏幕内侧扩展，不会穿出屏幕；拖过之后锚点按钮显示「自定义」，再点一下进入六档循环：左上 → 右上 → 左下 → 右下 → 默认[竖排] → 默认[横版]
+- HUD 始终限制在屏幕可见区域内，靠近右侧或底部时内容变长或变高会自动向内收，不会超出屏幕
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
@@ -413,7 +414,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.6.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.7.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -421,7 +422,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.6.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.7.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

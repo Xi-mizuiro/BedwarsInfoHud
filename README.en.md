@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.6) &nbsp;·&nbsp;
+[**Download v2.2.7**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.7) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -117,7 +117,7 @@ The default style is Detailed (switch to Compact from the settings screen):
 
 ```text
 [Combat] Last 10 s: 4 hits for 17.0 damage
-Life: 8.5s · 4 hits · 17.0 dmg · max 5.0 · 2.0 DPS
+Life: alive 8.50s · 4 hits · 17.0 dmg · max 5.0 · avg 2.0/s
 Hits:
 -8.4s Steve -3.5 (20.0→16.5)
 -7.9s Steve -4.0 (16.5→12.5)
@@ -131,7 +131,7 @@ Damage types: Melee 50.0(46%) · Arrow 18.0(17%) · Fall 12.0(11%)
 Type /bwih log for the hit-by-hit timeline
 ```
 
-- The `Life overview` line shows the duration from the first hit to death, hit count, total damage, highest single hit and average damage per second within the selected scope.
+- The `Life overview` line shows the alive duration from the first hit to death (two decimal places), hit count, total damage, highest single hit and average damage per second within the selected scope.
 - **Detailed (default)**: the hit section matches the `/bwih log` timeline — one line per hit with relative time, attacker, damage and health before → after; up to the latest 12 hits, with a hint to check the CSV for earlier records.
 - **Compact**: groups damage by attacker/source into arrow sequences; consecutive hits from the same target stay on one line, and long lines wrap between hits.
 - Both styles underline every hit in the **longest uninterrupted melee combo** (at least 2 hits) inside the summary window.
@@ -257,8 +257,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.6/BedwarsInfoHud-1.8.9-2.2.6.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.6/BedwarsInfoHud-1.12.2-2.2.6.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.7/BedwarsInfoHud-1.8.9-2.2.7.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.7.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.7/BedwarsInfoHud-1.12.2-2.2.7.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -280,7 +280,8 @@ You can also select **Bedwars Info HUD** in Forge's **Mods** list and click **Co
 
 The settings screen supports:
 
-- Drag the preview to move the HUD. After dragging, the anchor button shows **Custom**; click it again to cycle through six presets: Top Left → Top Right → Bottom Left → Bottom Right → Default [Vertical] → Default [Horizontal].
+- Drag the preview to move the HUD. While dragging, the HUD snaps to the nearest screen corner (right-aligned on the right, bottom-aligned at the bottom), so longer labels or extra rows always expand inward and never leave the screen. After dragging, the anchor button shows **Custom**; click it again to cycle through six presets: Top Left → Top Right → Bottom Left → Bottom Right → Default [Vertical] → Default [Horizontal].
+- The HUD is always clamped inside the visible screen area; near the right or bottom edge it shifts inward when its content grows wider or taller instead of being clipped.
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
@@ -413,7 +414,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.6.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.7.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -421,7 +422,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.6.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.7.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

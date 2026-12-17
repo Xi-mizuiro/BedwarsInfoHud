@@ -20,6 +20,7 @@ public class HudRenderer {
 
     public static final int LINE_HEIGHT = 10;
     public static final int PADDING = 3;
+    public static final int EDGE_MARGIN = 4;
 
     private static final String ENTRY_GAP = "   ";
     private static final int SLIDE_PX = 4;
@@ -94,8 +95,12 @@ public class HudRenderer {
         int width = Math.round((textWidth + pad * 2) * scale);
         int height = Math.round((lineCount * LINE_HEIGHT + pad * 2) * scale);
 
-        int x = anchorX(cfg.anchor, resolution.getScaledWidth(), width, 0, cfg.offsetX);
-        int y = anchorY(cfg.anchor, resolution.getScaledHeight(), height, 0, cfg.offsetY);
+        int screenWidth = resolution.getScaledWidth();
+        int screenHeight = resolution.getScaledHeight();
+        int x = clampToViewport(anchorX(cfg.anchor, screenWidth, width, 0, cfg.offsetX),
+                width, screenWidth);
+        int y = clampToViewport(anchorY(cfg.anchor, screenHeight, height, 0, cfg.offsetY),
+                height, screenHeight);
         return new int[]{x, y, width, height, pad};
     }
 
@@ -117,6 +122,34 @@ public class HudRenderer {
     /** 0/1/4 = top, 2/3 = bottom. */
     public static int anchorY(int anchor, int screenHeight, int height, int pad, int offsetY) {
         return isBottom(anchor) ? screenHeight - height - pad - offsetY : offsetY + pad;
+    }
+
+    /**
+     * Keeps a box fully on screen with a small edge margin. When a left/top
+     * anchored HUD grows toward the right/bottom edge, it shifts just enough
+     * to stay visible instead of being clipped outside the window.
+     */
+    public static int clampToViewport(int pos, int size, int viewport) {
+        int min = EDGE_MARGIN;
+        int max = viewport - size - EDGE_MARGIN;
+        if (max < min) {
+            return min;
+        }
+        return pos < min ? min : (pos > max ? max : pos);
+    }
+
+    /**
+     * Picks the nearest corner anchor for a freely dragged box, so future
+     * width/height changes grow inward from the nearest screen edges.
+     */
+    public static int nearestCornerAnchor(int x, int y, int width, int height,
+                                          int screenWidth, int screenHeight) {
+        boolean right = x + width / 2 >= screenWidth / 2;
+        boolean bottom = y + height / 2 >= screenHeight / 2;
+        if (bottom) {
+            return right ? HudConfig.ANCHOR_BOTTOM_RIGHT : HudConfig.ANCHOR_BOTTOM_LEFT;
+        }
+        return right ? HudConfig.ANCHOR_TOP_RIGHT : HudConfig.ANCHOR_TOP_LEFT;
     }
 
     public static int measureWidth(FontRenderer fontRenderer, List<HudText.Entry> entries, boolean vertical) {

@@ -125,6 +125,33 @@ public class SmokeTest {
         failures += check("default horizontal anchor id", 5, HudConfig.ANCHOR_DEFAULT_HORIZONTAL);
         failures += check("default horizontal x", 332, HudConfig.DEFAULT_HORIZONTAL_OFFSET_X);
         failures += check("default horizontal y", 352, HudConfig.DEFAULT_HORIZONTAL_OFFSET_Y);
+        failures += check("default vertical narrow stays on screen", 586,
+                HudRenderer.clampToViewport(HudRenderer.anchorX(HudConfig.ANCHOR_DEFAULT_VERTICAL,
+                        640, 50, 0, HudConfig.DEFAULT_VERTICAL_OFFSET_X), 50, 640));
+        failures += check("default vertical wide stays on screen", 536,
+                HudRenderer.clampToViewport(HudRenderer.anchorX(HudConfig.ANCHOR_DEFAULT_VERTICAL,
+                        640, 100, 0, HudConfig.DEFAULT_VERTICAL_OFFSET_X), 100, 640));
+        failures += check("default vertical right edge pinned", 636,
+                HudRenderer.clampToViewport(HudRenderer.anchorX(HudConfig.ANCHOR_DEFAULT_VERTICAL,
+                        640, 100, 0, HudConfig.DEFAULT_VERTICAL_OFFSET_X), 100, 640) + 100);
+        failures += check("viewport keeps left edge margin", 4,
+                HudRenderer.clampToViewport(0, 50, 640));
+        failures += check("viewport keeps top edge margin", 4,
+                HudRenderer.clampToViewport(0, 40, 400));
+        failures += check("viewport leaves inner box alone", 300,
+                HudRenderer.clampToViewport(300, 100, 640));
+        failures += check("viewport bottom edge", 356,
+                HudRenderer.clampToViewport(380, 40, 400));
+        failures += check("viewport handles oversized box", 4,
+                HudRenderer.clampToViewport(100, 700, 640));
+        failures += check("nearest corner top left", 0,
+                HudRenderer.nearestCornerAnchor(100, 50, 80, 30, 640, 400));
+        failures += check("nearest corner top right", 1,
+                HudRenderer.nearestCornerAnchor(500, 50, 80, 30, 640, 400));
+        failures += check("nearest corner bottom left", 2,
+                HudRenderer.nearestCornerAnchor(100, 300, 80, 30, 640, 400));
+        failures += check("nearest corner bottom right", 3,
+                HudRenderer.nearestCornerAnchor(500, 300, 80, 30, 640, 400));
         return failures;
     }
 
@@ -258,9 +285,9 @@ public class SmokeTest {
             return 0;
         }
         try {
-            String out = String.format(Locale.ROOT, pattern, "8.5", Integer.valueOf(4),
+            String out = String.format(Locale.ROOT, pattern, "8.50", Integer.valueOf(4),
                     "17.0", "5.0", "2.0");
-            return out.contains("8.5") && out.contains("17.0") && out.contains("2.0")
+            return out.contains("8.50") && out.contains("17.0") && out.contains("2.0")
                     && !out.contains("%") ? 1 : 0;
         } catch (RuntimeException e) {
             return 0;

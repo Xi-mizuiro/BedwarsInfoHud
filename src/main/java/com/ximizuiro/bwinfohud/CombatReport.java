@@ -131,7 +131,7 @@ public final class CombatReport {
             return null;
         }
         return tr(globalLife ? "bwinfohud.combat.overview.life" : "bwinfohud.combat.overview.window",
-                format(overview.durationMs / 1000.0F), Integer.valueOf(overview.hits),
+                formatDuration(overview.durationMs / 1000.0F), Integer.valueOf(overview.hits),
                 format(overview.damage), format(overview.maxHit), format(overview.dps));
     }
 
@@ -953,6 +953,10 @@ public final class CombatReport {
 
     private static String format(float value) {
         return String.format(Locale.ROOT, "%.1f", value);
+    }
+
+    private static String formatDuration(float seconds) {
+        return String.format(Locale.ROOT, "%.2f", seconds);
     }
 
     /** "-2.8" / "+0.0" relative seconds for the timeline. */

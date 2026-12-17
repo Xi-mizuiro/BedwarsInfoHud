@@ -559,17 +559,24 @@ public class GuiHudSettings extends GuiScreen {
         }
         if (dragging) {
             ScaledResolution resolution = new ScaledResolution(mc);
-            int newX = mouseX - dragOffsetX;
-            int newY = mouseY - dragOffsetY;
-
+            int screenWidth = resolution.getScaledWidth();
+            int screenHeight = resolution.getScaledHeight();
             // previewX / dragBoxWidth now describe the padded box, so no pad term.
+            int newX = HudRenderer.clampToViewport(mouseX - dragOffsetX, dragBoxWidth, screenWidth);
+            int newY = HudRenderer.clampToViewport(mouseY - dragOffsetY, dragBoxHeight, screenHeight);
+
+            // Pin the HUD to the nearest corner while dragging, so a longer
+            // label or an extra row always expands inward instead of leaving
+            // the screen.
+            cfg.anchor = HudRenderer.nearestCornerAnchor(newX, newY, dragBoxWidth, dragBoxHeight,
+                    screenWidth, screenHeight);
             if (HudRenderer.isRight(cfg.anchor)) {
-                cfg.offsetX = resolution.getScaledWidth() - newX - dragBoxWidth;
+                cfg.offsetX = screenWidth - newX - dragBoxWidth;
             } else {
                 cfg.offsetX = newX;
             }
             if (HudRenderer.isBottom(cfg.anchor)) {
-                cfg.offsetY = resolution.getScaledHeight() - newY - dragBoxHeight;
+                cfg.offsetY = screenHeight - newY - dragBoxHeight;
             } else {
                 cfg.offsetY = newY;
             }
