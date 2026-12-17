@@ -36,7 +36,9 @@ public final class DamageTracker {
 
     private static final int RECENT_CAPACITY = 512;
     private static final int SUMMARY_DELAY_TICKS = 20;
+    private static final int HEAL_DEATH_CONFIRM_TICKS = SUMMARY_DELAY_TICKS;
     private static final int MATCH_SUMMARY_DELAY_TICKS = 5;
+    private static final long VICTORY_CHAT_WINDOW_MS = 3000L;
     private static final long RESPAWN_GRACE_MS = 15000L;
     private static final long MISSED_DEATH_DAMAGE_GRACE_MS = 10000L;
     private static final double TELEPORT_DEATH_DISTANCE_SQ = 16.0D * 16.0D;
@@ -80,6 +82,11 @@ public final class DamageTracker {
     private int deathTick;
     private long deathTime;
     private boolean summaryPending;
+    private long lastVictoryChatMs;
+    private boolean pendingHealDeath;
+    private int pendingHealTick;
+    private long pendingHealTime;
+    private float pendingHealHealthBefore;
 
     private volatile boolean matchEndRequested;
     private volatile boolean matchEndPending;
@@ -174,11 +181,25 @@ public final class DamageTracker {
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent event) {
         HudConfig cfg = BedwarsInfoHud.config;
-        if (cfg == null || !cfg.combatLog || cfg.globalDamageMode || event == null || event.message == null) {
+        if (cfg == null || !cfg.combatLog || event == null || event.message == null) {
             return;
         }
         String plain = UpgradeParser.stripColor(event.message.getUnformattedText()).trim();
-        if (plain.isEmpty() || UpgradeParser.isPlayerChat(plain)) {
+        if (plain.isEmpty()) {
+            return;
+        }
+        if (cfg.globalDamageMode) {
+            String username = Minecraft.getMinecraft().getSession() == null
+                    ? null : Minecraft.getMinecraft().getSession().getUsername();
+            if (UpgradeParser.isVictoryMessage(plain, username)) {
+                lastVictoryChatMs = System.currentTimeMillis();
+                if (pendingHealDeath) {
+                    resetLifeWithoutDeath();
+                }
+            }
+            return;
+        }
+        if (UpgradeParser.isPlayerChat(plain)) {
             return;
         }
         if (UpgradeParser.isRoundStart(plain)) {
@@ -367,6 +388,23 @@ public final class DamageTracker {
             lastPlayer = player;
         }
 
+        if (global && pendingHealDeath) {
+            boolean hardDeath = health <= 0.0F || mc.currentScreen instanceof GuiGameOver
+                    || (player.isSpectator() && !wasSpectator)
+                    || (lastPlayer != null && lastPlayer != player);
+            if (hasRecentVictory(now) && !hardDeath) {
+                resetLifeWithoutDeath();
+            } else if (hardDeath) {
+                confirmPendingHealDeath(mc, cfg);
+            } else if (health + absorption < lastHealth + lastAbsorption - 0.001F) {
+                // New damage while the full heal is still unconfirmed means the
+                // player is alive again; treat that heal as a silent new-life reset.
+                resetLifeWithoutDeath();
+            } else if (tick - pendingHealTick >= HEAL_DEATH_CONFIRM_TICKS) {
+                confirmPendingHealDeath(mc, cfg);
+            }
+        }
+
         float previousHealth = lastHealth;
         float previousAbsorption = lastAbsorption;
         float delta = (lastHealth + lastAbsorption) - (health + absorption);
@@ -442,8 +480,22 @@ public final class DamageTracker {
         // after taking damage is a respawn even without a far teleport.
         boolean respawnHeal = isRespawnHeal(previousHealth, health, player.getMaxHealth());
         boolean teleportDeath = isTeleportRespawn(player, previousHealth, health, now);
-        if (!healthDeath && !screenDeath && !spectatorDeath && !playerReplaced
-                && !respawnHeal && !teleportDeath) {
+        boolean strongDeath = healthDeath || screenDeath || spectatorDeath || playerReplaced;
+        if (!strongDeath && (respawnHeal || teleportDeath) && hasRecentVictory(now)) {
+            // Winning also restores full health / sends the player back; it is not a death.
+            resetLifeWithoutDeath();
+            return;
+        }
+        if (!strongDeath && respawnHeal) {
+            // A low-health jump straight to full can be either death or a post-match
+            // victory heal. Wait briefly for a victory chat before calling it death.
+            pendingHealDeath = true;
+            pendingHealTick = tick;
+            pendingHealTime = now;
+            pendingHealHealthBefore = previousHealth + previousAbsorption;
+            return;
+        }
+        if (!strongDeath && !teleportDeath) {
             return;
         }
         // Some PvP servers cancel the death screen and immediately restore full
@@ -456,6 +508,40 @@ public final class DamageTracker {
         summaryPending = true;
         lastDeathSessionMs = now;
         captureDeath(mc, cfg, now);
+    }
+
+    private boolean hasRecentVictory(long now) {
+        return lastVictoryChatMs > 0L && now >= lastVictoryChatMs
+                && now - lastVictoryChatMs <= VICTORY_CHAT_WINDOW_MS;
+    }
+
+    /** Silent reset after a win: clears the life without printing a death summary. */
+    private void resetLifeWithoutDeath() {
+        pendingHealDeath = false;
+        pendingHealTick = 0;
+        pendingHealTime = 0L;
+        pendingHealHealthBefore = 0.0F;
+        lastVictoryChatMs = 0L;
+        dead = false;
+        beginNewLife();
+    }
+
+    private void confirmPendingHealDeath(Minecraft mc, HudConfig cfg) {
+        int originTick = pendingHealTick;
+        long originTime = pendingHealTime;
+        float healthBefore = pendingHealHealthBefore;
+        pendingHealDeath = false;
+        pendingHealTick = 0;
+        pendingHealTime = 0L;
+        pendingHealHealthBefore = 0.0F;
+        lastVictoryChatMs = 0L;
+        recordMissingLethalHit(originTime, healthBefore);
+        dead = true;
+        deathTime = originTime;
+        deathTick = originTick;
+        summaryPending = true;
+        lastDeathSessionMs = originTime;
+        captureDeath(mc, cfg, originTime);
     }
 
     /**
@@ -722,15 +808,27 @@ public final class DamageTracker {
             boolean firstWorld = !hasWorld;
             hasWorld = true;
             worldKey = key;
-            if (!firstWorld && !dead && CombatStats.totalDamage(totals) > 0.0F) {
+            if (pendingHealDeath) {
+                if (hasRecentVictory(now)) {
+                    resetLifeWithoutDeath();
+                } else {
+                    confirmPendingHealDeath(mc, cfg);
+                }
+                resetGlobalLifeState();
+            } else if (!firstWorld && !dead && CombatStats.totalDamage(totals) > 0.0F) {
                 // Global mode: changing world (arena -> lobby / next arena)
-                // ends the current life even if the server skipped health 0.
-                dead = true;
-                deathTime = now;
-                deathTick = tick;
-                summaryPending = true;
-                lastDeathSessionMs = now;
-                captureDeath(mc, cfg, now);
+                // ends the current life even if the server skipped health 0,
+                // unless the player just won the round.
+                if (hasRecentVictory(now)) {
+                    resetGlobalLifeState();
+                } else {
+                    dead = true;
+                    deathTime = now;
+                    deathTick = tick;
+                    summaryPending = true;
+                    lastDeathSessionMs = now;
+                    captureDeath(mc, cfg, now);
+                }
             } else {
                 resetGlobalLifeState();
             }
@@ -798,6 +896,11 @@ public final class DamageTracker {
         }
         lastDamageMs = 0L;
         maxFallDistance = 0.0F;
+        pendingHealDeath = false;
+        pendingHealTick = 0;
+        pendingHealTime = 0L;
+        pendingHealHealthBefore = 0.0F;
+        lastVictoryChatMs = 0L;
     }
 
     /**
@@ -821,6 +924,11 @@ public final class DamageTracker {
         lastHealth = 0.0F;
         lastAbsorption = 0.0F;
         lastDamageMs = 0L;
+        lastVictoryChatMs = 0L;
+        pendingHealDeath = false;
+        pendingHealTick = 0;
+        pendingHealTime = 0L;
+        pendingHealHealthBefore = 0.0F;
         matchActive = false;
         matchEndRequested = false;
         matchEndPending = false;
@@ -867,6 +975,11 @@ public final class DamageTracker {
         lastHealth = 0.0F;
         lastAbsorption = 0.0F;
         lastDamageMs = 0L;
+        lastVictoryChatMs = 0L;
+        pendingHealDeath = false;
+        pendingHealTick = 0;
+        pendingHealTime = 0L;
+        pendingHealHealthBefore = 0.0F;
         debugHealth = 20.0F;
         matchActive = false;
         matchEndRequested = false;

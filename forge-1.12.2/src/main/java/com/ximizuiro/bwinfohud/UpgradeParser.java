@@ -81,6 +81,23 @@ public final class UpgradeParser {
             "^(?:胜利|失败|获胜|落败|战败|败北|赢|输了|赢了|win|lose|won|lost|victory|defeat|winner|winners)"
                     + "[\\s!！。.,，~\\-]*$",
             Pattern.CASE_INSENSITIVE);
+    private static final Pattern VICTORY_WORDS = Pattern.compile(
+            "获胜|胜利|赢了|赢得|胜出|夺冠|赢家|获胜者|吃鸡|"
+                    + "victory|victorious|winner|champions?|\\bwin\\b|\\bwins\\b|\\bwon\\b|\\bwinning\\b",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern DEFEAT_WORDS = Pattern.compile(
+            "失败|输了|输掉|落败|战败|败北|平局|"
+                    + "defeat|\\blose\\b|\\bloses\\b|\\blost\\b|\\bdraw\\b",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern SELF_VICTORY = Pattern.compile(
+            "你(?:赢了|获胜|胜利|赢得|胜出|夺冠)|你们(?:赢了|获胜|取得胜利)|"
+                    + "you (?:win|won)|your team (?:wins|won|is victorious)|you are (?:the )?winner|"
+                    + "^(?:胜利|获胜|赢了|win|wins|won|victory|winner)[\\s!！。.,，~\\-]*$",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern GAME_VICTORY = Pattern.compile(
+            "(?:游戏|对局|比赛|本局|本场|回合)[^!！。\\n]{0,8}(?:胜利|获胜|赢了)|"
+                    + "(?:胜利|获胜|赢了)[^!！。\\n]{0,6}(?:游戏|对局|比赛|本局|本场|回合)",
+            Pattern.CASE_INSENSITIVE);
     // Vanilla "<name> msg" plus rank-formatted "name > msg" used by Chinese servers.
     // Server system lines use ">>" and must not be mistaken for player chat.
     private static final Pattern PLAYER_CHAT = Pattern.compile("^<[^>]+>\\s*|\\s>(?!>)\\s");
@@ -146,6 +163,29 @@ public final class UpgradeParser {
             return false;
         }
         return MATCH_END_WEAK.matcher(clean).find();
+    }
+
+    /** True only for an explicit victory line (never a kill/death or loss line). */
+    public static boolean isVictoryMessage(String plain, String playerName) {
+        if (plain == null) {
+            return false;
+        }
+        String clean = stripColor(plain).trim();
+        if (clean.isEmpty() || isPlayerChat(clean)) {
+            return false;
+        }
+        if (DEFEAT_WORDS.matcher(clean).find() || !VICTORY_WORDS.matcher(clean).find()) {
+            return false;
+        }
+        if (playerName != null && !playerName.isEmpty()) {
+            Pattern ownName = Pattern.compile(
+                    "(?<![A-Za-z0-9_])" + Pattern.quote(playerName) + "(?![A-Za-z0-9_])",
+                    Pattern.CASE_INSENSITIVE);
+            if (ownName.matcher(clean).find()) {
+                return true;
+            }
+        }
+        return SELF_VICTORY.matcher(clean).find() || GAME_VICTORY.matcher(clean).find();
     }
 
     public static boolean isUpgradeMessage(String plain) {

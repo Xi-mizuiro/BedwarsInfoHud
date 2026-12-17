@@ -466,6 +466,22 @@ public class SmokeTest {
                 UpgradeParser.isMatchEnd("获胜条件：摧毁所有敌人的床") ? 1 : 0);
         failures += check("match end ignores countdown hint", 0,
                 UpgradeParser.isMatchEnd("游戏将在 5 秒后结束") ? 1 : 0);
+        failures += check("victory own name", 1,
+                UpgradeParser.isVictoryMessage("XXXi 获胜了", "XXXi") ? 1 : 0);
+        failures += check("victory own name English", 1,
+                UpgradeParser.isVictoryMessage("XXXi wins the duel!", "XXXi") ? 1 : 0);
+        failures += check("victory self phrase", 1,
+                UpgradeParser.isVictoryMessage("你赢了！", "XXXi") ? 1 : 0);
+        failures += check("victory game phrase", 1,
+                UpgradeParser.isVictoryMessage("游戏胜利", "XXXi") ? 1 : 0);
+        failures += check("victory ignores other player", 0,
+                UpgradeParser.isVictoryMessage("AYEAR 获胜了", "XXXi") ? 1 : 0);
+        failures += check("victory ignores death message", 0,
+                UpgradeParser.isVictoryMessage("Reboting 击杀了 XXXi", "XXXi") ? 1 : 0);
+        failures += check("victory ignores loss", 0,
+                UpgradeParser.isVictoryMessage("XXXi 输了", "XXXi") ? 1 : 0);
+        failures += check("victory ignores player chat", 0,
+                UpgradeParser.isVictoryMessage("<Steve> 我们赢了", "XXXi") ? 1 : 0);
         failures += check("roman 10", 10, UpgradeParser.toLevel("X"));
         failures += check("chinese 12", 12, UpgradeParser.toLevel("十二"));
         failures += check("unicode roman", 3,
