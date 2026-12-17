@@ -103,7 +103,8 @@ public class CommandBwih extends CommandBase {
             Map<String, CombatStats.Totals> totals = tracker.lastDeathTotals();
             CombatReport.timeline(sender, events, tracker.lastDeathTime(), tracker.lastDeathWindowSeconds(),
                     tracker.lastDeathHits(), tracker.lastDeathDamage(),
-                    totals == null ? tracker.totals() : totals, tracker.lastDeathGlobalMode());
+                    totals == null ? tracker.totals() : totals, tracker.lastDeathGlobalMode(),
+                    tracker.lastDeathEndHealth());
             return;
         }
         if ("combat".equalsIgnoreCase(args[0])) {

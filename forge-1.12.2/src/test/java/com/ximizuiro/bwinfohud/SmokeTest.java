@@ -484,6 +484,12 @@ public class SmokeTest {
                 UpgradeParser.isVictoryMessage("XXXi 输了", "XXXi") ? 1 : 0);
         failures += check("victory ignores player chat", 0,
                 UpgradeParser.isVictoryMessage("<Steve> 我们赢了", "XXXi") ? 1 : 0);
+        failures += check("victory winner label own", 1,
+                UpgradeParser.isVictoryMessage("胜者 XXXi", "XXXi") ? 1 : 0);
+        failures += check("victory winner label other", 0,
+                UpgradeParser.isVictoryMessage("胜者 Zylowh", "XXXi") ? 1 : 0);
+        failures += check("victory ignores loser label", 0,
+                UpgradeParser.isVictoryMessage("败者 XXXi", "XXXi") ? 1 : 0);
         failures += check("roman 10", 10, UpgradeParser.toLevel("X"));
         failures += check("chinese 12", 12, UpgradeParser.toLevel("十二"));
         failures += check("unicode roman", 3,
@@ -595,6 +601,13 @@ public class SmokeTest {
         }
         List<String> wrapped = CombatReport.hitLines(many, 0L, 20000L, null, null);
         failures += check("hit list wraps long group", 1, wrapped.size() > 1 ? 1 : 0);
+        List<String> compactEnd = CombatReport.hitLines(listEvents, 0L, 4000L, listCombo, null, 8.3F);
+        failures += check("compact end marker appended", damageLines.size() + 1, compactEnd.size());
+        List<String> detailed = CombatReport.detailedHitLines(listEvents, 0L, 4000L, 4000L, listCombo, null);
+        List<String> detailedEnd = CombatReport.detailedHitLines(listEvents, 0L, 4000L, 4000L, listCombo, null, 8.3F);
+        failures += check("detailed end marker appended", detailed.size() + 1, detailedEnd.size());
+        failures += check("observed lethal adds no end marker", detailed.size(),
+                CombatReport.detailedHitLines(listEvents, 0L, 4000L, 4000L, listCombo, null, -1.0F).size());
         List<String> detailMany = CombatReport.detailedHitLines(many, 0L, 20000L, 20000L, null, null);
         failures += check("detail caps recent hits", 13, detailMany.size());
 

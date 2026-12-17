@@ -82,11 +82,11 @@ public final class UpgradeParser {
                     + "[\\s!！。.,，~\\-]*$",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern VICTORY_WORDS = Pattern.compile(
-            "获胜|胜利|赢了|赢得|胜出|夺冠|赢家|获胜者|吃鸡|"
+            "胜者|获胜|胜利|赢了|赢得|胜出|夺冠|赢家|获胜者|吃鸡|"
                     + "victory|victorious|winner|champions?|\\bwin\\b|\\bwins\\b|\\bwon\\b|\\bwinning\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern DEFEAT_WORDS = Pattern.compile(
-            "失败|输了|输掉|落败|战败|败北|平局|"
+            "败者|失败|输了|输掉|落败|战败|败北|平局|"
                     + "defeat|\\blose\\b|\\bloses\\b|\\blost\\b|\\bdraw\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern SELF_VICTORY = Pattern.compile(

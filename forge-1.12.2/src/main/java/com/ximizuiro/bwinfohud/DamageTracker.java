@@ -58,6 +58,8 @@ public final class DamageTracker {
     private float lastDeathDamage;
     private boolean lastDeathSimulated;
     private boolean lastDeathGlobal;
+    /** Remaining effective health when the lethal drop was never sampled; -1 when observed. */
+    private float lastDeathEndHealth = -1.0F;
 
     private CombatLog log;
     private int worldKey;
@@ -500,14 +502,14 @@ public final class DamageTracker {
         }
         // Some PvP servers cancel the death screen and immediately restore full
         // health in the same tick as the lethal blow, so the client never samples
-        // the final health drop. Close the timeline at 0 HP before capturing.
-        recordMissingLethalHit(now, previousHealth + previousAbsorption);
+        // the final health drop. Do not invent a final hit: report the last known
+        // health as an explicit "xx -> end" marker instead.
         dead = true;
         deathTime = now;
         deathTick = tick;
         summaryPending = true;
         lastDeathSessionMs = now;
-        captureDeath(mc, cfg, now);
+        captureDeath(mc, cfg, now, false, unconfirmedEndHealth(previousHealth + previousAbsorption));
     }
 
     private boolean hasRecentVictory(long now) {
@@ -535,42 +537,29 @@ public final class DamageTracker {
         pendingHealTime = 0L;
         pendingHealHealthBefore = 0.0F;
         lastVictoryChatMs = 0L;
-        recordMissingLethalHit(originTime, healthBefore);
         dead = true;
         deathTime = originTime;
         deathTick = originTick;
         summaryPending = true;
         lastDeathSessionMs = originTime;
-        captureDeath(mc, cfg, originTime);
+        captureDeath(mc, cfg, originTime, false, unconfirmedEndHealth(healthBefore));
     }
 
     /**
-     * If death was detected without the sampled health ever reaching 0 (the
-     * server restored full health before the next tick, or discarded the lethal
-     * damage packet), append a final hit from the last known remaining health to
-     * 0. Attribution follows the latest hit when it is recent; otherwise it is
-     * reported as unknown instead of guessing.
+     * Remaining effective health to display as "xx -> end" when the lethal
+     * damage never arrived as a sampled health drop. Returns -1 when the last
+     * recorded hit already reached 0 (a real observed lethal drop) or when
+     * there is nothing left to show.
      */
-    private void recordMissingLethalHit(long now, float healthBefore) {
-        if (healthBefore <= 0.05F || recent.isEmpty()) {
-            return;
+    private float unconfirmedEndHealth(float remaining) {
+        if (remaining <= 0.05F) {
+            return -1.0F;
         }
         CombatEvent last = recent.peekLast();
-        if (last.healthAfter <= 0.01F) {
-            return;
+        if (last != null && last.healthAfter <= 0.01F) {
+            return -1.0F;
         }
-        String attacker = null;
-        CombatEvent.Source source = CombatEvent.Source.UNKNOWN;
-        String weapon = "";
-        double distance = -1.0D;
-        if (last.time > 0L && now - last.time <= 3000L) {
-            attacker = last.attacker;
-            source = last.source;
-            weapon = last.weapon;
-            distance = last.distance;
-        }
-        recordEvent(new CombatEvent(now, attacker, healthBefore, healthBefore, 0.0F,
-                distance, source, weapon));
+        return remaining;
     }
 
     private boolean isTeleportRespawn(EntityPlayerSP player, float previousHealth, float health, long now) {
@@ -744,10 +733,14 @@ public final class DamageTracker {
     }
 
     private void captureDeath(Minecraft mc, HudConfig cfg, long now) {
-        captureDeath(mc, cfg, now, false);
+        captureDeath(mc, cfg, now, false, -1.0F);
     }
 
     private void captureDeath(Minecraft mc, HudConfig cfg, long now, boolean simulated) {
+        captureDeath(mc, cfg, now, simulated, -1.0F);
+    }
+
+    private void captureDeath(Minecraft mc, HudConfig cfg, long now, boolean simulated, float endHealth) {
         boolean global = isGlobalMode(cfg);
         int seconds = cfg == null ? 10 : cfg.combatWindowSeconds;
         long since = global ? Long.MIN_VALUE : now - seconds * 1000L;
@@ -765,6 +758,7 @@ public final class DamageTracker {
         lastDeathTotals = copyTotals(totals);
         lastDeathSimulated = simulated;
         lastDeathGlobal = global;
+        lastDeathEndHealth = endHealth;
         if (isFileEnabled()) {
             log().death(now, killerName(snapshot), lastDeathDamage, lastDeathHits,
                     global ? 0 : seconds, CombatStats.totalDamage(lastDeathTotals), global);
@@ -794,7 +788,8 @@ public final class DamageTracker {
         HudConfig cfg = BedwarsInfoHud.config;
         CombatReport.deathSummary(mc, lastDeathEvents, lastDeathTime, lastDeathWindowSeconds,
                 lastDeathTotals == null ? totals : lastDeathTotals, lastDeathSimulated,
-                cfg == null ? HudConfig.SUMMARY_DETAILED : cfg.combatSummaryStyle, lastDeathGlobal);
+                cfg == null ? HudConfig.SUMMARY_DETAILED : cfg.combatSummaryStyle,
+                lastDeathGlobal, lastDeathEndHealth);
     }
 
     private void ensureSession(Minecraft mc) {
@@ -827,7 +822,7 @@ public final class DamageTracker {
                     deathTick = tick;
                     summaryPending = true;
                     lastDeathSessionMs = now;
-                    captureDeath(mc, cfg, now);
+                    captureDeath(mc, cfg, now, false, unconfirmedEndHealth(lastHealth + lastAbsorption));
                 }
             } else {
                 resetGlobalLifeState();
@@ -874,7 +869,8 @@ public final class DamageTracker {
             deathTick = tick;
             summaryPending = true;
             lastDeathSessionMs = now;
-            captureDeath(mc, BedwarsInfoHud.config, now);
+            captureDeath(mc, BedwarsInfoHud.config, now, false,
+                    unconfirmedEndHealth(lastHealth + lastAbsorption));
         }
         initialized = false;
         maxFallDistance = 0.0F;
@@ -946,6 +942,7 @@ public final class DamageTracker {
         lastDeathDamage = 0.0F;
         lastDeathSimulated = false;
         lastDeathGlobal = false;
+        lastDeathEndHealth = -1.0F;
         carriedMatchTotals = null;
         carriedMatchDueTick = 0;
     }
@@ -1032,7 +1029,8 @@ public final class DamageTracker {
     /** Captures and prints the current timeline as a death summary; writes the CSV death row too. */
     public boolean debugDeath(Minecraft mc) {
         long now = Math.max(System.currentTimeMillis(), debugLastEventTime());
-        captureDeath(mc, BedwarsInfoHud.config, now, true);
+        captureDeath(mc, BedwarsInfoHud.config, now, true,
+                unconfirmedEndHealth(debugHealth));
         if (lastDeathEvents == null || lastDeathEvents.isEmpty()) {
             return false;
         }
@@ -1113,6 +1111,10 @@ public final class DamageTracker {
 
     public boolean lastDeathGlobalMode() {
         return lastDeathGlobal;
+    }
+
+    public float lastDeathEndHealth() {
+        return lastDeathEndHealth;
     }
 
     public int lastDeathHits() {

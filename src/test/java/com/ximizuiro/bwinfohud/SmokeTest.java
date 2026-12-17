@@ -482,6 +482,12 @@ public class SmokeTest {
                 UpgradeParser.isVictoryMessage("XXXi 输了", "XXXi") ? 1 : 0);
         failures += check("victory ignores player chat", 0,
                 UpgradeParser.isVictoryMessage("<Steve> 我们赢了", "XXXi") ? 1 : 0);
+        failures += check("victory winner label own", 1,
+                UpgradeParser.isVictoryMessage("胜者 XXXi", "XXXi") ? 1 : 0);
+        failures += check("victory winner label other", 0,
+                UpgradeParser.isVictoryMessage("胜者 Zylowh", "XXXi") ? 1 : 0);
+        failures += check("victory ignores loser label", 0,
+                UpgradeParser.isVictoryMessage("败者 XXXi", "XXXi") ? 1 : 0);
         failures += check("roman 10", 10, UpgradeParser.toLevel("X"));
         failures += check("chinese 12", 12, UpgradeParser.toLevel("十二"));
         failures += check("unicode roman", 3,
