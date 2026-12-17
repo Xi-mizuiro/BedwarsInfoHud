@@ -260,9 +260,10 @@ public class SmokeTest {
             return 0;
         }
         try {
-            String out = String.format(Locale.ROOT, pattern, Float.valueOf(8.5F), Integer.valueOf(4),
-                    Float.valueOf(17.0F), Float.valueOf(5.0F), Float.valueOf(2.0F));
-            return out.contains("8.5") && out.contains("17.0") && !out.contains("%") ? 1 : 0;
+            String out = String.format(Locale.ROOT, pattern, "8.5", Integer.valueOf(4),
+                    "17.0", "5.0", "2.0");
+            return out.contains("8.5") && out.contains("17.0") && out.contains("2.0")
+                    && !out.contains("%") ? 1 : 0;
         } catch (RuntimeException e) {
             return 0;
         }

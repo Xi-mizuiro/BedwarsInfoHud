@@ -117,7 +117,7 @@ The default style is Detailed (switch to Compact from the settings screen):
 
 ```text
 [Combat] Last 10 s: 4 hits for 17.0 damage
-Life overview: lasted 8.5s · 4 hits · 17.0 dmg · max 5.0 · 2.0 DPS
+Life: 8.5s · 4 hits · 17.0 dmg · max 5.0 · 2.0 DPS
 Hits:
 -8.4s Steve -3.5 (20.0→16.5)
 -7.9s Steve -4.0 (16.5→12.5)

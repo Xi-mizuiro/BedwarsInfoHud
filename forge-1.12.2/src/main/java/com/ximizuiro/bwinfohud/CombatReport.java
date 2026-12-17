@@ -131,9 +131,8 @@ public final class CombatReport {
             return null;
         }
         return tr(globalLife ? "bwinfohud.combat.overview.life" : "bwinfohud.combat.overview.window",
-                Float.valueOf(overview.durationMs / 1000.0F), Integer.valueOf(overview.hits),
-                Float.valueOf(overview.damage), Float.valueOf(overview.maxHit),
-                Float.valueOf(overview.dps));
+                format(overview.durationMs / 1000.0F), Integer.valueOf(overview.hits),
+                format(overview.damage), format(overview.maxHit), format(overview.dps));
     }
 
     /** Match-end summary: whole-match totals, printed once when the round ends. */
