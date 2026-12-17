@@ -31,7 +31,7 @@ public class CommandBwih extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear]|combat <on|off>|debug ...]";
+        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear|<page>]|combat <on|off>|debug ...]";
     }
 
     @Override
@@ -98,6 +98,15 @@ public class CommandBwih extends CommandBase {
                 reply(sender, tr("bwinfohud.combat.log.cleared"));
                 return;
             }
+            int page = 1;
+            if (args.length >= 2) {
+                try {
+                    page = Integer.parseInt(args[1]);
+                } catch (NumberFormatException e) {
+                    reply(sender, EnumChatFormatting.RED + "/bwih log [clear|<page>]");
+                    return;
+                }
+            }
             List<CombatEvent> events = tracker.lastDeathEvents();
             if (events == null || events.isEmpty()) {
                 CombatReport.sessionSummary(sender, tracker.totals(),
@@ -108,7 +117,7 @@ public class CommandBwih extends CommandBase {
             CombatReport.timeline(sender, events, tracker.lastDeathTime(), tracker.lastDeathWindowSeconds(),
                     tracker.lastDeathHits(), tracker.lastDeathDamage(),
                     totals == null ? tracker.totals() : totals, tracker.lastDeathGlobalMode(),
-                    tracker.lastDeathEndHealth());
+                    tracker.lastDeathEndHealth(), page);
             return;
         }
         if ("combat".equalsIgnoreCase(args[0])) {

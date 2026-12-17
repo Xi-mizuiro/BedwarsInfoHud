@@ -590,6 +590,13 @@ public class SmokeTest {
         }
         List<String> wrapped = CombatReport.hitLines(many, 0L, 20000L, null, null);
         failures += check("hit list wraps long group", 1, wrapped.size() > 1 ? 1 : 0);
+        failures += check("page count empty", 1, CombatReport.pageCount(0));
+        failures += check("page count exact", 1, CombatReport.pageCount(12));
+        failures += check("page count overflow", 2, CombatReport.pageCount(13));
+        failures += check("page count many", 3, CombatReport.pageCount(26));
+        failures += check("clamp page low", 1, CombatReport.clampPage(0, 26));
+        failures += check("clamp page mid", 2, CombatReport.clampPage(2, 26));
+        failures += check("clamp page high", 3, CombatReport.clampPage(99, 26));
 
         Map<String, CombatStats.Totals> reportTotals = new HashMap<String, CombatStats.Totals>();
         CombatStats.Totals steveTotal = new CombatStats.Totals();

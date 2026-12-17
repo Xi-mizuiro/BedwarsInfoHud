@@ -34,7 +34,7 @@ public final class CombatLog implements Closeable {
     private boolean disabled;
 
     public CombatLog(File gameDirectory) {
-        this.directory = new File(gameDirectory, "config/bwinfohud/combat");
+        this.directory = CombatLogFolder.directory(gameDirectory);
     }
 
     public void hit(CombatEvent event, int combo) {

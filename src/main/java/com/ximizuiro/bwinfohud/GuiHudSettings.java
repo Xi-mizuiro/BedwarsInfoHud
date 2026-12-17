@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.util.ChatComponentText;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
@@ -17,7 +18,7 @@ import java.util.List;
  */
 public class GuiHudSettings extends GuiScreen {
 
-    private static final int PANEL_HEIGHT = 208;
+    private static final int PANEL_HEIGHT = 222;
     private static final long BUTTON_FADE_TIME_MS = 200L;
     private static final long RESET_CONFIRM_TIME_MS = 3000L;
     private static final long WINDOW_TOOLTIP_RESUME_DELAY_MS = 600L;
@@ -38,6 +39,7 @@ public class GuiHudSettings extends GuiScreen {
     private GuiScaleSlider btnScale;
     private GuiWindowSlider btnWindow;
     private FadingButton btnSummary;
+    private FadingButton btnOpen;
     private FadingButton btnReset;
     private FadingButton btnDone;
 
@@ -103,8 +105,10 @@ public class GuiHudSettings extends GuiScreen {
         btnSummary = new FadingButton(13, right, top + 130, buttonWidth, buttonHeight, "");
         btnWindow = new GuiWindowSlider(12, width / 2 - (buttonWidth * 2 + gap) / 2, top + 154,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
-        btnReset = new FadingButton(7, left, top + 188, buttonWidth, buttonHeight, "");
-        btnDone = new FadingButton(0, right, top + 188, buttonWidth, buttonHeight, "");
+        btnOpen = new FadingButton(15, width / 2 - (buttonWidth * 2 + gap) / 2, top + 178,
+                buttonWidth * 2 + gap, buttonHeight, "");
+        btnReset = new FadingButton(7, left, top + 202, buttonWidth, buttonHeight, "");
+        btnDone = new FadingButton(0, right, top + 202, buttonWidth, buttonHeight, "");
 
         buttonList.add(btnEnabled);
         buttonList.add(btnBackground);
@@ -115,6 +119,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnCombat);
         buttonList.add(btnGlobal);
         buttonList.add(btnCsv);
+        buttonList.add(btnOpen);
         buttonList.add(btnReset);
         buttonList.add(btnScale);
         buttonList.add(btnWindow);
@@ -147,6 +152,7 @@ public class GuiHudSettings extends GuiScreen {
         btnCsv.displayString = I18n.format("bwinfohud.gui.combat.csv", state(cfg.combatLogFile));
         btnSummary.displayString = I18n.format("bwinfohud.gui.combat.style",
                 I18n.format(summaryStyleKey(cfg.combatSummaryStyle)));
+        btnOpen.displayString = I18n.format("bwinfohud.gui.combat.open");
         btnReset.displayString = I18n.format(resetPending
                 ? "bwinfohud.gui.reset.confirm" : "bwinfohud.gui.reset");
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
@@ -199,6 +205,7 @@ public class GuiHudSettings extends GuiScreen {
                 I18n.format(summaryStyleKey(HudConfig.SUMMARY_DETAILED))));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.style",
                 I18n.format(summaryStyleKey(HudConfig.SUMMARY_COMPACT))));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.open"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset.confirm"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.done"));
@@ -307,6 +314,13 @@ public class GuiHudSettings extends GuiScreen {
                 cfg.combatSummaryStyle = cfg.combatSummaryStyle == HudConfig.SUMMARY_COMPACT
                         ? HudConfig.SUMMARY_DETAILED : HudConfig.SUMMARY_COMPACT;
                 break;
+            case 15:
+                if (!CombatLogFolder.open(mc.mcDataDir) && mc.thePlayer != null) {
+                    mc.thePlayer.addChatMessage(new ChatComponentText(
+                            I18n.format("bwinfohud.gui.combat.open.failed")));
+                }
+                updateLabels();
+                return;
             default:
                 break;
         }

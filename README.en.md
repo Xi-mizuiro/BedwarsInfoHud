@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.2.4**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.4) &nbsp;·&nbsp;
+[**Download v2.2.5**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.5) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -163,7 +163,7 @@ Enable **Global damage** in the settings screen to use combat review without Bed
 
 **Hit timeline**
 
-`/bwih log` prints the latest death record (up to 12 rows), with time relative to death:
+`/bwih log` prints the latest death record, up to 12 rows per page with time relative to death. The bottom line shows `Page 1/n`; with multiple pages, `[Prev]` / `[Next]` are clickable, and `/bwih log <page>` also works (no buttons on a single page):
 
 ```text
 In the 10 s before death: 4 hits for 17.0 damage
@@ -171,6 +171,7 @@ In the 10 s before death: 4 hits for 17.0 damage
 -7.9s Steve -4.0 (16.5→12.5)
 -5.1s Alex -4.5 (12.5→8.0)
 -2.0s arrow -5.0 (8.0→3.0)
+Page 1/1
 ```
 
 **CSV**
@@ -189,7 +190,8 @@ One file per match (one per server connection in global mode): `config/bwinfohud
 
 | Command | Purpose |
 |---|---|
-| `/bwih log` | Hit timeline of the latest death + match damage; shows session totals when there is no death snapshot |
+| `/bwih log` | Hit timeline of the latest death + match damage, up to 12 rows per page; shows session totals when there is no death snapshot |
+| `/bwih log <page>` | Show a specific timeline page (or click Prev / Next at the bottom) |
 | `/bwih log clear` | Clear current combat records, match totals and the death snapshot |
 | `/bwih combat on\|off` | Toggle combat review (no argument means `on`); when off, listeners are unregistered and no combat-related overhead remains |
 | `/bwih debug hit <damage> [attacker] [source]` | Simulate one hit (attacker is required before specifying a source) |
@@ -235,8 +237,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.4/BedwarsInfoHud-1.8.9-2.2.4.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.4/BedwarsInfoHud-1.12.2-2.2.4.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.5.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.5/BedwarsInfoHud-1.8.9-2.2.5.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.5.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.5/BedwarsInfoHud-1.12.2-2.2.5.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -262,7 +264,7 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
-- Combat review toggle, Global damage toggle (auto-enables Combat review and measures each whole life), CSV log toggle (requires Combat review), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), and summary style button (Detailed / Compact).
+- Combat review toggle, Global damage toggle (auto-enables Combat review and measures each whole life), CSV log toggle (requires Combat review), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), summary style button (Detailed / Compact), and Open Damage Logs Folder button.
 - Hovering over **CSV log**, **Global damage**, **Summary style** or **Team upgrade tracking** shows a short tooltip (the Summary style tooltip uses plain white text).
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
@@ -387,7 +389,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.4.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.2.5.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -395,7 +397,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.4.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.5.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

@@ -2,7 +2,11 @@ package com.ximizuiro.bwinfohud;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.command.ICommandSender;
+import net.minecraft.event.ClickEvent;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 import java.util.ArrayList;
@@ -123,6 +127,14 @@ public final class CombatReport {
                                 int windowSeconds, int windowHits, float windowDamage,
                                 Map<String, CombatStats.Totals> totals, boolean globalLife,
                                 float endHealth) {
+        timeline(sender, events, deathTime, windowSeconds, windowHits, windowDamage, totals,
+                globalLife, endHealth, 1);
+    }
+
+    public static void timeline(ICommandSender sender, List<CombatEvent> events, long deathTime,
+                                int windowSeconds, int windowHits, float windowDamage,
+                                Map<String, CombatStats.Totals> totals, boolean globalLife,
+                                float endHealth, int page) {
         if (events == null || events.isEmpty()) {
             if (endHealth >= 0.0F) {
                 reply(sender, tr("bwinfohud.combat.log.end", format(endHealth)));
@@ -138,16 +150,16 @@ public final class CombatReport {
             reply(sender, tr("bwinfohud.combat.log.header", Integer.valueOf(windowSeconds),
                     Integer.valueOf(windowHits), format(windowDamage)));
         }
-        int shown = Math.min(events.size(), TIMELINE_ROWS);
-        int start = events.size() - shown;
-        for (int i = start; i < events.size(); i++) {
+        int total = events.size();
+        int pages = pageCount(total);
+        int current = clampPage(page, total);
+        int start = (current - 1) * TIMELINE_ROWS;
+        int end = Math.min(total, start + TIMELINE_ROWS);
+        for (int i = start; i < end; i++) {
             CombatEvent event = events.get(i);
             reply(sender, eventLine(event, deathTime, false));
         }
-        if (start > 0) {
-            reply(sender, tr("bwinfohud.combat.log.more", Integer.valueOf(start)));
-        }
-        if (endHealth >= 0.0F) {
+        if (end >= total && endHealth >= 0.0F) {
             reply(sender, tr("bwinfohud.combat.log.end", format(endHealth)));
         }
         List<String> totalRows = totalLines(totals);
@@ -157,6 +169,52 @@ public final class CombatReport {
                 reply(sender, totalRows.get(i));
             }
         }
+        reply(sender, pageFooter(current, pages));
+    }
+
+    static int pageCount(int totalEvents) {
+        if (totalEvents <= 0) {
+            return 1;
+        }
+        return (totalEvents + TIMELINE_ROWS - 1) / TIMELINE_ROWS;
+    }
+
+    static int clampPage(int page, int totalEvents) {
+        int pages = pageCount(totalEvents);
+        if (page < 1) {
+            return 1;
+        }
+        return Math.min(page, pages);
+    }
+
+    private static IChatComponent pageFooter(int page, int pages) {
+        ChatComponentText indicator = new ChatComponentText(
+                tr("bwinfohud.combat.log.page", Integer.valueOf(page), Integer.valueOf(pages)));
+        ChatStyle indicatorStyle = new ChatStyle();
+        indicatorStyle.setColor(EnumChatFormatting.WHITE);
+        indicator.setChatStyle(indicatorStyle);
+        if (pages <= 1) {
+            return indicator;
+        }
+        ChatComponentText line = new ChatComponentText("");
+        line.appendSibling(pageButton("bwinfohud.combat.log.page.prev", page - 1, page > 1));
+        line.appendSibling(new ChatComponentText(" "));
+        line.appendSibling(indicator);
+        line.appendSibling(new ChatComponentText(" "));
+        line.appendSibling(pageButton("bwinfohud.combat.log.page.next", page + 1, page < pages));
+        return line;
+    }
+
+    private static ChatComponentText pageButton(String key, int targetPage, boolean enabled) {
+        ChatComponentText button = new ChatComponentText(tr(key));
+        ChatStyle style = new ChatStyle();
+        style.setColor(enabled ? EnumChatFormatting.YELLOW : EnumChatFormatting.DARK_GRAY);
+        if (enabled) {
+            style.setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
+                    "/bwih log " + targetPage));
+        }
+        button.setChatStyle(style);
+        return button;
     }
 
     public static void sessionSummary(ICommandSender sender, Map<String, CombatStats.Totals> totals) {
@@ -490,7 +548,11 @@ public final class CombatReport {
     }
 
     private static void reply(ICommandSender sender, String line) {
-        sender.addChatMessage(new ChatComponentText(line));
+        reply(sender, new ChatComponentText(line));
+    }
+
+    private static void reply(ICommandSender sender, IChatComponent line) {
+        sender.addChatMessage(line);
     }
 
     /** One aggregated line item, used for both the window and the session table. */

@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.2.4**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.4) &nbsp;·&nbsp;
+[**下载 v2.2.5**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.5) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -163,7 +163,7 @@ Alex 10.0 (39%)
 
 **逐刀时间线**
 
-`/bwih log` 打印最近一次死亡的记录（最多 12 条），时间相对死亡时刻：
+`/bwih log` 打印最近一次死亡的记录，每页最多 12 条，时间相对死亡时刻；底部显示 `1/n页`，多页时可点击 `[上一页]` `[下一页]`，也可用 `/bwih log <页码>` 切换（单页时不显示按钮）：
 
 ```text
 死亡前 10 秒内: 4 次受击，共 17.0 伤害
@@ -171,6 +171,7 @@ Alex 10.0 (39%)
 -7.9s Steve -4.0 (16.5→12.5)
 -5.1s Alex -4.5 (12.5→8.0)
 -2.0s 弓箭 -5.0 (8.0→3.0)
+1/1页
 ```
 
 **CSV**
@@ -189,7 +190,8 @@ Alex 10.0 (39%)
 
 | 命令 | 作用 |
 |---|---|
-| `/bwih log` | 最近一次死亡的逐刀时间线 + 本局伤害；没有死亡快照时显示本局汇总 |
+| `/bwih log` | 最近一次死亡的逐刀时间线 + 本局伤害，每页最多 12 条；没有死亡快照时显示本局汇总 |
+| `/bwih log <页码>` | 查看指定页的时间线（也可直接点击底部的上一页 / 下一页） |
 | `/bwih log clear` | 清空当前战斗记录、本局累计与死亡快照 |
 | `/bwih combat on\|off` | 开关战斗复盘（不写参数等同 `on`）；关闭后停止事件监听，不产生战斗相关开销 |
 | `/bwih debug hit <伤害> [攻击者] [来源]` | 模拟一次受击（填写来源前需先填攻击者） |
@@ -235,8 +237,8 @@ Alex 10.0 (39%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.4/BedwarsInfoHud-1.8.9-2.2.4.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.4/BedwarsInfoHud-1.12.2-2.2.4.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.5.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.5/BedwarsInfoHud-1.8.9-2.2.5.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.5.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.5/BedwarsInfoHud-1.12.2-2.2.5.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -262,7 +264,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
-- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、摘要样式按钮（详细 / 紧凑）
+- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、摘要样式按钮（详细 / 紧凑）、打开伤害记录目录按钮
 - 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「队伍升级追踪」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
@@ -387,7 +389,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.4.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.5.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -395,7 +397,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.4.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.5.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 
