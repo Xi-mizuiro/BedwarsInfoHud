@@ -42,6 +42,16 @@ public final class DamageTracker {
     private static final long RESPAWN_GRACE_MS = 15000L;
     private static final long MISSED_DEATH_DAMAGE_GRACE_MS = 10000L;
     private static final double TELEPORT_DEATH_DISTANCE_SQ = 16.0D * 16.0D;
+    private static final long PUBLIC_SEND_INTERVAL_NS = 1000000000L;
+    private static final long PUBLIC_SEND_COOLDOWN_NS = 3000000000L;
+
+    public static final int SEND_OK = 0;
+    public static final int SEND_FULL_STARTED = 1;
+    public static final int SEND_EMPTY = 2;
+    public static final int SEND_NOT_READY = 3;
+    public static final int SEND_BUSY = 4;
+    public static final int SEND_COOLDOWN = 5;
+    public static final int SEND_FAILED = 6;
 
     private static DamageTracker instance;
     private static boolean registered;
@@ -49,6 +59,12 @@ public final class DamageTracker {
 
     private final Map<String, CombatStats.Totals> totals = new HashMap<String, CombatStats.Totals>();
     private final ArrayDeque<CombatEvent> recent = new ArrayDeque<CombatEvent>(RECENT_CAPACITY);
+    private final ArrayDeque<String> publicChatQueue = new ArrayDeque<String>();
+    private long nextPublicChatSendNanos;
+    private long lastPublicChatSendNanos;
+    private boolean hasPublicChatSend;
+    private int publicChatTotalLines;
+    private int lastPublicSendTotal;
 
     private List<CombatEvent> lastDeathEvents;
     private Map<String, CombatStats.Totals> lastDeathTotals;
@@ -256,6 +272,7 @@ public final class DamageTracker {
         Minecraft mc = Minecraft.getMinecraft();
         processMatchEnd(mc);
         processCarriedMatch(mc);
+        processPublicChatQueue(mc);
     }
 
     private void consumeMatchEndRequest() {
@@ -789,7 +806,125 @@ public final class DamageTracker {
         CombatReport.deathSummary(mc, lastDeathEvents, lastDeathTime, lastDeathWindowSeconds,
                 lastDeathTotals == null ? totals : lastDeathTotals, lastDeathSimulated,
                 cfg == null ? HudConfig.SUMMARY_DETAILED : cfg.combatSummaryStyle,
-                lastDeathGlobal, lastDeathEndHealth);
+                lastDeathGlobal, lastDeathEndHealth,
+                cfg == null || cfg.summaryShowOverview,
+                cfg == null || cfg.summaryShowHits,
+                cfg == null || cfg.summaryShowTotals,
+                cfg == null || cfg.summaryShowTypes);
+    }
+
+    /**
+     * Sends the latest death summary to public chat. Compact mode sends one
+     * clipped line immediately (with a 3 second cooldown); full mode sends the
+     * first line immediately and queues the rest, one line per second.
+     */
+    public int startPublicChatSend(boolean full) {
+        HudConfig cfg = BedwarsInfoHud.config;
+        if (cfg == null || !cfg.combatLog) {
+            return SEND_NOT_READY;
+        }
+        if (!publicChatQueue.isEmpty()) {
+            return SEND_BUSY;
+        }
+        List<CombatEvent> events = lastDeathEvents;
+        if (events == null || events.isEmpty()) {
+            return SEND_EMPTY;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.thePlayer == null || mc.ingameGUI == null) {
+            return SEND_NOT_READY;
+        }
+        long now = System.nanoTime();
+        if (!full && hasPublicChatSend && now - lastPublicChatSendNanos < PUBLIC_SEND_COOLDOWN_NS) {
+            return SEND_COOLDOWN;
+        }
+        Map<String, CombatStats.Totals> snapshotTotals =
+                lastDeathTotals == null ? totals : lastDeathTotals;
+        try {
+            if (full) {
+                List<String> lines = CombatReport.publicSummaryLines(mc, events, lastDeathTime,
+                        lastDeathWindowSeconds, lastDeathHits, lastDeathDamage, snapshotTotals,
+                        lastDeathGlobal, lastDeathEndHealth, lastDeathSimulated);
+                if (lines.isEmpty()) {
+                    return SEND_EMPTY;
+                }
+                mc.thePlayer.sendChatMessage(lines.get(0));
+                hasPublicChatSend = true;
+                lastPublicChatSendNanos = System.nanoTime();
+                lastPublicSendTotal = lines.size();
+                if (lines.size() > 1) {
+                    for (int i = 1; i < lines.size(); i++) {
+                        publicChatQueue.addLast(lines.get(i));
+                    }
+                    publicChatTotalLines = lines.size();
+                    nextPublicChatSendNanos = System.nanoTime() + PUBLIC_SEND_INTERVAL_NS;
+                    return SEND_FULL_STARTED;
+                }
+                return SEND_OK;
+            }
+            String line = CombatReport.publicCompactSummary(events, lastDeathTime,
+                    lastDeathWindowSeconds, snapshotTotals, lastDeathGlobal, lastDeathSimulated);
+            if (line == null || line.isEmpty()) {
+                return SEND_EMPTY;
+            }
+            mc.thePlayer.sendChatMessage(line);
+            hasPublicChatSend = true;
+            lastPublicChatSendNanos = System.nanoTime();
+            lastPublicSendTotal = 1;
+            return SEND_OK;
+        } catch (RuntimeException e) {
+            publicChatQueue.clear();
+            publicChatTotalLines = 0;
+            return SEND_FAILED;
+        }
+    }
+
+    private void processPublicChatQueue(Minecraft mc) {
+        if (publicChatQueue.isEmpty()) {
+            return;
+        }
+        long now = System.nanoTime();
+        if (now < nextPublicChatSendNanos) {
+            return;
+        }
+        if (mc == null || mc.thePlayer == null || mc.ingameGUI == null) {
+            return;
+        }
+        try {
+            String line = publicChatQueue.removeFirst();
+            mc.thePlayer.sendChatMessage(line);
+            hasPublicChatSend = true;
+            lastPublicChatSendNanos = System.nanoTime();
+            if (publicChatQueue.isEmpty()) {
+                int total = publicChatTotalLines;
+                publicChatTotalLines = 0;
+                CombatReport.notifyLocal(mc, "bwinfohud.combat.send.full.done",
+                        Integer.valueOf(total));
+            } else {
+                nextPublicChatSendNanos = System.nanoTime() + PUBLIC_SEND_INTERVAL_NS;
+            }
+        } catch (RuntimeException e) {
+            publicChatQueue.clear();
+            publicChatTotalLines = 0;
+            CombatReport.notifyLocal(mc, "bwinfohud.combat.send.failed");
+        }
+    }
+
+    public boolean cancelPublicChatSend() {
+        if (publicChatQueue.isEmpty()) {
+            return false;
+        }
+        publicChatQueue.clear();
+        publicChatTotalLines = 0;
+        return true;
+    }
+
+    public boolean isPublicChatBusy() {
+        return !publicChatQueue.isEmpty();
+    }
+
+    public int lastPublicSendLineCount() {
+        return lastPublicSendTotal;
     }
 
     private void ensureSession(Minecraft mc) {
@@ -945,6 +1080,12 @@ public final class DamageTracker {
         lastDeathEndHealth = -1.0F;
         carriedMatchTotals = null;
         carriedMatchDueTick = 0;
+        publicChatQueue.clear();
+        publicChatTotalLines = 0;
+        lastPublicSendTotal = 0;
+        nextPublicChatSendNanos = 0L;
+        lastPublicChatSendNanos = 0L;
+        hasPublicChatSend = false;
     }
 
     /**
@@ -1111,6 +1252,10 @@ public final class DamageTracker {
 
     public boolean lastDeathGlobalMode() {
         return lastDeathGlobal;
+    }
+
+    public boolean lastDeathSimulated() {
+        return lastDeathSimulated;
     }
 
     public float lastDeathEndHealth() {

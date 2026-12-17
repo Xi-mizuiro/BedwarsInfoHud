@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -220,7 +221,49 @@ public class SmokeTest {
                         placeholderCount(entry.getValue()), placeholderCount(other));
             }
         }
+        failures += check("overview format zh", 1, overviewFormatOk(zh.get("bwinfohud.combat.overview.window")));
+        failures += check("overview format zh life", 1, overviewFormatOk(zh.get("bwinfohud.combat.overview.life")));
+        failures += check("overview format en", 1, overviewFormatOk(en.get("bwinfohud.combat.overview.window")));
+        failures += check("overview format en life", 1, overviewFormatOk(en.get("bwinfohud.combat.overview.life")));
+        failures += check("overview format gb", 1, overviewFormatOk(gb.get("bwinfohud.combat.overview.window")));
+        failures += check("send overview format en", 1, formatOk(en.get("bwinfohud.combat.send.overview"),
+                Integer.valueOf(4), "10.0", "2.0", "5.0", "5.0"));
+        failures += check("send overview format zh", 1, formatOk(zh.get("bwinfohud.combat.send.overview"),
+                Integer.valueOf(4), "10.0", "2.0", "5.0", "5.0"));
+        failures += check("send item format en", 1, formatOk(en.get("bwinfohud.combat.send.item"),
+                "Steve", "10.0", Integer.valueOf(50)));
+        failures += check("send type item format zh", 1, formatOk(zh.get("bwinfohud.combat.send.type.item"),
+                "近战", Integer.valueOf(50)));
+        failures += check("send full started format", 1, formatOk(en.get("bwinfohud.combat.send.full.started"),
+                Integer.valueOf(5)));
+        failures += check("send full done format", 1, formatOk(zh.get("bwinfohud.combat.send.full.done"),
+                Integer.valueOf(5)));
         return failures;
+    }
+
+    private static int formatOk(String pattern, Object... args) {
+        if (pattern == null) {
+            return 0;
+        }
+        try {
+            String out = String.format(Locale.ROOT, pattern, args);
+            return !out.contains("%s") && !out.contains("%d") && !out.contains("%.") ? 1 : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    private static int overviewFormatOk(String pattern) {
+        if (pattern == null) {
+            return 0;
+        }
+        try {
+            String out = String.format(Locale.ROOT, pattern, Float.valueOf(8.5F), Integer.valueOf(4),
+                    Float.valueOf(17.0F), Float.valueOf(5.0F), Float.valueOf(2.0F));
+            return out.contains("8.5") && out.contains("17.0") && !out.contains("%") ? 1 : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
     }
 
     private static Map<String, String> readLang(String resourcePath) {
@@ -261,10 +304,24 @@ public class SmokeTest {
     private static int placeholderCount(String value) {
         int count = 0;
         for (int i = 0; i + 1 < value.length(); i++) {
-            if (value.charAt(i) == '%'
-                    && (value.charAt(i + 1) == 's' || value.charAt(i + 1) == 'd')) {
-                count++;
+            if (value.charAt(i) != '%') {
+                continue;
+            }
+            char next = value.charAt(i + 1);
+            if (next == '%') {
                 i++;
+                continue;
+            }
+            int j = i + 1;
+            while (j < value.length() && "0123456789.-+# ".indexOf(value.charAt(j)) >= 0) {
+                j++;
+            }
+            if (j < value.length()) {
+                char conversion = value.charAt(j);
+                if (conversion == 's' || conversion == 'd' || conversion == 'f') {
+                    count++;
+                    i = j;
+                }
             }
         }
         return count;
@@ -639,6 +696,67 @@ public class SmokeTest {
         failures += check("tally hits", 4, tallies.get(0).hits);
         failures += checkFloat("tally damage", 16.0F, tallies.get(0).damage);
         failures += check("tally longest combo", 3, tallies.get(0).longestCombo);
+
+        List<CombatStats.SourceTally> typeTallies = CombatStats.sourceTallies(events, 0L, 4000L);
+        failures += check("source tally rows", 2, typeTallies.size());
+        failures += check("source tally top melee", 1,
+                typeTallies.get(0).source == CombatEvent.Source.MELEE ? 1 : 0);
+        failures += check("source tally melee hits", 4, typeTallies.get(0).hits);
+        failures += checkFloat("source tally melee damage", 16.0F, typeTallies.get(0).damage);
+        failures += check("source tally arrow source", 1,
+                typeTallies.get(1).source == CombatEvent.Source.ARROW ? 1 : 0);
+        failures += check("source tally arrow hits", 1, typeTallies.get(1).hits);
+        failures += checkFloat("source tally arrow damage", 5.0F, typeTallies.get(1).damage);
+        failures += check("strip color codes", 1,
+                "abc".equals(CombatReport.stripColors("\u00a7aab\u00a7lc")) ? 1 : 0);
+        failures += check("public sanitize strips colors", 1,
+                "A B C".equals(CombatReport.sanitizePublicLine("\u00a7cA\u00a7r\nB\tC")) ? 1 : 0);
+        failures += check("public sanitize escapes leading slash", 1,
+                " /bwih log".equals(CombatReport.sanitizePublicLine("/bwih log")) ? 1 : 0);
+        StringBuilder longLine = new StringBuilder();
+        for (int i = 0; i < 150; i++) {
+            longLine.append('x');
+        }
+        String capped = CombatReport.sanitizePublicLine(longLine.toString());
+        failures += check("public sanitize caps length", CombatReport.PUBLIC_CHAT_LIMIT, capped.length());
+        failures += check("public sanitize ends ellipsis", 1, capped.endsWith("\u2026") ? 1 : 0);
+        StringBuilder longSources = new StringBuilder("\u6765\u6e90 ");
+        for (int i = 0; i < 40; i++) {
+            longSources.append('A');
+        }
+        longSources.append(", ");
+        for (int i = 0; i < 40; i++) {
+            longSources.append('B');
+        }
+        StringBuilder longTypes = new StringBuilder("\u7c7b\u578b ");
+        for (int i = 0; i < 30; i++) {
+            longTypes.append('C');
+        }
+        longTypes.append(", ");
+        for (int i = 0; i < 10; i++) {
+            longTypes.append('D');
+        }
+        String compact = CombatReport.assemblePublicCompact("[Combat]", "16 hits 24.1 dmg 8.0s max 5.0 3.0/s",
+                longSources.toString(), longTypes.toString());
+        failures += check("public compact within limit", 1,
+                compact.length() <= CombatReport.PUBLIC_CHAT_LIMIT ? 1 : 0);
+        failures += check("public compact keeps both sections", 1,
+                compact.contains("\u6765\u6e90") && compact.contains("\u7c7b\u578b") ? 1 : 0);
+        failures += check("public compact marks clipping", 1,
+                compact.indexOf('\u2026') >= 0 ? 1 : 0);
+
+        CombatStats.Overview overview = CombatStats.overview(events, 0L, 4000L);
+        failures += check("overview hits", 5, overview == null ? -1 : overview.hits);
+        failures += checkFloat("overview damage", 21.0F, overview == null ? -1.0F : overview.damage);
+        failures += checkFloat("overview max hit", 5.0F, overview == null ? -1.0F : overview.maxHit);
+        failures += check("overview duration", 3000, overview == null ? -1 : (int) overview.durationMs);
+        failures += checkFloat("overview dps", 7.0F, overview == null ? -1.0F : overview.dps);
+        CombatStats.Overview windowOverview = CombatStats.overview(events, 1900L, 2500L);
+        failures += check("window overview hits", 2, windowOverview == null ? -1 : windowOverview.hits);
+        failures += check("window overview duration", 500, windowOverview == null ? -1 : (int) windowOverview.durationMs);
+        failures += checkFloat("window overview dps", 18.0F, windowOverview == null ? -1.0F : windowOverview.dps);
+        failures += check("empty overview is null", 1,
+                CombatStats.overview(events, 5000L, 6000L) == null ? 1 : 0);
 
         Map<String, CombatStats.Totals> totals = new HashMap<String, CombatStats.Totals>();
         for (int i = 0; i < events.size(); i++) {

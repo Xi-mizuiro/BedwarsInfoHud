@@ -9,6 +9,8 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
 
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -32,7 +34,7 @@ public class CommandBwih extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear|<page>]|combat <on|off>|debug ...]";
+        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear|<page>]|copy|send [full|cancel]|combat <on|off>|debug ...]";
     }
 
     @Override
@@ -114,6 +116,55 @@ public class CommandBwih extends CommandBase {
                     tracker.lastDeathHits(), tracker.lastDeathDamage(),
                     totals == null ? tracker.totals() : totals, tracker.lastDeathGlobalMode(),
                     tracker.lastDeathEndHealth(), page);
+            return;
+        }
+        if ("copy".equalsIgnoreCase(args[0])) {
+            DamageTracker tracker = DamageTracker.get();
+            if (tracker == null) {
+                reply(sender, TextFormatting.RED + "Combat tracker is not ready yet.");
+                return;
+            }
+            List<CombatEvent> events = tracker.lastDeathEvents();
+            if (events == null || events.isEmpty()) {
+                reply(sender, tr("bwinfohud.combat.copy.empty"));
+                return;
+            }
+            Map<String, CombatStats.Totals> totals = tracker.lastDeathTotals();
+            String text = CombatReport.copyText(events, tracker.lastDeathTime(),
+                    tracker.lastDeathWindowSeconds(), tracker.lastDeathHits(),
+                    tracker.lastDeathDamage(), totals == null ? tracker.totals() : totals,
+                    tracker.lastDeathGlobalMode(), tracker.lastDeathEndHealth(),
+                    tracker.lastDeathSimulated());
+            if (copyToClipboard(text)) {
+                reply(sender, tr("bwinfohud.combat.copy.done", Integer.valueOf(events.size())));
+            } else {
+                reply(sender, tr("bwinfohud.combat.copy.failed"));
+            }
+            return;
+        }
+        if ("send".equalsIgnoreCase(args[0])) {
+            DamageTracker tracker = DamageTracker.get();
+            if (tracker == null) {
+                reply(sender, tr("bwinfohud.combat.send.notready"));
+                return;
+            }
+            if (args.length >= 2 && "cancel".equalsIgnoreCase(args[1])) {
+                reply(sender, tr(tracker.cancelPublicChatSend()
+                        ? "bwinfohud.combat.send.cancelled" : "bwinfohud.combat.send.none"));
+                return;
+            }
+            boolean full = args.length >= 2 && "full".equalsIgnoreCase(args[1]);
+            if (args.length >= 2 && !full) {
+                reply(sender, TextFormatting.RED + "/bwih send [full|cancel]");
+                return;
+            }
+            int result = tracker.startPublicChatSend(full);
+            if (result == DamageTracker.SEND_FULL_STARTED) {
+                reply(sender, tr("bwinfohud.combat.send.full.started",
+                        Integer.valueOf(tracker.lastPublicSendLineCount())));
+                return;
+            }
+            reply(sender, tr(sendResultKey(result)));
             return;
         }
         if ("combat".equalsIgnoreCase(args[0])) {
@@ -244,6 +295,24 @@ public class CommandBwih extends CommandBase {
         reply(sender, TextFormatting.RED + usage);
     }
 
+    private static String sendResultKey(int result) {
+        switch (result) {
+            case DamageTracker.SEND_OK:
+                return "bwinfohud.combat.send.done";
+            case DamageTracker.SEND_EMPTY:
+                return "bwinfohud.combat.send.empty";
+            case DamageTracker.SEND_BUSY:
+                return "bwinfohud.combat.send.busy";
+            case DamageTracker.SEND_COOLDOWN:
+                return "bwinfohud.combat.send.cooldown";
+            case DamageTracker.SEND_FAILED:
+                return "bwinfohud.combat.send.failed";
+            case DamageTracker.SEND_NOT_READY:
+            default:
+                return "bwinfohud.combat.send.notready";
+        }
+    }
+
     private static UpgradeParser.Type parseType(String arg) {
         if ("prot".equalsIgnoreCase(arg) || "protection".equalsIgnoreCase(arg)) {
             return UpgradeParser.Type.PROTECTION;
@@ -273,6 +342,16 @@ public class CommandBwih extends CommandBase {
             return String.format(Locale.ROOT, pattern, args);
         } catch (RuntimeException e) {
             return pattern;
+        }
+    }
+
+    private static boolean copyToClipboard(String text) {
+        try {
+            Toolkit.getDefaultToolkit().getSystemClipboard()
+                    .setContents(new StringSelection(text), null);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 

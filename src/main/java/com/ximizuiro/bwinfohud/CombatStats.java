@@ -67,6 +67,104 @@ public final class CombatStats {
         }
     }
 
+    /** One row of the damage-type breakdown (melee, arrow, fall, ...). */
+    public static final class SourceTally {
+        public final CombatEvent.Source source;
+        public final int hits;
+        public final float damage;
+
+        SourceTally(CombatEvent.Source source, int hits, float damage) {
+            this.source = source;
+            this.hits = hits;
+            this.damage = damage;
+        }
+    }
+
+    /** Compact overview of one fight / life, computed from the recorded hits. */
+    public static final class Overview {
+        public final int hits;
+        public final float damage;
+        public final float maxHit;
+        public final long durationMs;
+        public final float dps;
+
+        Overview(int hits, float damage, float maxHit, long durationMs, float dps) {
+            this.hits = hits;
+            this.damage = damage;
+            this.maxHit = maxHit;
+            this.durationMs = durationMs;
+            this.dps = dps;
+        }
+    }
+
+    public static Overview overview(List<CombatEvent> events, long since, long until) {
+        if (events == null || events.isEmpty()) {
+            return null;
+        }
+        int hits = 0;
+        float damage = 0.0F;
+        float maxHit = 0.0F;
+        long first = Long.MAX_VALUE;
+        for (int i = 0; i < events.size(); i++) {
+            CombatEvent event = events.get(i);
+            if (event.time < since || event.time > until) {
+                continue;
+            }
+            hits++;
+            damage += event.damage;
+            if (event.damage > maxHit) {
+                maxHit = event.damage;
+            }
+            if (event.time < first) {
+                first = event.time;
+            }
+        }
+        if (hits == 0) {
+            return null;
+        }
+        long durationMs = Math.max(0L, until - first);
+        double seconds = Math.max(0.1D, durationMs / 1000.0D);
+        return new Overview(hits, damage, maxHit, durationMs, (float) (damage / seconds));
+    }
+
+    /** Damage grouped by source type, sorted by damage (descending). */
+    public static List<SourceTally> sourceTallies(List<CombatEvent> events, long since, long until) {
+        List<SourceTally> rows = new ArrayList<SourceTally>();
+        if (events == null || events.isEmpty()) {
+            return rows;
+        }
+        CombatEvent.Source[] sources = CombatEvent.Source.values();
+        int[] hits = new int[sources.length];
+        float[] damage = new float[sources.length];
+        for (int i = 0; i < events.size(); i++) {
+            CombatEvent event = events.get(i);
+            if (event.time < since || event.time > until) {
+                continue;
+            }
+            int index = event.source.ordinal();
+            hits[index]++;
+            damage[index] += event.damage;
+        }
+        for (int i = 0; i < sources.length; i++) {
+            if (damage[i] > 0.0F) {
+                rows.add(new SourceTally(sources[i], hits[i], damage[i]));
+            }
+        }
+        Collections.sort(rows, new Comparator<SourceTally>() {
+            @Override
+            public int compare(SourceTally a, SourceTally b) {
+                if (a.damage == b.damage) {
+                    if (a.hits == b.hits) {
+                        return a.source.ordinal() - b.source.ordinal();
+                    }
+                    return b.hits - a.hits;
+                }
+                return a.damage > b.damage ? -1 : 1;
+            }
+        });
+        return rows;
+    }
+
     /** Longest melee combo by a single attacker between {@code since} and {@code until}. */
     public static Combo longestMeleeCombo(List<CombatEvent> events, long since, long until) {
         if (events == null || events.isEmpty()) {

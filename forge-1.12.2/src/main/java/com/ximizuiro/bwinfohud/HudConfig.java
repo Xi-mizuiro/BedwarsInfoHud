@@ -59,6 +59,11 @@ public class HudConfig {
     public int combatWindowSeconds = 10;
     /** Death summary per-hit style: 0 = detailed timeline rows, 1 = compact grouped hits. */
     public int combatSummaryStyle = SUMMARY_DETAILED;
+    /** Individual death-summary sections. */
+    public boolean summaryShowOverview = true;
+    public boolean summaryShowHits = true;
+    public boolean summaryShowTotals = true;
+    public boolean summaryShowTypes = true;
     /** Global PvP mode: record every respawn-to-death life separately, ignoring Bedwars rounds. */
     public boolean globalDamageMode = false;
 
@@ -85,6 +90,10 @@ public class HudConfig {
     private Property pCombatLogFile;
     private Property pCombatWindow;
     private Property pCombatSummaryStyle;
+    private Property pCombatSummaryShowOverview;
+    private Property pCombatSummaryShowHits;
+    private Property pCombatSummaryShowTotals;
+    private Property pCombatSummaryShowTypes;
     private Property pCombatGlobal;
 
     public HudConfig(Configuration configuration) {
@@ -138,6 +147,14 @@ public class HudConfig {
                 "Seconds of damage shown in the death summary", 3, 30);
         pCombatSummaryStyle = configuration.get("combat", "summaryStyle", SUMMARY_DETAILED,
                 "Death summary hit style: 0 = detailed timeline rows, 1 = compact grouped hits", 0, 1);
+        pCombatSummaryShowOverview = configuration.get("combat", "summaryShowOverview", true,
+                "Show the life overview line in the death summary");
+        pCombatSummaryShowHits = configuration.get("combat", "summaryShowHits", true,
+                "Show the per-hit section in the death summary");
+        pCombatSummaryShowTotals = configuration.get("combat", "summaryShowTotals", true,
+                "Show the damage-source totals in the death summary");
+        pCombatSummaryShowTypes = configuration.get("combat", "summaryShowTypes", true,
+                "Show the damage-type summary in the death summary");
         pCombatGlobal = configuration.get("combat", "globalDamageMode", false,
                 "Global PvP mode: record every hit from spawn to death as one life, ignoring Bedwars rounds");
 
@@ -163,6 +180,10 @@ public class HudConfig {
         combatLogFile = pCombatLogFile.getBoolean();
         combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
         combatSummaryStyle = clamp(pCombatSummaryStyle.getInt(), SUMMARY_DETAILED, SUMMARY_COMPACT);
+        summaryShowOverview = pCombatSummaryShowOverview.getBoolean();
+        summaryShowHits = pCombatSummaryShowHits.getBoolean();
+        summaryShowTotals = pCombatSummaryShowTotals.getBoolean();
+        summaryShowTypes = pCombatSummaryShowTypes.getBoolean();
         boolean storedGlobal = pCombatGlobal.getBoolean();
         globalDamageMode = combatLog && storedGlobal;
         if (storedGlobal && !globalDamageMode) {
@@ -197,6 +218,10 @@ public class HudConfig {
         combatLogFile = true;
         combatWindowSeconds = 10;
         combatSummaryStyle = SUMMARY_DETAILED;
+        summaryShowOverview = true;
+        summaryShowHits = true;
+        summaryShowTotals = true;
+        summaryShowTypes = true;
         globalDamageMode = false;
         save();
     }
@@ -227,6 +252,10 @@ public class HudConfig {
         pCombatLogFile.set(combatLogFile);
         pCombatWindow.set(combatWindowSeconds);
         pCombatSummaryStyle.set(combatSummaryStyle);
+        pCombatSummaryShowOverview.set(summaryShowOverview);
+        pCombatSummaryShowHits.set(summaryShowHits);
+        pCombatSummaryShowTotals.set(summaryShowTotals);
+        pCombatSummaryShowTypes.set(summaryShowTypes);
         pCombatGlobal.set(globalDamageMode);
         configuration.save();
     }

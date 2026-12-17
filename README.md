@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.2.5**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.5) &nbsp;·&nbsp;
+[**下载 v2.2.6**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.6) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -53,7 +53,7 @@
 | **挖掘 / 熔炉按需出现** | 这两项平时要回基地确认；检测到队伍等级后直接追加显示，未检测到时不占位置，可在配置文件里单独关闭。 |
 | **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
 | **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
-| **战斗复盘** | 每次受击记录伤害、来源与血量变化；支持死亡摘要（详细 / 紧凑样式）、对局结束伤害总结、CSV 日志与调试模拟。 |
+| **战斗复盘** | 每次受击记录伤害、来源与血量变化；支持死亡摘要（详细 / 紧凑样式）、对局结束伤害总结、CSV 日志、公屏发送与调试模拟。 |
 | **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 / 1.12.2 的 Forge 模组目录可直接加载。 |
 
 <p align="center">
@@ -117,6 +117,7 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 
 ```text
 [战斗复盘] 最后 10 秒: 4 次受击，共 17.0 伤害
+本命概览: 持续 8.5s · 受击 4 次 · 总伤害 17.0 · 最高单次 5.0 · 每秒承伤 2.0
 逐刀:
 -8.4s Steve -3.5 (20.0→16.5)
 -7.9s Steve -4.0 (16.5→12.5)
@@ -126,14 +127,18 @@ Protection 2   Sharpness 1   Haste 1   Forge 1
 Steve 63.0(58%)
 Alex 21.0(19%)
 环境 12.0(11%)
+伤害类型: 近战 50.0(46%) · 弓箭 18.0(17%) · 摔落 12.0(11%)
 输入 /bwih log 查看逐刀明细
 ```
 
+- `本命概览` 显示统计范围内从第一次受击到死亡的持续时间、受击次数、总伤害、最高单次伤害与平均每秒承伤。
 - **详细模式（默认）**：逐刀部分与 `/bwih log` 时间线一致，每刀一行，显示相对时间、攻击者、伤害与受击前后的总血量；最多显示最近 12 刀，更早的记录会提示见 CSV。
 - **紧凑模式**：按攻击者/来源合并伤害序列，同一目标连续命中写在一行并用箭头连接；换目标换行，过长时在刀与刀之间自动折行。
 - 两种样式都会给统计窗口内 **最长的一次连续近战连击**（至少 2 刀）中的每一刀伤害加下划线。
 - `本局总伤害` 列表最多显示 **5 项**：前 4 项为具体来源，第 5 项为「其他」汇总。
+- `伤害类型` 一行显示统计窗口内占比最高的 3 类伤害（近战、弓箭、爆炸、火焰、摔落、虚空、中毒等），其余合并为「其他」。
 - 服务器本身会显示谁击杀了谁，所以摘要不重复击杀者和武器，只保留受击数据。
+- 死亡摘要的四个模块（本命概览、逐刀明细、伤害来源占比、伤害类型占比）可在设置界面的「摘要模块...」子页面分别开关。
 
 **对局结束总结**
 
@@ -171,8 +176,19 @@ Alex 10.0 (39%)
 -7.9s Steve -4.0 (16.5→12.5)
 -5.1s Alex -4.5 (12.5→8.0)
 -2.0s 弓箭 -5.0 (8.0→3.0)
+本局总伤害:
+Steve 63.0(58%)
+Alex 21.0(19%)
+环境 12.0(11%)
+伤害类型:
+近战 3次 12.0 (71%)
+弓箭 1次 5.0 (29%)
 1/1页
 ```
+
+`/bwih copy` 会把最近一次死亡的完整记录复制为纯文本（去掉颜色代码、不分页），包含本命概览、逐刀、总伤害与伤害类型；模拟记录会保留 `[战斗复盘(模拟)]` 标记，方便直接粘贴到聊天或笔记里。
+
+`/bwih send` 会把最近一次死亡摘要压缩成一条公屏消息（本命概览 + 主要伤害来源与类型，自动去色并限制在 100 字符内），3 秒内重复发送会被拦截；`/bwih send full` 逐行发送完整摘要（标题、本命概览、逐刀、总伤害、伤害类型），每行间隔 1 秒，发送期间可用 `/bwih send cancel` 取消。公屏发送始终包含全部模块，不受摘要模块开关影响；连续发送可能触发服务器的防刷屏限制。
 
 **CSV**
 
@@ -190,9 +206,13 @@ Alex 10.0 (39%)
 
 | 命令 | 作用 |
 |---|---|
-| `/bwih log` | 最近一次死亡的逐刀时间线 + 本局伤害，每页最多 12 条；没有死亡快照时显示本局汇总 |
+| `/bwih log` | 最近一次死亡的逐刀时间线 + 本局伤害 + 伤害类型细分，每页最多 12 条；没有死亡快照时显示本局汇总 |
 | `/bwih log <页码>` | 查看指定页的时间线（也可直接点击底部的上一页 / 下一页） |
 | `/bwih log clear` | 清空当前战斗记录、本局累计与死亡快照 |
+| `/bwih copy` | 将最近一次死亡的完整记录以纯文本复制到剪贴板（含本命概览、逐刀、总伤害与伤害类型） |
+| `/bwih send` | 将最近一次死亡摘要压缩为一条公屏消息发送（自动去色，100 字符内，3 秒冷却） |
+| `/bwih send full` | 逐行发送完整死亡摘要，每行间隔 1 秒 |
+| `/bwih send cancel` | 取消正在进行的完整摘要公屏发送 |
 | `/bwih combat on\|off` | 开关战斗复盘（不写参数等同 `on`）；关闭后停止事件监听，不产生战斗相关开销 |
 | `/bwih debug hit <伤害> [攻击者] [来源]` | 模拟一次受击（填写来源前需先填攻击者） |
 | `/bwih debug combo [攻击者] [刀数]` | 模拟同一攻击者连击（2–10 刀，默认 3 刀） |
@@ -237,8 +257,8 @@ Alex 10.0 (39%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.5.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.5/BedwarsInfoHud-1.8.9-2.2.5.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.5.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.5/BedwarsInfoHud-1.12.2-2.2.5.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.6/BedwarsInfoHud-1.8.9-2.2.6.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.6.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.6/BedwarsInfoHud-1.12.2-2.2.6.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -264,8 +284,8 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
-- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、摘要样式按钮（详细 / 紧凑）、打开伤害记录目录按钮
-- 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「队伍升级追踪」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
+- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、摘要样式按钮（详细 / 紧凑）、摘要模块按钮（子页面内分别开关本命概览 / 逐刀明细 / 伤害来源占比 / 伤害类型占比）、打开伤害记录目录按钮
+- 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「统计窗口」「摘要模块」「队伍升级追踪」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
 - 切换中文 / 简称 / English 标签
@@ -347,7 +367,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 | `/bwih track off` | 临时关掉自动追踪 |
 | `/bwih dump` | 把最近 100 条系统聊天写到 `config/bwinfohud-chat.log` |
 
-`/bwih dump` 是给适配用的：进一局游戏、买一次升级，然后把那份日志发我，就能按该服的真实文案补精确规则（不用再靠猜）。战斗相关命令（`log`、`combat`、`debug`）见[战斗复盘](#combat)。
+`/bwih dump` 是给适配用的：进一局游戏、买一次升级，然后把那份日志发我，就能按该服的真实文案补精确规则（不用再靠猜）。战斗相关命令（`log`、`copy`、`send`、`combat`、`debug`）见[战斗复盘](#combat)。
 
 <a id="config"></a>
 ## 配置文件
@@ -376,6 +396,10 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 | `combat.writeCsv` | true | 把受击记录写入 `config/bwinfohud/combat` |
 | `combat.windowSeconds` | 10 | 死亡摘要的统计窗口，3–30 秒 |
 | `combat.summaryStyle` | 0 | 死亡摘要逐刀样式：0 = 详细（每刀一行），1 = 紧凑（按攻击者合并） |
+| `combat.summaryShowOverview` | true | 死亡摘要是否显示本命概览 |
+| `combat.summaryShowHits` | true | 死亡摘要是否显示逐刀明细 |
+| `combat.summaryShowTotals` | true | 死亡摘要是否显示伤害来源占比 |
+| `combat.summaryShowTypes` | true | 死亡摘要是否显示伤害类型占比 |
 | combat.globalDamageMode | false | 全局伤害计算模式：按每次重生到死亡统计，忽略起床战争对局边界 |
 
 > 早期内部测试版遗留的 `compact / showArmor / showSword / showDamage / showTotal` 已移除，残留键不会影响使用。
@@ -389,7 +413,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.5.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.6.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -397,7 +421,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.5.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.6.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 
