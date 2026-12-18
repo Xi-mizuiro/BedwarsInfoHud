@@ -44,6 +44,7 @@ public final class DamageTracker {
     private static final double TELEPORT_DEATH_DISTANCE_SQ = 16.0D * 16.0D;
 
     private static final long PUBLIC_SEND_COOLDOWN_NS = 3000000000L;
+    private static final long PUBLIC_SEND_DONE_FALLBACK_NS = 2000000000L;
 
     public static final int SEND_OK = 0;
     public static final int SEND_FULL_STARTED = 1;
@@ -65,6 +66,7 @@ public final class DamageTracker {
     private boolean hasPublicChatSend;
     private int publicChatTotalLines;
     private boolean publicChatDonePending;
+    private String publicChatDoneLine;
     private int lastPublicSendTotal;
 
     private List<CombatEvent> lastDeathEvents;
@@ -199,6 +201,13 @@ public final class DamageTracker {
 
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent event) {
+        if (publicChatDonePending && publicChatDoneLine != null
+                && event != null && event.message != null) {
+            String echo = UpgradeParser.stripColor(event.message.getUnformattedText());
+            if (echo.contains(publicChatDoneLine)) {
+                finishPublicChatSend(Minecraft.getMinecraft());
+            }
+        }
         HudConfig cfg = BedwarsInfoHud.config;
         if (cfg == null || !cfg.combatLog || event == null || event.message == null) {
             return;
@@ -878,6 +887,7 @@ public final class DamageTracker {
             publicChatQueue.clear();
             publicChatTotalLines = 0;
             publicChatDonePending = false;
+            publicChatDoneLine = null;
             return SEND_FAILED;
         }
     }
@@ -885,25 +895,22 @@ public final class DamageTracker {
     private static long publicSendIntervalNanos(HudConfig cfg) {
         float seconds = cfg == null
                 ? HudConfig.DEFAULT_SEND_FULL_INTERVAL_SECONDS
-                : GuiSendIntervalSlider.snapInterval(cfg.sendFullIntervalSeconds);
-        return (long) (seconds * 1000000000.0D);
+                : HudConfig.snapSendFullInterval(cfg.sendFullIntervalSeconds);
+        return Math.round(seconds * 1000.0F) * 1000000L;
     }
 
     private void processPublicChatQueue(Minecraft mc) {
-        long now = System.nanoTime();
         if (publicChatQueue.isEmpty()) {
-            if (!publicChatDonePending || now < nextPublicChatSendNanos) {
+            if (!publicChatDonePending) {
                 return;
             }
-            publicChatDonePending = false;
-            int total = publicChatTotalLines;
-            publicChatTotalLines = 0;
-            if (mc != null && mc.thePlayer != null && mc.ingameGUI != null) {
-                CombatReport.notifyLocal(mc, "bwinfohud.combat.send.full.done",
-                        Integer.valueOf(total));
+            if (System.nanoTime() < nextPublicChatSendNanos) {
+                return;
             }
+            finishPublicChatSend(mc);
             return;
         }
+        long now = System.nanoTime();
         if (now < nextPublicChatSendNanos) {
             return;
         }
@@ -914,17 +921,36 @@ public final class DamageTracker {
             String line = publicChatQueue.removeFirst();
             mc.thePlayer.sendChatMessage(line);
             hasPublicChatSend = true;
-            lastPublicChatSendNanos = System.nanoTime();
-            HudConfig cfg = BedwarsInfoHud.config;
-            nextPublicChatSendNanos = System.nanoTime() + publicSendIntervalNanos(cfg);
+            long sentAt = System.nanoTime();
+            lastPublicChatSendNanos = sentAt;
             if (publicChatQueue.isEmpty()) {
                 publicChatDonePending = true;
+                publicChatDoneLine = line;
+                nextPublicChatSendNanos = sentAt + PUBLIC_SEND_DONE_FALLBACK_NS;
+            } else {
+                HudConfig cfg = BedwarsInfoHud.config;
+                nextPublicChatSendNanos = sentAt + publicSendIntervalNanos(cfg);
             }
         } catch (RuntimeException e) {
             publicChatQueue.clear();
             publicChatTotalLines = 0;
             publicChatDonePending = false;
+            publicChatDoneLine = null;
             CombatReport.notifyLocal(mc, "bwinfohud.combat.send.failed");
+        }
+    }
+
+    private void finishPublicChatSend(Minecraft mc) {
+        if (!publicChatDonePending) {
+            return;
+        }
+        publicChatDonePending = false;
+        publicChatDoneLine = null;
+        int total = publicChatTotalLines;
+        publicChatTotalLines = 0;
+        if (mc != null && mc.thePlayer != null && mc.ingameGUI != null) {
+            CombatReport.notifyLocal(mc, "bwinfohud.combat.send.full.done",
+                    Integer.valueOf(total));
         }
     }
 
@@ -935,6 +961,7 @@ public final class DamageTracker {
         publicChatQueue.clear();
         publicChatTotalLines = 0;
         publicChatDonePending = false;
+        publicChatDoneLine = null;
         return true;
     }
 
@@ -1102,6 +1129,7 @@ public final class DamageTracker {
         publicChatQueue.clear();
         publicChatTotalLines = 0;
         publicChatDonePending = false;
+        publicChatDoneLine = null;
         lastPublicSendTotal = 0;
         nextPublicChatSendNanos = 0L;
         lastPublicChatSendNanos = 0L;

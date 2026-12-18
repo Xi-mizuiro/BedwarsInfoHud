@@ -172,6 +172,8 @@ public class SmokeTest {
         failures += check("window clamps ratio low", 3, GuiWindowSlider.secondsFor(-2.0F));
         failures += check("window clamps ratio high", 30, GuiWindowSlider.secondsFor(3.0F));
         failures += checkFloat("send interval default", 2.0F, HudConfig.DEFAULT_SEND_FULL_INTERVAL_SECONDS);
+        failures += checkFloat("config send interval clamp", 5.0F, HudConfig.snapSendFullInterval(8.0F));
+        failures += checkFloat("config send interval ratio", 2.8F, HudConfig.sendFullIntervalFor(0.5F));
         failures += checkFloat("send interval clamp low", 0.5F, GuiSendIntervalSlider.snapInterval(0.2F));
         failures += checkFloat("send interval clamp high", 5.0F, GuiSendIntervalSlider.snapInterval(9.0F));
         failures += checkFloat("send interval round down", 1.5F, GuiSendIntervalSlider.snapInterval(1.54F));

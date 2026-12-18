@@ -13,8 +13,8 @@ import java.util.Locale;
  */
 public class GuiSendIntervalSlider extends FadingButton {
 
-    public static final float MIN_SECONDS = 0.5F;
-    public static final float MAX_SECONDS = 5.0F;
+    public static final float MIN_SECONDS = HudConfig.MIN_SEND_FULL_INTERVAL_SECONDS;
+    public static final float MAX_SECONDS = HudConfig.MAX_SEND_FULL_INTERVAL_SECONDS;
 
     private final HudConfig cfg;
     private boolean dragging;
@@ -26,14 +26,12 @@ public class GuiSendIntervalSlider extends FadingButton {
     }
 
     public static float snapInterval(float raw) {
-        float clamped = Math.max(MIN_SECONDS, Math.min(MAX_SECONDS, raw));
-        return Math.round(clamped * 10.0F) / 10.0F;
+        return HudConfig.snapSendFullInterval(raw);
     }
 
     /** Maps a 0..1 slider position to a 0.1 second interval. */
     public static float intervalFor(float ratio) {
-        float clamped = Math.max(0.0F, Math.min(1.0F, ratio));
-        return snapInterval(MIN_SECONDS + clamped * (MAX_SECONDS - MIN_SECONDS));
+        return HudConfig.sendFullIntervalFor(ratio);
     }
 
     public boolean isDragging() {

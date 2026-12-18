@@ -30,7 +30,23 @@ public class HudConfig {
     public static final int DEFAULT_VERTICAL_OFFSET_Y = 295;
     public static final int DEFAULT_HORIZONTAL_OFFSET_X = 332;
     public static final int DEFAULT_HORIZONTAL_OFFSET_Y = 352;
+    public static final float MIN_SEND_FULL_INTERVAL_SECONDS = 0.5F;
+    public static final float MAX_SEND_FULL_INTERVAL_SECONDS = 5.0F;
     public static final float DEFAULT_SEND_FULL_INTERVAL_SECONDS = 2.0F;
+
+    /** Clamps and rounds a /bwih send full line interval to 0.1 second steps. */
+    public static float snapSendFullInterval(float raw) {
+        float clamped = Math.max(MIN_SEND_FULL_INTERVAL_SECONDS,
+                Math.min(MAX_SEND_FULL_INTERVAL_SECONDS, raw));
+        return Math.round(clamped * 10.0F) / 10.0F;
+    }
+
+    /** Maps a 0..1 slider position to a valid /bwih send full line interval. */
+    public static float sendFullIntervalFor(float ratio) {
+        float clamped = Math.max(0.0F, Math.min(1.0F, ratio));
+        return snapSendFullInterval(MIN_SEND_FULL_INTERVAL_SECONDS
+                + clamped * (MAX_SEND_FULL_INTERVAL_SECONDS - MIN_SEND_FULL_INTERVAL_SECONDS));
+    }
 
     public boolean enabled = true;
     public boolean background = true;
@@ -152,8 +168,8 @@ public class HudConfig {
         pSendFullInterval = configuration.get("combat", "sendFullInterval",
                 (double) DEFAULT_SEND_FULL_INTERVAL_SECONDS,
                 "Seconds between lines for /bwih send full",
-                (double) GuiSendIntervalSlider.MIN_SECONDS,
-                (double) GuiSendIntervalSlider.MAX_SECONDS);
+                (double) MIN_SEND_FULL_INTERVAL_SECONDS,
+                (double) MAX_SEND_FULL_INTERVAL_SECONDS);
         pCombatSummaryStyle = configuration.get("combat", "summaryStyle", SUMMARY_DETAILED,
                 "Death summary hit style: 0 = detailed timeline rows, 1 = compact grouped hits", 0, 1);
         pCombatSummaryShowOverview = configuration.get("combat", "summaryShowOverview", true,
@@ -188,7 +204,7 @@ public class HudConfig {
         combatLog = pCombatLog.getBoolean();
         combatLogFile = pCombatLogFile.getBoolean();
         combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
-        sendFullIntervalSeconds = GuiSendIntervalSlider.snapInterval((float) pSendFullInterval.getDouble());
+        sendFullIntervalSeconds = snapSendFullInterval((float) pSendFullInterval.getDouble());
         combatSummaryStyle = clamp(pCombatSummaryStyle.getInt(), SUMMARY_DETAILED, SUMMARY_COMPACT);
         summaryShowOverview = pCombatSummaryShowOverview.getBoolean();
         summaryShowHits = pCombatSummaryShowHits.getBoolean();
