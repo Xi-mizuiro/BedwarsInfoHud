@@ -1,0 +1,400 @@
+package com.ximizuiro.bwinfohud;
+
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.resources.I18n;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * In-game editor for config/bwinfohud/aliases.txt.
+ *
+ * The death summary sub-screen style is reused here: plain vanilla buttons and
+ * dark text fields, no custom textures, so it stays readable in every GUI scale.
+ */
+public class GuiAliasSettings extends GuiScreen {
+
+    private static final int BTN_BACK = 0;
+    private static final int BTN_TYPE = 1;
+    private static final int BTN_ADD = 2;
+    private static final int BTN_PREV = 10;
+    private static final int BTN_NEXT = 11;
+    private static final int BTN_DELETE_BASE = 100;
+
+    private final GuiScreen parent;
+
+    private UpgradeParser.Type selectedType = UpgradeParser.Type.PROTECTION;
+    private GuiTextField aliasField;
+    private GuiTextField levelField;
+    private GuiButton btnType;
+    private GuiButton btnAdd;
+    private GuiButton btnPrev;
+    private GuiButton btnNext;
+    private GuiButton btnBack;
+
+    private final List<GuiButton> rowButtons = new ArrayList<GuiButton>();
+    private final List<UpgradeAliases.Entry> rowEntries = new ArrayList<UpgradeAliases.Entry>();
+
+    private int page;
+    private int pageCount = 1;
+    private int visibleRows = 5;
+    private int formLeft;
+    private int formWidth;
+    private int formTop;
+    private int listLeft;
+    private int listTop;
+    private int listHeaderY;
+    private int statusY;
+    private int pageBarY;
+    private int aliasX;
+    private int aliasY;
+    private int levelX;
+    private int levelY;
+    private int levelWidth = 100;
+    private int fieldWidth;
+    private int deleteWidth = 44;
+
+    private String statusText = "";
+
+    public GuiAliasSettings(GuiScreen parent) {
+        this.parent = parent;
+    }
+
+    @Override
+    public void initGui() {
+        buttonList.clear();
+        rowButtons.clear();
+        rowEntries.clear();
+
+        formWidth = Math.max(200, Math.min(360, width - 30));
+        formLeft = width / 2 - formWidth / 2;
+        visibleRows = Math.max(1, Math.min(5, (height - 48 - 153) / 22));
+        int blockHeight = 153 + visibleRows * 22;
+        formTop = Math.max(36, Math.min(52, (height - blockHeight) / 2));
+        if (formTop + blockHeight > height - 6) {
+            formTop = Math.max(28, height - 6 - blockHeight);
+        }
+
+        int halfGap = 4;
+        int halfWidth = (formWidth - halfGap) / 2;
+        int rightLeft = formLeft + formWidth - halfWidth;
+        listLeft = formLeft;
+        statusY = formTop + 75;
+        listHeaderY = formTop + 91;
+        listTop = formTop + 105;
+        pageBarY = listTop + visibleRows * 22 + 4;
+
+        int navWidth = Math.max(54, Math.min(76, (formWidth - 56) / 2));
+        int backY = pageBarY + 24;
+        fieldWidth = formWidth;
+        levelWidth = halfWidth;
+        aliasX = formLeft;
+        aliasY = formTop + 25;
+        levelX = rightLeft;
+        levelY = formTop + 1;
+        deleteWidth = Math.max(42,
+                fontRenderer.getStringWidth(I18n.format("bwinfohud.gui.aliases.delete")) + 12);
+
+        aliasField = new GuiTextField(201, fontRenderer, aliasX, aliasY, formWidth, 18);
+        aliasField.setMaxStringLength(64);
+        aliasField.setCanLoseFocus(true);
+        aliasField.setFocused(true);
+        levelField = new GuiTextField(202, fontRenderer, levelX, levelY, halfWidth, 18);
+        levelField.setMaxStringLength(2);
+        levelField.setCanLoseFocus(true);
+        levelField.setFocused(false);
+
+        btnType = new GuiButton(BTN_TYPE, formLeft, formTop, halfWidth, 20, "");
+        btnAdd = new GuiButton(BTN_ADD, formLeft, formTop + 49, formWidth, 20,
+                I18n.format("bwinfohud.gui.aliases.add"));
+        btnPrev = new GuiButton(BTN_PREV, formLeft, pageBarY, navWidth, 20,
+                I18n.format("bwinfohud.gui.aliases.prev"));
+        btnNext = new GuiButton(BTN_NEXT, formLeft + formWidth - navWidth, pageBarY, navWidth, 20,
+                I18n.format("bwinfohud.gui.aliases.next"));
+        btnBack = new GuiButton(BTN_BACK, formLeft, backY, formWidth, 20,
+                I18n.format("bwinfohud.gui.aliases.back"));
+
+        buttonList.add(btnType);
+        buttonList.add(btnAdd);
+        buttonList.add(btnPrev);
+        buttonList.add(btnNext);
+        buttonList.add(btnBack);
+        refreshPage();
+    }
+
+    private void refreshPage() {
+        for (GuiButton button : rowButtons) {
+            buttonList.remove(button);
+        }
+        rowButtons.clear();
+        rowEntries.clear();
+
+        List<UpgradeAliases.Entry> all = UpgradeAliases.snapshot();
+        pageCount = Math.max(1, (all.size() + visibleRows - 1) / visibleRows);
+        if (page < 0) {
+            page = 0;
+        }
+        if (page >= pageCount) {
+            page = pageCount - 1;
+        }
+        int start = page * visibleRows;
+        for (int i = 0; i < visibleRows; i++) {
+            int index = start + i;
+            if (index >= all.size()) {
+                break;
+            }
+            UpgradeAliases.Entry entry = all.get(index);
+            rowEntries.add(entry);
+            GuiButton delete = new GuiButton(BTN_DELETE_BASE + i,
+                    listLeft + formWidth - deleteWidth, listTop + i * 22, deleteWidth, 18,
+                    I18n.format("bwinfohud.gui.aliases.delete"));
+            rowButtons.add(delete);
+            buttonList.add(delete);
+        }
+        btnType.displayString = I18n.format("bwinfohud.gui.aliases.type", typeLabel(selectedType));
+        btnPrev.enabled = page > 0;
+        btnNext.enabled = page < pageCount - 1;
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        if (aliasField != null) {
+            aliasField.updateCursorCounter();
+        }
+        if (levelField != null) {
+            levelField.updateCursorCounter();
+        }
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws IOException {
+        if (!button.enabled) {
+            return;
+        }
+        if (button.id == BTN_BACK) {
+            mc.displayGuiScreen(parent);
+            return;
+        }
+        if (button.id == BTN_TYPE) {
+            selectedType = nextType(selectedType);
+            refreshPage();
+            return;
+        }
+        if (button.id == BTN_ADD) {
+            addAlias();
+            return;
+        }
+        if (button.id == BTN_PREV) {
+            if (page > 0) {
+                page--;
+                refreshPage();
+            }
+            return;
+        }
+        if (button.id == BTN_NEXT) {
+            if (page < pageCount - 1) {
+                page++;
+                refreshPage();
+            }
+            return;
+        }
+        if (button.id >= BTN_DELETE_BASE && button.id < BTN_DELETE_BASE + rowEntries.size()) {
+            UpgradeAliases.Entry entry = rowEntries.get(button.id - BTN_DELETE_BASE);
+            UpgradeAliases.RemoveResult result = UpgradeAliases.remove(entry.type, entry.text);
+            if (result == UpgradeAliases.RemoveResult.REMOVED) {
+                statusText = I18n.format("bwinfohud.gui.aliases.removed", entry.text);
+            } else if (result == UpgradeAliases.RemoveResult.NOT_FOUND) {
+                statusText = I18n.format("bwinfohud.gui.aliases.notfound");
+            } else {
+                statusText = I18n.format("bwinfohud.gui.aliases.savefailed");
+            }
+            refreshPage();
+        }
+    }
+
+    private void addAlias() {
+        String levelRaw = levelField.getText().trim();
+        int level = UpgradeAliases.LEVEL_AUTO;
+        if (!levelRaw.isEmpty()) {
+            try {
+                level = Integer.parseInt(levelRaw);
+            } catch (NumberFormatException e) {
+                statusText = I18n.format("bwinfohud.gui.aliases.bad.level");
+                return;
+            }
+            if (level < UpgradeAliases.MIN_LEVEL || level > UpgradeAliases.MAX_LEVEL) {
+                statusText = I18n.format("bwinfohud.gui.aliases.bad.level");
+                return;
+            }
+        }
+        String rawAlias = aliasField.getText();
+        String displayAlias = UpgradeAliases.normalizeAliasText(rawAlias);
+        UpgradeAliases.AddResult result = UpgradeAliases.add(selectedType, rawAlias, level);
+        switch (result) {
+            case ADDED:
+                statusText = I18n.format("bwinfohud.gui.aliases.added", displayAlias);
+                aliasField.setText("");
+                aliasField.setFocused(true);
+                levelField.setFocused(false);
+                page = Integer.MAX_VALUE;
+                refreshPage();
+                return;
+            case UPDATED:
+                statusText = I18n.format("bwinfohud.gui.aliases.updated", displayAlias);
+                aliasField.setText("");
+                aliasField.setFocused(true);
+                levelField.setFocused(false);
+                refreshPage();
+                return;
+            case EMPTY:
+                statusText = I18n.format("bwinfohud.gui.aliases.empty");
+                return;
+            case TOO_SHORT:
+                statusText = I18n.format("bwinfohud.gui.aliases.short");
+                return;
+            case TOO_LONG:
+                statusText = I18n.format("bwinfohud.gui.aliases.long");
+                return;
+            case INVALID_CHAR:
+                statusText = I18n.format("bwinfohud.gui.aliases.badchar");
+                return;
+            case LIMIT:
+                statusText = I18n.format("bwinfohud.gui.aliases.limit");
+                return;
+            case INVALID_LEVEL:
+                statusText = I18n.format("bwinfohud.gui.aliases.bad.level");
+                return;
+            case SAVE_FAILED:
+            default:
+                statusText = I18n.format("bwinfohud.gui.aliases.savefailed");
+        }
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+        drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.aliases.title"),
+                width / 2, 10, 0xFFFFFF);
+        drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.aliases.hint"),
+                width / 2, 22, 0xA0A0A0);
+        super.drawScreen(mouseX, mouseY, partialTicks);
+
+        aliasField.drawTextBox();
+        levelField.drawTextBox();
+        drawPlaceholder(aliasField, aliasX, aliasY, fieldWidth,
+                I18n.format("bwinfohud.gui.aliases.alias.placeholder"));
+        drawPlaceholder(levelField, levelX, levelY, levelWidth,
+                I18n.format("bwinfohud.gui.aliases.level.placeholder"));
+
+        List<UpgradeAliases.Entry> all = UpgradeAliases.snapshot();
+        fontRenderer.drawString(I18n.format("bwinfohud.gui.aliases.list.header",
+                Integer.valueOf(all.size())), listLeft + 2, listHeaderY, 0xD0D0D0);
+        if (all.isEmpty()) {
+            drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.aliases.list.empty"),
+                    formLeft + formWidth / 2, listTop + 12, 0x909090);
+        } else {
+            for (int i = 0; i < rowEntries.size(); i++) {
+                UpgradeAliases.Entry entry = rowEntries.get(i);
+                int rowY = listTop + i * 22;
+                String line = I18n.format("bwinfohud.gui.aliases.entry",
+                        typeLabel(entry.type), entry.text, levelLabel(entry.level));
+                int maxWidth = listLeft + formWidth - deleteWidth - 8 - (listLeft + 6);
+                line = fontRenderer.trimStringToWidth(line, Math.max(20, maxWidth));
+                fontRenderer.drawStringWithShadow(line, listLeft + 6, rowY + 5, 0xFFFFFF);
+            }
+        }
+
+        String pageText = I18n.format("bwinfohud.gui.aliases.page",
+                Integer.valueOf(page + 1), Integer.valueOf(pageCount));
+        drawCenteredString(fontRenderer, pageText, formLeft + formWidth / 2, pageBarY + 6, 0xCCCCCC);
+
+        boolean hasStatus = !statusText.isEmpty();
+        String message = hasStatus ? statusText : I18n.format("bwinfohud.gui.aliases.formhint");
+        int messageWidth = fontRenderer.getStringWidth(UpgradeParser.stripColor(message));
+        int messageX = Math.max(4, width / 2 - messageWidth / 2);
+        fontRenderer.drawStringWithShadow(message, messageX, statusY, hasStatus ? 0xFFFFFF : 0x909090);
+    }
+
+    private void drawPlaceholder(GuiTextField field, int x, int y, int fieldWidthPx, String placeholder) {
+        if (field.getText().isEmpty()) {
+            String clipped = fontRenderer.trimStringToWidth(placeholder, Math.max(10, fieldWidthPx - 8));
+            fontRenderer.drawString(clipped, x + 5, y + 5, 0x808080);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        // Only route clicks inside a field to that field. Buttons keep the
+        // current text field focused (and its caret visible) after clicking.
+        if (aliasField != null && levelField != null
+                && mouseX >= aliasX && mouseX < aliasX + fieldWidth
+                && mouseY >= aliasY && mouseY < aliasY + 18) {
+            levelField.setFocused(false);
+            aliasField.mouseClicked(mouseX, mouseY, mouseButton);
+        } else if (aliasField != null && levelField != null
+                && mouseX >= levelX && mouseX < levelX + levelWidth
+                && mouseY >= levelY && mouseY < levelY + 18) {
+            aliasField.setFocused(false);
+            levelField.mouseClicked(mouseX, mouseY, mouseButton);
+        }
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode == 1) {
+            mc.displayGuiScreen(parent);
+            return;
+        }
+        if (keyCode == 28 && !aliasField.getText().trim().isEmpty()) {
+            addAlias();
+            return;
+        }
+        if (levelField.isFocused() && keyCode == 0 && !Character.isDigit(typedChar)) {
+            return;
+        }
+        boolean aliasChanged = aliasField.textboxKeyTyped(typedChar, keyCode);
+        boolean levelChanged = levelField.textboxKeyTyped(typedChar, keyCode);
+        if ((aliasChanged || levelChanged) && !statusText.isEmpty()) {
+            statusText = "";
+        }
+        if (!aliasChanged && !levelChanged) {
+            super.keyTyped(typedChar, keyCode);
+        }
+    }
+
+    @Override
+    public void onGuiClosed() {
+        super.onGuiClosed();
+    }
+
+    private static UpgradeParser.Type nextType(UpgradeParser.Type current) {
+        UpgradeParser.Type[] values = UpgradeParser.Type.values();
+        return values[(current.ordinal() + 1) % values.length];
+    }
+
+    private static String typeLabel(UpgradeParser.Type type) {
+        switch (type) {
+            case PROTECTION:
+                return I18n.format("bwinfohud.prot");
+            case SHARPNESS:
+                return I18n.format("bwinfohud.sharp");
+            case MINING:
+                return I18n.format("bwinfohud.mining");
+            case FORGE:
+            default:
+                return I18n.format("bwinfohud.forge");
+        }
+    }
+
+    private static String levelLabel(int level) {
+        if (level <= 0) {
+            return I18n.format("bwinfohud.gui.aliases.level.auto");
+        }
+        return I18n.format("bwinfohud.gui.aliases.level.fixed", Integer.valueOf(level));
+    }
+}

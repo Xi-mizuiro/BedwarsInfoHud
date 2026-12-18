@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.2.9**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.2.9) &nbsp;·&nbsp;
+[**下载 v2.3.0-beta1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.0-beta1) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -52,6 +52,7 @@
 | **手持剑锋利** | 实时读取当前手持武器的 Sharpness 等级，换剑自动更新。 |
 | **挖掘 / 熔炉按需出现** | 这两项平时要回基地确认；检测到队伍等级后直接追加显示，未检测到时不占位置，可在配置文件里单独关闭。 |
 | **聊天 + 计分板追踪** | 没读到装备附魔时，用队伍升级提示补上；支持中文、英文、罗马数字、中文数字和全角数字。 |
+| **自定义升级别名** | 遇到未内置的服务器文案，可在设置界面直接为保护 / 锋利 / 挖掘 / 熔炉添加别名；自动识别等级或固定 1–20 级，立即生效。 |
 | **装备反向校验** | 护甲 / 剑上的真实附魔会回写追踪等级，聊天漏消息也不会一直停在旧值。 |
 | **战斗复盘** | 每次受击记录伤害、来源与血量变化；支持死亡摘要（详细 / 紧凑样式）、对局结束伤害总结、CSV 日志、公屏发送与调试模拟。 |
 | **轻量、纯客户端** | 不改包、不改协议、不需要服务端安装；Lunar Client 1.8.9 / 1.12.2 的 Forge 模组目录可直接加载。 |
@@ -257,8 +258,8 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.2.9.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.9/BedwarsInfoHud-1.8.9-2.2.9.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.2.9.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.2.9/BedwarsInfoHud-1.12.2-2.2.9.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.0-beta1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0-beta1/BedwarsInfoHud-1.8.9-2.3.0-beta1.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.0-beta1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0-beta1/BedwarsInfoHud-1.12.2-2.3.0-beta1.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -285,8 +286,8 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
-- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、公屏逐行间隔滑条（0.5–5.0 秒，默认 2 秒，用于 `/bwih send full`）、摘要样式按钮（详细 / 紧凑）、摘要模块按钮（子页面内分别开关本命概览 / 逐刀明细 / 伤害来源占比 / 伤害类型占比）、打开伤害记录目录按钮
-- 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「统计窗口」「摘要模块」「队伍升级追踪」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
+- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、公屏逐行间隔滑条（0.5–5.0 秒，默认 2 秒，用于 `/bwih send full`）、摘要样式按钮（详细 / 紧凑）、摘要模块按钮（子页面内分别开关本命概览 / 逐刀明细 / 伤害来源占比 / 伤害类型占比）、打开伤害记录目录按钮、自定义别名按钮（子页面内添加 / 删除保护、锋利、挖掘、熔炉别名）
+- 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「统计窗口」「摘要模块」「队伍升级追踪」「自定义别名」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
 - 切换中文 / 简称 / English 标签
@@ -349,6 +350,23 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 `xxx` 是购买者名字，不影响识别；提示里带不带“了”（`购买了`）都能匹配。
 
 > 挖掘等级 **不读药水 buff，也不读镐子自带的效率附魔**：该服的急迫还有别的来源，镐子开局自带效率 I，这两者都不能代表队伍挖掘升级；只认上表的购买提示（疯狂矿工 = 1、癫狂矿工 = 2）。计分板也只认这两个别名，不认单独的“急迫 I / 效率 I”。队友购买「挖掘疲劳陷阱」属于陷阱，不会误触发挖掘等级。
+
+### 自定义升级别名
+
+遇到未内置的服务器升级文案，按 `H` 打开设置，点「自定义别名...」即可在游戏内添加、查看和删除；也可直接编辑 `config/bwinfohud/aliases.txt`（UTF-8，启动时读取一次；设置界面或命令修改立即生效；重置设置不会清空别名）。
+
+- **四种类型**：保护 / 锋利 / 挖掘 / 熔炉（文件名写 `protection` / `sharpness` / `mining` / `forge`）。
+- **自动等级**（默认）：读取别名后面的等级（阿拉伯 / 罗马 / 中文数字）；整行是升级文案但没有数字时按 +1 递增。例如 `protection=圣盾` 可识别 `队伍升级：圣盾 III` → 保护 3。
+- **固定等级**：把别名绑定到 1–20 级，消息里不需要出现数字。例如 `protection=精致护甲|1`，或命令 `/bwih alias add protection 精致护甲 1`。
+- **匹配规则**：别名 2–32 个字符，按类型区分，英文不区分大小写，忽略颜色代码；多个别名同时命中时优先最长别名；失败提示（如“购买失败”“insufficient”）和挖掘疲劳陷阱不会触发升级；自定义的挖掘别名视为明确的升级证据（聊天与计分板均生效）。
+- 最多 64 条；别名文本不能包含 `=`、`|` 或控制字符。
+
+| 命令 | 作用 |
+|---|---|
+| `/bwih alias list` | 查看已配置的全部别名（`/bwih alias` 同效） |
+| `/bwih alias add <prot\|sharp\|mining\|forge> <别名> [等级]` | 添加或更新别名；省略等级为自动识别，填写 1–20 为固定等级 |
+| `/bwih alias remove <prot\|sharp\|mining\|forge> <别名>` | 删除指定别名 |
+| `/bwih alias clear` | 清空全部自定义别名 |
 
 ### 换局清零
 
@@ -415,7 +433,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.2.9.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.0-beta1.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -423,7 +441,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.2.9.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.0-beta1.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

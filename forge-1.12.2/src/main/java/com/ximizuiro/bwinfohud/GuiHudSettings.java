@@ -42,6 +42,7 @@ public class GuiHudSettings extends GuiScreen {
     private FadingButton btnSummary;
     private FadingButton btnModules;
     private FadingButton btnOpen;
+    private FadingButton btnAliases;
     private FadingButton btnReset;
     private FadingButton btnDone;
 
@@ -112,8 +113,8 @@ public class GuiHudSettings extends GuiScreen {
                 top + 178, buttonWidth * 2 + gap, buttonHeight, cfg);
         btnModules = new FadingButton(16, width / 2 - (buttonWidth * 2 + gap) / 2, top + 202,
                 buttonWidth * 2 + gap, buttonHeight, "");
-        btnOpen = new FadingButton(15, width / 2 - (buttonWidth * 2 + gap) / 2, top + 226,
-                buttonWidth * 2 + gap, buttonHeight, "");
+        btnOpen = new FadingButton(15, left, top + 226, buttonWidth, buttonHeight, "");
+        btnAliases = new FadingButton(18, right, top + 226, buttonWidth, buttonHeight, "");
         btnReset = new FadingButton(7, left, top + 250, buttonWidth, buttonHeight, "");
         btnDone = new FadingButton(0, right, top + 250, buttonWidth, buttonHeight, "");
 
@@ -128,6 +129,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnCsv);
         buttonList.add(btnModules);
         buttonList.add(btnOpen);
+        buttonList.add(btnAliases);
         buttonList.add(btnReset);
         buttonList.add(btnScale);
         buttonList.add(btnWindow);
@@ -162,6 +164,7 @@ public class GuiHudSettings extends GuiScreen {
         btnSummary.displayString = I18n.format("bwinfohud.gui.combat.style",
                 I18n.format(summaryStyleKey(cfg.combatSummaryStyle)));
         btnOpen.displayString = I18n.format("bwinfohud.gui.combat.open");
+        btnAliases.displayString = I18n.format("bwinfohud.gui.aliases.open");
         btnModules.displayString = I18n.format("bwinfohud.gui.combat.modules");
         btnReset.displayString = I18n.format(resetPending
                 ? "bwinfohud.gui.reset.confirm" : "bwinfohud.gui.reset");
@@ -218,6 +221,7 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.style",
                 I18n.format(summaryStyleKey(HudConfig.SUMMARY_COMPACT))));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.open"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.aliases.open"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.modules"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.reset.confirm"));
@@ -337,6 +341,9 @@ public class GuiHudSettings extends GuiScreen {
             case 16:
                 mc.displayGuiScreen(new GuiSummarySettings(this));
                 return;
+            case 18:
+                mc.displayGuiScreen(new GuiAliasSettings(this));
+                return;
             default:
                 break;
         }
@@ -454,6 +461,8 @@ public class GuiHudSettings extends GuiScreen {
             prefix = "bwinfohud.gui.combat.modules.tooltip";
         } else if (isOverButton(btnTracking, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.tracking.tooltip";
+        } else if (isOverButton(btnAliases, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.aliases.open.tooltip";
         } else {
             return;
         }

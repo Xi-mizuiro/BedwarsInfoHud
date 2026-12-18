@@ -1,5 +1,6 @@
 package com.ximizuiro.bwinfohud;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,6 +38,15 @@ public final class UpgradeParser {
     private static final Pattern UPGRADE_VERB = Pattern.compile(
             "升级|升到|升至|提升|购买|已购买|解锁|已解锁|获得|强化|获得|"
                     + "upgrade|upgraded|purchased|unlocked|bought|activated|now have",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern UPGRADE_FAILURE = Pattern.compile(
+            "购买失败|升级失败|解锁失败|操作失败|请求失败|无法购买|不能购买|无法升级|不能升级|"
+                    + "余额不足|经验不足|金币不足|点券不足|"
+                    + "(?:购买|升级|解锁|强化|提升)[^\\n]{0,12}失败|"
+                    + "(?:purchase|buy|upgrade|unlock|operation)\\s+failed|"
+                    + "failed to (?:purchase|buy|upgrade|unlock)|"
+                    + "cannot (?:purchase|buy|upgrade|unlock)|"
+                    + "(?:don['’]t|do not|doesn['’]t|does not) have enough|not enough|insufficient",
             Pattern.CASE_INSENSITIVE);
     private static final String START_PHRASES =
             "游戏(?:已经?|已)?开始|对局(?:已经?|已)?开始|本局(?:已经?|已)?开始|"
@@ -192,17 +202,22 @@ public final class UpgradeParser {
         return plain != null && UPGRADE_VERB.matcher(stripColor(plain)).find();
     }
 
+    /** Failed purchases / upgrades must never raise a tier or trigger the +1 fallback. */
+    public static boolean isUpgradeFailure(String plain) {
+        return plain != null && UPGRADE_FAILURE.matcher(stripColor(plain)).find();
+    }
+
     public static boolean containsKeyword(String plain, Type type) {
         if (plain == null) {
             return false;
         }
-        String lower = stripColor(plain).toLowerCase(Locale.ROOT);
+        String lower = normalizeNumerals(stripColor(plain)).toLowerCase(Locale.ROOT);
         for (String keyword : type.keywords()) {
             if (lower.contains(keyword)) {
                 return true;
             }
         }
-        return false;
+        return matchesCustomAliasLower(lower, type);
     }
 
     /**
@@ -218,13 +233,16 @@ public final class UpgradeParser {
             return false;
         }
         String text = stripColor(plain);
-        if (MINING_FAILURE.matcher(text).find()) {
-            return false;
-        }
-        if (MINING_FATIGUE_TRAP.matcher(text).find()) {
+        if (MINING_FAILURE.matcher(text).find() || MINING_FATIGUE_TRAP.matcher(text).find()
+                || UPGRADE_FAILURE.matcher(text).find()) {
             return false;
         }
         if (parseAliasLevel(text, Type.MINING) > 0) {
+            return true;
+        }
+        // An explicitly configured Mining alias is proof of the team upgrade,
+        // even when the line has no level yet (handled by the +1 fallback).
+        if (hasCustomAliasLower(normalizeNumerals(text).toLowerCase(Locale.ROOT), Type.MINING)) {
             return true;
         }
         if (MINING_EFFICIENCY.matcher(text).find() || MINING_TOOL.matcher(text).find()) {
@@ -244,7 +262,11 @@ public final class UpgradeParser {
             return -1;
         }
         String text = normalizeNumerals(stripColor(plain));
-        if (type == Type.MINING && MINING_FAILURE.matcher(text).find()) {
+        if (UPGRADE_FAILURE.matcher(text).find()) {
+            return -1;
+        }
+        if (type == Type.MINING && (MINING_FAILURE.matcher(text).find()
+                || MINING_FATIGUE_TRAP.matcher(text).find())) {
             return -1;
         }
         int alias = parseAliasLevel(text, type);
@@ -289,11 +311,99 @@ public final class UpgradeParser {
     }
 
     /**
+     * Explicit alias evidence: built-in shop names, then user configured fixed
+     * level aliases, then user configured auto level aliases (number after the
+     * alias). Built-in generic keywords and user aliases are deliberately kept
+     * apart because Mining only trusts explicit evidence on the scoreboard.
+     */
+    static int parseAliasLevel(String text, Type type) {
+        if (text == null) {
+            return -1;
+        }
+        int builtin = parseBuiltinAliasLevel(text, type);
+        if (builtin > 0) {
+            return builtin;
+        }
+        if (UpgradeAliases.isEmpty()) {
+            return -1;
+        }
+        String normalized = normalizeNumerals(text);
+        String lower = normalized.toLowerCase(Locale.ROOT);
+        int fixed = customFixedLevel(lower, type);
+        if (fixed > 0) {
+            return fixed;
+        }
+        return customAutoLevel(normalized, lower, type);
+    }
+
+    private static int customFixedLevel(String lower, Type type) {
+        List<UpgradeAliases.Entry> aliases = UpgradeAliases.snapshot();
+        int bestLength = -1;
+        int bestLevel = -1;
+        for (UpgradeAliases.Entry entry : aliases) {
+            if (entry.type != type || entry.level <= 0) {
+                continue;
+            }
+            if (lower.contains(entry.normalized) && entry.normalized.length() > bestLength) {
+                bestLength = entry.normalized.length();
+                bestLevel = entry.level;
+            }
+        }
+        return bestLevel;
+    }
+
+    private static int customAutoLevel(String text, String lower, Type type) {
+        List<UpgradeAliases.Entry> aliases = UpgradeAliases.snapshot();
+        int bestLength = -1;
+        int bestLevel = -1;
+        for (UpgradeAliases.Entry entry : aliases) {
+            if (entry.type != type || entry.level > 0) {
+                continue;
+            }
+            int from = 0;
+            while (from <= lower.length()) {
+                int index = lower.indexOf(entry.normalized, from);
+                if (index < 0) {
+                    break;
+                }
+                int after = index + entry.normalized.length();
+                Matcher matcher = LEVEL.matcher(text);
+                if (matcher.find(after) && matcher.start() - after <= MAX_GAP) {
+                    int level = toLevel(matcher.group(1));
+                    if (level > 0 && level <= 20) {
+                        if (entry.normalized.length() > bestLength) {
+                            bestLength = entry.normalized.length();
+                            bestLevel = level;
+                        }
+                        break;
+                    }
+                }
+                from = after;
+            }
+        }
+        return bestLevel;
+    }
+
+    private static boolean matchesCustomAliasLower(String lower, Type type) {
+        return hasCustomAliasLower(lower, type);
+    }
+
+    private static boolean hasCustomAliasLower(String lower, Type type) {
+        List<UpgradeAliases.Entry> aliases = UpgradeAliases.snapshot();
+        for (UpgradeAliases.Entry entry : aliases) {
+            if (entry.type == type && lower.contains(entry.normalized)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Server specific item names that carry a tier without any number, e.g.
      * 洛花星雨 (wdsj.net) prints "xxx购买精致护甲" ... "xxx购买无敌护甲" for
      * protection I-IV and "xxx购买磨刀石" for sharpness I.
      */
-    static int parseAliasLevel(String text, Type type) {
+    private static int parseBuiltinAliasLevel(String text, Type type) {
         if (text == null) {
             return -1;
         }

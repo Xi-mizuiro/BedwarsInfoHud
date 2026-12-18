@@ -34,7 +34,7 @@ public class CommandBwih extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|dump|log [clear|<page>]|copy|send [full|cancel]|combat <on|off>|debug ...]";
+        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|alias [list|add|remove|clear]|dump|log [clear|<page>]|copy|send [full|cancel]|combat <on|off>|debug ...]";
     }
 
     @Override
@@ -83,6 +83,10 @@ public class CommandBwih extends CommandBase {
                 UpgradeTracker.reset();
             }
             reply(sender, TextFormatting.GREEN + "Upgrade tracking " + (on ? "enabled" : "disabled") + ".");
+            return;
+        }
+        if ("alias".equalsIgnoreCase(args[0])) {
+            handleAlias(sender, args);
             return;
         }
         if ("log".equalsIgnoreCase(args[0])) {
@@ -298,6 +302,164 @@ public class CommandBwih extends CommandBase {
             return;
         }
         reply(sender, TextFormatting.RED + usage);
+    }
+
+    private static void handleAlias(ICommandSender sender, String[] args) {
+        String usage = "Usage: /bwih alias [list|add <prot|sharp|mining|forge> <alias> [level]|remove <prot|sharp|mining|forge> <alias>|clear]";
+        if (args.length < 2 || "list".equalsIgnoreCase(args[1])) {
+            List<UpgradeAliases.Entry> all = UpgradeAliases.all();
+            if (all.isEmpty()) {
+                reply(sender, TextFormatting.GRAY + "No custom aliases. Add them in the settings screen or with /bwih alias add.");
+                return;
+            }
+            reply(sender, TextFormatting.GRAY + "Custom aliases (" + all.size() + "):");
+            for (UpgradeParser.Type type : UpgradeParser.Type.values()) {
+                StringBuilder line = new StringBuilder();
+                for (UpgradeAliases.Entry entry : all) {
+                    if (entry.type != type) {
+                        continue;
+                    }
+                    if (line.length() > 0) {
+                        line.append(TextFormatting.GRAY).append(", ");
+                    }
+                    line.append(TextFormatting.WHITE).append(entry.text)
+                            .append(TextFormatting.DARK_GRAY).append(" (")
+                            .append(TextFormatting.GRAY)
+                            .append(entry.level > 0 ? Integer.toString(entry.level) : "auto")
+                            .append(TextFormatting.DARK_GRAY).append(")");
+                }
+                if (line.length() > 0) {
+                    reply(sender, TextFormatting.AQUA + typeLabel(type) + TextFormatting.GRAY + ": " + line);
+                }
+            }
+            return;
+        }
+        if ("add".equalsIgnoreCase(args[1])) {
+            if (args.length < 4) {
+                reply(sender, TextFormatting.RED + usage);
+                return;
+            }
+            UpgradeParser.Type type = parseType(args[2]);
+            if (type == null) {
+                reply(sender, TextFormatting.RED + "Unknown type: " + args[2]
+                        + " (prot|sharp|mining|forge)");
+                return;
+            }
+            int level = UpgradeAliases.LEVEL_AUTO;
+            int aliasEnd = args.length;
+            if (args.length >= 5) {
+                String last = args[args.length - 1];
+                try {
+                    level = Integer.parseInt(last);
+                    aliasEnd = args.length - 1;
+                    if (level < UpgradeAliases.MIN_LEVEL || level > UpgradeAliases.MAX_LEVEL) {
+                        reply(sender, TextFormatting.RED
+                                + aliasError(UpgradeAliases.AddResult.INVALID_LEVEL));
+                        return;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // The trailing token is part of the alias text.
+                }
+                if (aliasEnd <= 3) {
+                    reply(sender, TextFormatting.RED + usage);
+                    return;
+                }
+            }
+            StringBuilder alias = new StringBuilder();
+            for (int i = 3; i < aliasEnd; i++) {
+                if (alias.length() > 0) {
+                    alias.append(' ');
+                }
+                alias.append(args[i]);
+            }
+            UpgradeAliases.AddResult result = UpgradeAliases.add(type, alias.toString(), level);
+            if (result == UpgradeAliases.AddResult.ADDED || result == UpgradeAliases.AddResult.UPDATED) {
+                reply(sender, TextFormatting.GREEN + (result == UpgradeAliases.AddResult.ADDED ? "Added" : "Updated")
+                        + " alias: " + UpgradeAliases.typeId(type) + " = " + UpgradeAliases.normalizeAliasText(alias.toString())
+                        + (level > 0 ? " (level " + level + ")" : " (auto)"));
+            } else {
+                reply(sender, TextFormatting.RED + aliasError(result));
+            }
+            return;
+        }
+        if ("remove".equalsIgnoreCase(args[1])) {
+            if (args.length < 4) {
+                reply(sender, TextFormatting.RED + usage);
+                return;
+            }
+            UpgradeParser.Type type = parseType(args[2]);
+            if (type == null) {
+                reply(sender, TextFormatting.RED + "Unknown type: " + args[2]
+                        + " (prot|sharp|mining|forge)");
+                return;
+            }
+            StringBuilder alias = new StringBuilder();
+            for (int i = 3; i < args.length; i++) {
+                if (alias.length() > 0) {
+                    alias.append(' ');
+                }
+                alias.append(args[i]);
+            }
+            UpgradeAliases.RemoveResult result = UpgradeAliases.remove(type, alias.toString());
+            if (result == UpgradeAliases.RemoveResult.REMOVED) {
+                reply(sender, TextFormatting.GREEN + "Removed alias: " + UpgradeAliases.typeId(type)
+                        + " = " + UpgradeAliases.normalizeAliasText(alias.toString()));
+            } else if (result == UpgradeAliases.RemoveResult.NOT_FOUND) {
+                reply(sender, TextFormatting.RED + "Alias not found.");
+            } else {
+                reply(sender, TextFormatting.RED + "Could not save " + aliasesPath());
+            }
+            return;
+        }
+        if ("clear".equalsIgnoreCase(args[1])) {
+            int removed = UpgradeAliases.clearAll();
+            if (removed < 0) {
+                reply(sender, TextFormatting.RED + "Could not save " + aliasesPath());
+            } else {
+                reply(sender, TextFormatting.GREEN + "Cleared " + removed + " custom aliases.");
+            }
+            return;
+        }
+        reply(sender, TextFormatting.RED + usage);
+    }
+
+    private static String aliasError(UpgradeAliases.AddResult result) {
+        switch (result) {
+            case EMPTY:
+                return "Alias cannot be empty.";
+            case TOO_SHORT:
+                return "Alias must be at least " + UpgradeAliases.MIN_LENGTH + " characters.";
+            case TOO_LONG:
+                return "Alias can be at most " + UpgradeAliases.MAX_LENGTH + " characters.";
+            case INVALID_CHAR:
+                return "Alias cannot contain =, | or control characters.";
+            case INVALID_LEVEL:
+                return "Level must be 1-20 (or omit for auto).";
+            case LIMIT:
+                return "Alias limit reached (" + UpgradeAliases.MAX_ENTRIES + ").";
+            case SAVE_FAILED:
+            default:
+                return "Could not save " + aliasesPath();
+        }
+    }
+
+    private static String aliasesPath() {
+        File file = UpgradeAliases.file();
+        return file == null ? "config/bwinfohud/aliases.txt" : file.getAbsolutePath();
+    }
+
+    private static String typeLabel(UpgradeParser.Type type) {
+        switch (type) {
+            case PROTECTION:
+                return tr("bwinfohud.prot");
+            case SHARPNESS:
+                return tr("bwinfohud.sharp");
+            case MINING:
+                return tr("bwinfohud.mining");
+            case FORGE:
+            default:
+                return tr("bwinfohud.forge");
+        }
     }
 
     private static String sendResultKey(int result) {

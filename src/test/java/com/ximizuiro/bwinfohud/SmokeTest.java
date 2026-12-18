@@ -9,6 +9,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -84,6 +85,7 @@ public class SmokeTest {
         System.out.println("[info] clean name = " + EnchantScanner.cleanName(plain));
 
         failures += parserTests();
+        failures += aliasTests();
         failures += trackerTests();
         failures += layoutTests();
         failures += colorTests();
@@ -647,6 +649,168 @@ public class SmokeTest {
         System.out.println("[info] scoreboard line = "
                 + UpgradeParser.parseLevel("\u00a7e保护: \u00a7b\u00a7lIII", UpgradeParser.Type.PROTECTION));
         return failures;
+    }
+
+    private static int aliasTests() {
+        int failures = 0;
+        File testDir = new File(System.getProperty("java.io.tmpdir"),
+                "bwih-aliases-" + System.nanoTime());
+        testDir.mkdirs();
+        File aliasFile = new File(testDir, "aliases.txt");
+        UpgradeAliases.load(aliasFile);
+        try {
+            failures += check("alias starts empty", 1, UpgradeAliases.isEmpty() ? 1 : 0);
+
+            failures += check("alias add auto result", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.PROTECTION, "圣盾", 0)
+                            == UpgradeAliases.AddResult.ADDED ? 1 : 0);
+            failures += check("alias auto parses roman level", 3,
+                    UpgradeParser.parseLevel("\u00a7a队伍升级：圣盾 III", UpgradeParser.Type.PROTECTION));
+            failures += check("alias auto keyword match", 1,
+                    UpgradeParser.containsKeyword("队伍解锁了圣盾", UpgradeParser.Type.PROTECTION) ? 1 : 0);
+            failures += check("alias color codes stripped", 1,
+                    "圣盾".equals(UpgradeAliases.normalizeAliasText("\u00a7a 圣盾 ")) ? 1 : 0);
+
+            failures += check("alias add fixed result", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.PROTECTION, "铁壁核心", 2)
+                            == UpgradeAliases.AddResult.ADDED ? 1 : 0);
+            failures += check("alias fixed ignores number absence", 2,
+                    UpgradeParser.parseLevel("xxx购买了铁壁核心", UpgradeParser.Type.PROTECTION));
+            failures += check("alias fixed wrong type ignored", -1,
+                    UpgradeParser.parseLevel("xxx购买了铁壁核心", UpgradeParser.Type.MINING));
+
+            UpgradeAliases.add(UpgradeParser.Type.PROTECTION, "护盾", 1);
+            UpgradeAliases.add(UpgradeParser.Type.PROTECTION, "超级护盾", 3);
+            failures += check("alias fixed longest match wins", 3,
+                    UpgradeParser.parseLevel("队伍解锁了超级护盾", UpgradeParser.Type.PROTECTION));
+
+            failures += check("alias add english auto", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.SHARPNESS, "Aegis Blade", 0)
+                            == UpgradeAliases.AddResult.ADDED ? 1 : 0);
+            failures += check("alias english case insensitive", 2,
+                    UpgradeParser.parseLevel("Your team upgraded aegis blade II", UpgradeParser.Type.SHARPNESS));
+            int beforeUpdate = UpgradeAliases.all().size();
+            failures += check("alias update result", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.SHARPNESS, "AEGIS BLADE", 3)
+                            == UpgradeAliases.AddResult.UPDATED ? 1 : 0);
+            failures += check("alias update no duplicate", 1,
+                    UpgradeAliases.all().size() == beforeUpdate ? 1 : 0);
+            failures += check("alias updated fixed level", 3,
+                    UpgradeParser.parseLevel("Your team upgraded Aegis Blade", UpgradeParser.Type.SHARPNESS));
+
+            failures += check("alias validation empty", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.FORGE, "   ", 0)
+                            == UpgradeAliases.AddResult.EMPTY ? 1 : 0);
+            failures += check("alias validation short", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.FORGE, "炉", 0)
+                            == UpgradeAliases.AddResult.TOO_SHORT ? 1 : 0);
+            failures += check("alias validation long", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.FORGE, "123456789012345678901234567890123", 0)
+                            == UpgradeAliases.AddResult.TOO_LONG ? 1 : 0);
+            failures += check("alias validation delimiter", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.FORGE, "bad=alias", 0)
+                            == UpgradeAliases.AddResult.INVALID_CHAR ? 1 : 0);
+            failures += check("alias validation level", 1,
+                    UpgradeAliases.add(UpgradeParser.Type.FORGE, "炉心", 21)
+                            == UpgradeAliases.AddResult.INVALID_LEVEL ? 1 : 0);
+
+            // Mining: custom aliases are explicit evidence, but failures/traps stay ignored.
+            UpgradeAliases.add(UpgradeParser.Type.MINING, "矿工核心", 1);
+            UpgradeAliases.add(UpgradeParser.Type.MINING, "深掘", 0);
+            failures += check("alias mining fixed parse", 1,
+                    UpgradeParser.parseLevel("Steve购买了矿工核心", UpgradeParser.Type.MINING));
+            failures += check("alias mining auto parse", 2,
+                    UpgradeParser.parseLevel("队伍升级：深掘 II", UpgradeParser.Type.MINING));
+            failures += check("alias mining evidence", 1,
+                    UpgradeParser.isMiningUpgradeText("Steve购买了矿工核心") ? 1 : 0);
+            failures += check("alias mining grant evidence", 1,
+                    UpgradeParser.isMiningUpgradeText("你获得了矿工核心") ? 1 : 0);
+            failures += check("alias mining failure rejected", -1,
+                    UpgradeParser.parseLevel("Steve购买矿工核心失败", UpgradeParser.Type.MINING));
+            failures += check("alias mining fatigue still rejected", -1,
+                    UpgradeParser.parseLevel("队友购买了挖掘疲劳陷阱", UpgradeParser.Type.MINING));
+            failures += check("alias mining bare effect still rejected", -1,
+                    UpgradeParser.parseLevel("急迫 I", UpgradeParser.Type.MINING));
+
+            // Tracker integration: level, +1 fallback, failures and scoreboard evidence.
+            UpgradeTracker.reset();
+            new UpgradeTracker().apply("\u00a7a队伍升级：圣盾 III", true);
+            failures += check("alias tracker chat level", 3,
+                    UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+            new UpgradeTracker().apply("购买圣盾失败", true);
+            failures += check("alias tracker failure ignored", 3,
+                    UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+            new UpgradeTracker().apply("Your team upgrade failed: 圣盾 III", true);
+            failures += check("alias tracker english failure ignored", 3,
+                    UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+            failures += check("alias failure wording rejected", -1,
+                    UpgradeParser.parseLevel("Not enough coins to unlock 圣盾 III", UpgradeParser.Type.PROTECTION));
+
+            UpgradeAliases.add(UpgradeParser.Type.PROTECTION, "守护纹章", 0);
+            UpgradeTracker.reset();
+            new UpgradeTracker().apply("队伍解锁了守护纹章", true);
+            failures += check("alias tracker auto +1", 1,
+                    UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+            new UpgradeTracker().apply("队伍解锁了守护纹章", true);
+            failures += check("alias tracker auto +1 again", 2,
+                    UpgradeTracker.raw(UpgradeParser.Type.PROTECTION));
+
+            UpgradeTracker.reset();
+            new UpgradeTracker().apply("Steve购买了矿工核心", true);
+            failures += check("alias tracker mining chat", 1,
+                    UpgradeTracker.raw(UpgradeParser.Type.MINING));
+            new UpgradeTracker().apply("Steve购买矿工核心失败", true);
+            failures += check("alias tracker mining failure ignored", 1,
+                    UpgradeTracker.raw(UpgradeParser.Type.MINING));
+            UpgradeTracker.reset();
+            new UpgradeTracker().apply("矿工核心", false);
+            failures += check("alias tracker mining scoreboard", 1,
+                    UpgradeTracker.raw(UpgradeParser.Type.MINING));
+            UpgradeTracker.reset();
+            new UpgradeTracker().apply("队伍升级：深掘 II", true);
+            failures += check("alias tracker mining auto level", 2,
+                    UpgradeTracker.raw(UpgradeParser.Type.MINING));
+
+            // Persistence: reload from disk, then remove / clear.
+            UpgradeAliases.add(UpgradeParser.Type.FORGE, "星火熔炉", 3);
+            int savedCount = UpgradeAliases.all().size();
+            UpgradeAliases.load(aliasFile);
+            failures += check("alias reload count", savedCount, UpgradeAliases.all().size());
+            failures += check("alias reload parse", 3,
+                    UpgradeParser.parseLevel("xxx购买了星火熔炉", UpgradeParser.Type.FORGE));
+            failures += check("alias remove result", 1,
+                    UpgradeAliases.remove(UpgradeParser.Type.FORGE, "星火熔炉")
+                            == UpgradeAliases.RemoveResult.REMOVED ? 1 : 0);
+            failures += check("alias remove missing", 1,
+                    UpgradeAliases.remove(UpgradeParser.Type.FORGE, "星火熔炉")
+                            == UpgradeAliases.RemoveResult.NOT_FOUND ? 1 : 0);
+            failures += check("alias removed no longer parses", -1,
+                    UpgradeParser.parseLevel("xxx购买了星火熔炉", UpgradeParser.Type.FORGE));
+            int cleared = UpgradeAliases.clearAll();
+            failures += check("alias clear count", savedCount - 1, cleared);
+            failures += check("alias clear empties snapshot", 1,
+                    UpgradeAliases.isEmpty() ? 1 : 0);
+        } finally {
+            UpgradeAliases.load(null);
+            UpgradeTracker.reset();
+            deleteTree(testDir);
+        }
+        return failures;
+    }
+
+    private static void deleteTree(File file) {
+        if (file == null) {
+            return;
+        }
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (int i = 0; i < children.length; i++) {
+                    deleteTree(children[i]);
+                }
+            }
+        }
+        file.delete();
     }
 
     private static int combatTests() {

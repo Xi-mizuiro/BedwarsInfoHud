@@ -1,5 +1,7 @@
 package com.ximizuiro.bwinfohud;
 
+import java.io.File;
+
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
@@ -25,7 +27,7 @@ public class BedwarsInfoHud {
 
     public static final String MODID = "bwinfohud";
     public static final String NAME = "Bedwars Info HUD";
-    public static final String VERSION = "2.2.9";
+    public static final String VERSION = "2.3.0-beta1";
 
     @Mod.Instance(MODID)
     public static BedwarsInfoHud instance;
@@ -37,6 +39,7 @@ public class BedwarsInfoHud {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         config = new HudConfig(new Configuration(event.getSuggestedConfigurationFile()));
+        UpgradeAliases.load(new File(event.getModConfigurationDirectory(), "bwinfohud/aliases.txt"));
     }
 
     @Mod.EventHandler

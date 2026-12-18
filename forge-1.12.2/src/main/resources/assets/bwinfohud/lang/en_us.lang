@@ -175,3 +175,34 @@ bwinfohud.combat.send.cancelled=§7Public send cancelled.
 bwinfohud.combat.send.none=§7No public summary is being sent.
 bwinfohud.combat.send.full.started=§aBroadcasting full summary: %d lines, %s s apart.
 bwinfohud.combat.send.full.done=§aFull summary sent (%d lines).
+bwinfohud.gui.aliases.open=Custom aliases...
+bwinfohud.gui.aliases.open.tooltip.1=§7Add custom upgrade wording for Protection / Sharpness / Mining / Forge
+bwinfohud.gui.aliases.open.tooltip.2=§8Example: "Aegis"; optional fixed level 1-20; applies immediately
+bwinfohud.gui.aliases.title=Custom upgrade aliases
+bwinfohud.gui.aliases.hint=Applies immediately; blank level = auto; Ctrl+V pastes
+bwinfohud.gui.aliases.type=Type: %s
+bwinfohud.gui.aliases.alias.placeholder=Alias (at least 2 characters)
+bwinfohud.gui.aliases.level.placeholder=Fixed level (blank = auto)
+bwinfohud.gui.aliases.add=Add alias
+bwinfohud.gui.aliases.formhint=Example: Protection + Aegis; fixed level 1-20
+bwinfohud.gui.aliases.list.header=Custom aliases (%d)
+bwinfohud.gui.aliases.list.empty=No custom aliases yet
+bwinfohud.gui.aliases.entry=§b%s §f%s §7[%s]
+bwinfohud.gui.aliases.level.auto=auto
+bwinfohud.gui.aliases.level.fixed=fixed %d
+bwinfohud.gui.aliases.delete=Delete
+bwinfohud.gui.aliases.prev=< Prev
+bwinfohud.gui.aliases.next=Next >
+bwinfohud.gui.aliases.page=Page %d/%d
+bwinfohud.gui.aliases.back=Back
+bwinfohud.gui.aliases.added=§aAdded alias: %s
+bwinfohud.gui.aliases.updated=§eUpdated alias: %s
+bwinfohud.gui.aliases.removed=§aRemoved alias: %s
+bwinfohud.gui.aliases.notfound=§cAlias not found
+bwinfohud.gui.aliases.empty=§cAlias cannot be empty
+bwinfohud.gui.aliases.short=§cAlias must be at least 2 characters
+bwinfohud.gui.aliases.long=§cAlias can be at most 32 characters
+bwinfohud.gui.aliases.badchar=§cAlias cannot contain =, | or control characters
+bwinfohud.gui.aliases.bad.level=§cFixed level must be 1-20, or leave blank for auto
+bwinfohud.gui.aliases.limit=§cAlias limit reached (64)
+bwinfohud.gui.aliases.savefailed=§cCould not save; check config/bwinfohud/aliases.txt

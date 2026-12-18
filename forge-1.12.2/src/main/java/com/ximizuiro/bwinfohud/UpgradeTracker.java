@@ -129,8 +129,8 @@ public class UpgradeTracker {
         }
     }
 
-    private void apply(String text, boolean fromChat) {
-        if (text == null || text.isEmpty()) {
+    void apply(String text, boolean fromChat) {
+        if (text == null || text.isEmpty() || UpgradeParser.isUpgradeFailure(text)) {
             return;
         }
         boolean upgradeMessage = UpgradeParser.isUpgradeMessage(text);
