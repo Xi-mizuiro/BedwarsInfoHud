@@ -171,6 +171,16 @@ public class SmokeTest {
         failures += check("window middle ratio", 17, GuiWindowSlider.secondsFor(0.5F));
         failures += check("window clamps ratio low", 3, GuiWindowSlider.secondsFor(-2.0F));
         failures += check("window clamps ratio high", 30, GuiWindowSlider.secondsFor(3.0F));
+        failures += checkFloat("send interval default", 2.0F, HudConfig.DEFAULT_SEND_FULL_INTERVAL_SECONDS);
+        failures += checkFloat("send interval clamp low", 0.5F, GuiSendIntervalSlider.snapInterval(0.2F));
+        failures += checkFloat("send interval clamp high", 5.0F, GuiSendIntervalSlider.snapInterval(9.0F));
+        failures += checkFloat("send interval round down", 1.5F, GuiSendIntervalSlider.snapInterval(1.54F));
+        failures += checkFloat("send interval round up", 1.6F, GuiSendIntervalSlider.snapInterval(1.56F));
+        failures += checkFloat("send interval min ratio", 0.5F, GuiSendIntervalSlider.intervalFor(0.0F));
+        failures += checkFloat("send interval max ratio", 5.0F, GuiSendIntervalSlider.intervalFor(1.0F));
+        failures += checkFloat("send interval middle ratio", 2.8F, GuiSendIntervalSlider.intervalFor(0.5F));
+        failures += checkFloat("send interval clamps ratio low", 0.5F, GuiSendIntervalSlider.intervalFor(-1.0F));
+        failures += checkFloat("send interval clamps ratio high", 5.0F, GuiSendIntervalSlider.intervalFor(2.0F));
         return failures;
     }
 
@@ -233,6 +243,9 @@ public class SmokeTest {
                 "bwinfohud.gui.layout.horizontal",
                 "bwinfohud.gui.layout.vertical",
                 "bwinfohud.gui.scale",
+                "bwinfohud.gui.combat.sendInterval",
+                "bwinfohud.gui.combat.sendInterval.tooltip.1",
+                "bwinfohud.gui.combat.sendInterval.tooltip.2",
                 "bwinfohud.gui.reset",
                 "bwinfohud.gui.reset.confirm",
                 "bwinfohud.gui.done"
@@ -264,7 +277,9 @@ public class SmokeTest {
         failures += check("send type item format zh", 1, formatOk(zh.get("bwinfohud.combat.send.type.item"),
                 "近战", Integer.valueOf(50)));
         failures += check("send full started format", 1, formatOk(en.get("bwinfohud.combat.send.full.started"),
-                Integer.valueOf(5)));
+                Integer.valueOf(5), "2.0"));
+        failures += check("send full started format zh", 1, formatOk(zh.get("bwinfohud.combat.send.full.started"),
+                Integer.valueOf(5), "2.0"));
         failures += check("send full done format", 1, formatOk(zh.get("bwinfohud.combat.send.full.done"),
                 Integer.valueOf(5)));
         return failures;

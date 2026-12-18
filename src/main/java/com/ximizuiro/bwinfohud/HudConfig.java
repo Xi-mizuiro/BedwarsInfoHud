@@ -30,6 +30,7 @@ public class HudConfig {
     public static final int DEFAULT_VERTICAL_OFFSET_Y = 295;
     public static final int DEFAULT_HORIZONTAL_OFFSET_X = 332;
     public static final int DEFAULT_HORIZONTAL_OFFSET_Y = 352;
+    public static final float DEFAULT_SEND_FULL_INTERVAL_SECONDS = 2.0F;
 
     public boolean enabled = true;
     public boolean background = true;
@@ -57,6 +58,8 @@ public class HudConfig {
     public boolean combatLog = true;
     public boolean combatLogFile = true;
     public int combatWindowSeconds = 10;
+    /** Interval between lines when /bwih send full broadcasts the summary. */
+    public float sendFullIntervalSeconds = DEFAULT_SEND_FULL_INTERVAL_SECONDS;
     /** Death summary per-hit style: 0 = detailed timeline rows, 1 = compact grouped hits. */
     public int combatSummaryStyle = SUMMARY_DETAILED;
     /** Individual death-summary sections. */
@@ -89,6 +92,7 @@ public class HudConfig {
     private Property pCombatLog;
     private Property pCombatLogFile;
     private Property pCombatWindow;
+    private Property pSendFullInterval;
     private Property pCombatSummaryStyle;
     private Property pCombatSummaryShowOverview;
     private Property pCombatSummaryShowHits;
@@ -145,6 +149,11 @@ public class HudConfig {
                 "Write combat events to config/bwinfohud/combat as CSV");
         pCombatWindow = configuration.get("combat", "windowSeconds", 10,
                 "Seconds of damage shown in the death summary", 3, 30);
+        pSendFullInterval = configuration.get("combat", "sendFullInterval",
+                (double) DEFAULT_SEND_FULL_INTERVAL_SECONDS,
+                "Seconds between lines for /bwih send full",
+                (double) GuiSendIntervalSlider.MIN_SECONDS,
+                (double) GuiSendIntervalSlider.MAX_SECONDS);
         pCombatSummaryStyle = configuration.get("combat", "summaryStyle", SUMMARY_DETAILED,
                 "Death summary hit style: 0 = detailed timeline rows, 1 = compact grouped hits", 0, 1);
         pCombatSummaryShowOverview = configuration.get("combat", "summaryShowOverview", true,
@@ -179,6 +188,7 @@ public class HudConfig {
         combatLog = pCombatLog.getBoolean();
         combatLogFile = pCombatLogFile.getBoolean();
         combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
+        sendFullIntervalSeconds = GuiSendIntervalSlider.snapInterval((float) pSendFullInterval.getDouble());
         combatSummaryStyle = clamp(pCombatSummaryStyle.getInt(), SUMMARY_DETAILED, SUMMARY_COMPACT);
         summaryShowOverview = pCombatSummaryShowOverview.getBoolean();
         summaryShowHits = pCombatSummaryShowHits.getBoolean();
@@ -217,6 +227,7 @@ public class HudConfig {
         combatLog = true;
         combatLogFile = true;
         combatWindowSeconds = 10;
+        sendFullIntervalSeconds = DEFAULT_SEND_FULL_INTERVAL_SECONDS;
         combatSummaryStyle = SUMMARY_DETAILED;
         summaryShowOverview = true;
         summaryShowHits = true;
@@ -251,6 +262,7 @@ public class HudConfig {
         pCombatLog.set(combatLog);
         pCombatLogFile.set(combatLogFile);
         pCombatWindow.set(combatWindowSeconds);
+        pSendFullInterval.set(sendFullIntervalSeconds);
         pCombatSummaryStyle.set(combatSummaryStyle);
         pCombatSummaryShowOverview.set(summaryShowOverview);
         pCombatSummaryShowHits.set(summaryShowHits);

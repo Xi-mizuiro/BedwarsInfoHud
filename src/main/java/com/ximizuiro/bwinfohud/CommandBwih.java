@@ -164,8 +164,13 @@ public class CommandBwih extends CommandBase {
             }
             int result = tracker.startPublicChatSend(full);
             if (result == DamageTracker.SEND_FULL_STARTED) {
+                HudConfig config = BedwarsInfoHud.config;
+                float interval = config == null
+                        ? HudConfig.DEFAULT_SEND_FULL_INTERVAL_SECONDS
+                        : config.sendFullIntervalSeconds;
                 reply(sender, tr("bwinfohud.combat.send.full.started",
-                        Integer.valueOf(tracker.lastPublicSendLineCount())));
+                        Integer.valueOf(tracker.lastPublicSendLineCount()),
+                        String.format(Locale.ROOT, "%.1f", interval)));
                 return;
             }
             reply(sender, tr(sendResultKey(result)));

@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class GuiHudSettings extends GuiScreen {
 
-    private static final int PANEL_HEIGHT = 246;
+    private static final int PANEL_HEIGHT = 270;
     private static final long BUTTON_FADE_TIME_MS = 200L;
     private static final long RESET_CONFIRM_TIME_MS = 3000L;
     private static final long WINDOW_TOOLTIP_RESUME_DELAY_MS = 600L;
@@ -38,6 +38,7 @@ public class GuiHudSettings extends GuiScreen {
     private FadingButton btnCsv;
     private GuiScaleSlider btnScale;
     private GuiWindowSlider btnWindow;
+    private GuiSendIntervalSlider btnSendInterval;
     private FadingButton btnSummary;
     private FadingButton btnModules;
     private FadingButton btnOpen;
@@ -62,6 +63,7 @@ public class GuiHudSettings extends GuiScreen {
     private boolean resetPending;
     private long resetConfirmUntil;
     private long windowTooltipHiddenUntil;
+    private long sendIntervalTooltipHiddenUntil;
 
     public GuiHudSettings() {
         this(null);
@@ -106,12 +108,14 @@ public class GuiHudSettings extends GuiScreen {
         btnSummary = new FadingButton(13, right, top + 130, buttonWidth, buttonHeight, "");
         btnWindow = new GuiWindowSlider(12, width / 2 - (buttonWidth * 2 + gap) / 2, top + 154,
                 buttonWidth * 2 + gap, buttonHeight, cfg);
-        btnOpen = new FadingButton(15, width / 2 - (buttonWidth * 2 + gap) / 2, top + 202,
+        btnSendInterval = new GuiSendIntervalSlider(17, width / 2 - (buttonWidth * 2 + gap) / 2,
+                top + 178, buttonWidth * 2 + gap, buttonHeight, cfg);
+        btnModules = new FadingButton(16, width / 2 - (buttonWidth * 2 + gap) / 2, top + 202,
                 buttonWidth * 2 + gap, buttonHeight, "");
-        btnModules = new FadingButton(16, width / 2 - (buttonWidth * 2 + gap) / 2, top + 178,
+        btnOpen = new FadingButton(15, width / 2 - (buttonWidth * 2 + gap) / 2, top + 226,
                 buttonWidth * 2 + gap, buttonHeight, "");
-        btnReset = new FadingButton(7, left, top + 226, buttonWidth, buttonHeight, "");
-        btnDone = new FadingButton(0, right, top + 226, buttonWidth, buttonHeight, "");
+        btnReset = new FadingButton(7, left, top + 250, buttonWidth, buttonHeight, "");
+        btnDone = new FadingButton(0, right, top + 250, buttonWidth, buttonHeight, "");
 
         buttonList.add(btnEnabled);
         buttonList.add(btnBackground);
@@ -127,6 +131,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnReset);
         buttonList.add(btnScale);
         buttonList.add(btnWindow);
+        buttonList.add(btnSendInterval);
         buttonList.add(btnSummary);
         buttonList.add(btnDone);
 
@@ -197,6 +202,8 @@ public class GuiHudSettings extends GuiScreen {
 
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "0.3"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.scale", "3.0"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.sendInterval", "0.5"));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.sendInterval", "5.0"));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.global", state(true)));
@@ -370,6 +377,15 @@ public class GuiHudSettings extends GuiScreen {
                 windowTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
             }
         }
+        if (btnSendInterval != null && btnSendInterval.isDragging()) {
+            if (Mouse.isButtonDown(0)) {
+                int scaledX = Mouse.getX() * this.width / this.mc.displayWidth;
+                btnSendInterval.dragTo(scaledX);
+            } else {
+                btnSendInterval.stopDragging();
+                sendIntervalTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
+            }
+        }
         drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.title"), width / 2, 12, 0xFFFFFF);
         drawFadingCenteredString(I18n.format("bwinfohud.gui.rebind"), width / 2, 24, 0xA0A0A0);
 
@@ -419,6 +435,10 @@ public class GuiHudSettings extends GuiScreen {
                 || System.currentTimeMillis() < windowTooltipHiddenUntil)) {
             return;
         }
+        if (btnSendInterval != null && (btnSendInterval.isDragging()
+                || System.currentTimeMillis() < sendIntervalTooltipHiddenUntil)) {
+            return;
+        }
         String prefix;
         if (isOverButton(btnCsv, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.csv.tooltip";
@@ -428,6 +448,8 @@ public class GuiHudSettings extends GuiScreen {
             prefix = "bwinfohud.gui.combat.style.tooltip";
         } else if (isOverButton(btnWindow, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.window.tooltip";
+        } else if (isOverButton(btnSendInterval, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.combat.sendInterval.tooltip";
         } else if (isOverButton(btnModules, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.modules.tooltip";
         } else if (isOverButton(btnTracking, mouseX, mouseY)) {
@@ -557,6 +579,10 @@ public class GuiHudSettings extends GuiScreen {
             btnWindow.dragTo(mouseX);
             return;
         }
+        if (btnSendInterval != null && btnSendInterval.isDragging()) {
+            btnSendInterval.dragTo(mouseX);
+            return;
+        }
         if (dragging) {
             ScaledResolution resolution = new ScaledResolution(mc);
             int screenWidth = resolution.getScaledWidth();
@@ -600,6 +626,10 @@ public class GuiHudSettings extends GuiScreen {
             btnWindow.stopDragging();
             windowTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
         }
+        if (btnSendInterval != null && btnSendInterval.isDragging()) {
+            btnSendInterval.stopDragging();
+            sendIntervalTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
+        }
         if (dragging) {
             dragging = false;
             cfg.save();
@@ -621,6 +651,7 @@ public class GuiHudSettings extends GuiScreen {
         dragging = false;
         resetPending = false;
         windowTooltipHiddenUntil = 0L;
+        sendIntervalTooltipHiddenUntil = 0L;
         cfg.save();
         super.onGuiClosed();
     }
