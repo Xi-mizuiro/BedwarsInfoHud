@@ -58,6 +58,14 @@ public class GuiSendPrefixSettings extends GuiScreen {
     }
 
     @Override
+    public void updateScreen() {
+        super.updateScreen();
+        if (prefixField != null) {
+            prefixField.updateCursorCounter();
+        }
+    }
+
+    @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.sendPrefix.title"),

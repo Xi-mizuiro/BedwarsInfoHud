@@ -95,6 +95,7 @@ public class GuiSendIntervalSlider extends FadingButton {
     @Override
     public void mouseReleased(int mouseX, int mouseY) {
         stopDragging();
+        super.mouseReleased(mouseX, mouseY);
     }
 
     private void updateFromMouse(int mouseX) {

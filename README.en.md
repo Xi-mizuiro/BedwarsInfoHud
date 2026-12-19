@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.3.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.0) &nbsp;·&nbsp;
+[**Download v2.3.1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.1) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -258,8 +258,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0/BedwarsInfoHud-1.8.9-2.3.0.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0/BedwarsInfoHud-1.12.2-2.3.0.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.1/BedwarsInfoHud-1.8.9-2.3.1.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.1/BedwarsInfoHud-1.12.2-2.3.1.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -435,7 +435,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.0.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.1.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -443,7 +443,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.0.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.1.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

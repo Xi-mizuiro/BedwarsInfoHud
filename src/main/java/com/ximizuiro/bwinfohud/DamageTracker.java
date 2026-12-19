@@ -45,7 +45,8 @@ public final class DamageTracker {
 
     private static final long PUBLIC_SEND_COOLDOWN_NS = 3000000000L;
     // Safety fallback only: normally the notice waits for the final line's chat
-    // echo. Keep this longer than the maximum send interval plus server echo
+    // echo and is then printed on the next client tick, after that echo has been
+    // rendered. Keep this longer than the maximum send interval plus server echo
     // latency so the completion notice can never appear above the last line.
     private static final long PUBLIC_SEND_DONE_FALLBACK_NS = 8000000000L;
 
@@ -70,6 +71,8 @@ public final class DamageTracker {
     private boolean hasPublicChatSend;
     private int publicChatTotalLines;
     private boolean publicChatDonePending;
+    /** Final line echo seen; finish on the next tick after that echo is rendered. */
+    private boolean publicChatDoneReady;
     private String publicChatDoneLine;
     private String publicChatDoneLineNoPrefix;
     private int lastPublicSendTotal;
@@ -206,12 +209,18 @@ public final class DamageTracker {
 
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent event) {
-        if (publicChatDonePending && publicChatDoneLine != null
+        if (publicChatDonePending && !publicChatDoneReady && publicChatDoneLine != null
                 && event != null && event.message != null) {
-            String echo = UpgradeParser.stripColor(event.message.getUnformattedText());
-            if (echo.contains(publicChatDoneLine)
-                    || (publicChatDoneLineNoPrefix != null && echo.contains(publicChatDoneLineNoPrefix))) {
-                finishPublicChatSend(Minecraft.getMinecraft());
+            String echo = UpgradeParser.stripColor(event.message.getUnformattedText()).trim();
+            String doneLine = UpgradeParser.stripColor(publicChatDoneLine).trim();
+            String doneLineNoPrefix = publicChatDoneLineNoPrefix == null
+                    ? "" : UpgradeParser.stripColor(publicChatDoneLineNoPrefix).trim();
+            if ((!doneLine.isEmpty() && echo.contains(doneLine))
+                    || (!doneLineNoPrefix.isEmpty() && echo.contains(doneLineNoPrefix))) {
+                // Forge posts this event before the incoming chat line is added
+                // to GuiNewChat. Printing here would place the completion notice
+                // above the final summary line, so defer it to the next tick.
+                publicChatDoneReady = true;
             }
         }
         HudConfig cfg = BedwarsInfoHud.config;
@@ -860,6 +869,7 @@ public final class DamageTracker {
         if (!full && hasPublicChatSend && now - lastPublicChatSendNanos < PUBLIC_SEND_COOLDOWN_NS) {
             return SEND_COOLDOWN;
         }
+        publicChatDoneReady = false;
         Map<String, CombatStats.Totals> snapshotTotals =
                 lastDeathTotals == null ? totals : lastDeathTotals;
         try {
@@ -900,6 +910,7 @@ public final class DamageTracker {
             publicChatQueue.clear();
             publicChatTotalLines = 0;
             publicChatDonePending = false;
+            publicChatDoneReady = false;
             publicChatDoneLine = null;
             publicChatDoneLineNoPrefix = null;
             publicChatSendPrefix = "";
@@ -915,6 +926,10 @@ public final class DamageTracker {
     }
 
     private void processPublicChatQueue(Minecraft mc) {
+        if (publicChatDoneReady) {
+            finishPublicChatSend(mc);
+            return;
+        }
         if (publicChatQueue.isEmpty()) {
             if (!publicChatDonePending) {
                 return;
@@ -954,6 +969,7 @@ public final class DamageTracker {
             publicChatQueue.clear();
             publicChatTotalLines = 0;
             publicChatDonePending = false;
+            publicChatDoneReady = false;
             publicChatDoneLine = null;
             publicChatDoneLineNoPrefix = null;
             publicChatSendPrefix = "";
@@ -966,6 +982,7 @@ public final class DamageTracker {
             return;
         }
         publicChatDonePending = false;
+        publicChatDoneReady = false;
         publicChatDoneLine = null;
         publicChatDoneLineNoPrefix = null;
         publicChatSendPrefix = "";
@@ -984,6 +1001,7 @@ public final class DamageTracker {
         publicChatQueue.clear();
         publicChatTotalLines = 0;
         publicChatDonePending = false;
+        publicChatDoneReady = false;
         publicChatDoneLine = null;
         publicChatDoneLineNoPrefix = null;
         publicChatSendPrefix = "";
@@ -1154,6 +1172,7 @@ public final class DamageTracker {
         publicChatQueue.clear();
         publicChatTotalLines = 0;
         publicChatDonePending = false;
+        publicChatDoneReady = false;
         publicChatDoneLine = null;
         publicChatDoneLineNoPrefix = null;
         publicChatSendPrefix = "";
