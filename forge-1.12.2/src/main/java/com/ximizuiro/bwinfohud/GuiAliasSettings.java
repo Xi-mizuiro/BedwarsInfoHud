@@ -71,11 +71,11 @@ public class GuiAliasSettings extends GuiScreen {
 
         formWidth = Math.max(200, Math.min(360, width - 30));
         formLeft = width / 2 - formWidth / 2;
-        visibleRows = Math.max(1, Math.min(5, (height - 48 - 153) / 22));
+        visibleRows = Math.max(1, Math.min(5, (height - 54 - 153) / 22));
         int blockHeight = 153 + visibleRows * 22;
-        formTop = Math.max(36, Math.min(52, (height - blockHeight) / 2));
+        formTop = Math.max(48, Math.min(58, (height - blockHeight) / 2));
         if (formTop + blockHeight > height - 6) {
-            formTop = Math.max(28, height - 6 - blockHeight);
+            formTop = Math.max(44, height - 6 - blockHeight);
         }
 
         int halfGap = 4;
@@ -281,6 +281,8 @@ public class GuiAliasSettings extends GuiScreen {
                 width / 2, 10, 0xFFFFFF);
         drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.aliases.hint"),
                 width / 2, 22, 0xA0A0A0);
+        drawCenteredString(fontRenderer, I18n.format("bwinfohud.gui.aliases.hint2"),
+                width / 2, 33, 0xA0A0A0);
         super.drawScreen(mouseX, mouseY, partialTicks);
 
         aliasField.drawTextBox();

@@ -179,17 +179,18 @@ bwinfohud.gui.aliases.open=自定义别名...
 bwinfohud.gui.aliases.open.tooltip.1=§7为保护、锋利、挖掘、熔炉添加服务器自定义升级文案
 bwinfohud.gui.aliases.open.tooltip.2=§8例：圣盾；固定等级可选 1-20，添加后立即生效
 bwinfohud.gui.aliases.title=自定义升级别名
-bwinfohud.gui.aliases.hint=添加后立即生效；等级留空自动识别，支持 Ctrl+V 粘贴
-bwinfohud.gui.aliases.type=类型: %s
-bwinfohud.gui.aliases.alias.placeholder=输入别名（至少 2 个字符）
-bwinfohud.gui.aliases.level.placeholder=固定等级（留空=自动）
+bwinfohud.gui.aliases.hint=服务器升级提示里出现什么就填什么（例：圣盾、精致护甲）
+bwinfohud.gui.aliases.hint2=等级留空=自动识别（无数字则 +1）；填 1-20=固定等级
+bwinfohud.gui.aliases.type=升级类型: %s
+bwinfohud.gui.aliases.alias.placeholder=别名：如 圣盾 / 精致护甲（至少2字）
+bwinfohud.gui.aliases.level.placeholder=固定等级(留空自动)
 bwinfohud.gui.aliases.add=添加别名
-bwinfohud.gui.aliases.formhint=例：保护 + 圣盾；固定等级填 1-20
-bwinfohud.gui.aliases.list.header=已添加的别名 (%d)
-bwinfohud.gui.aliases.list.empty=还没有自定义别名
+bwinfohud.gui.aliases.formhint=填好后点「添加别名」或按回车；同一类型同名会更新
+bwinfohud.gui.aliases.list.header=已添加的别名（共 %d 条）
+bwinfohud.gui.aliases.list.empty=还没有自定义别名，先在上面添加一条吧
 bwinfohud.gui.aliases.entry=§b%s §f%s §7[%s]
-bwinfohud.gui.aliases.level.auto=自动
-bwinfohud.gui.aliases.level.fixed=固定 %d
+bwinfohud.gui.aliases.level.auto=自动识别
+bwinfohud.gui.aliases.level.fixed=固定等级 %d
 bwinfohud.gui.aliases.delete=删除
 bwinfohud.gui.aliases.prev=< 上一页
 bwinfohud.gui.aliases.next=下一页 >

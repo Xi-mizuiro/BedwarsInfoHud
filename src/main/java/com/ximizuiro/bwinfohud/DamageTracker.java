@@ -44,7 +44,10 @@ public final class DamageTracker {
     private static final double TELEPORT_DEATH_DISTANCE_SQ = 16.0D * 16.0D;
 
     private static final long PUBLIC_SEND_COOLDOWN_NS = 3000000000L;
-    private static final long PUBLIC_SEND_DONE_FALLBACK_NS = 2000000000L;
+    // Safety fallback only: normally the notice waits for the final line's chat
+    // echo. Keep this longer than the maximum send interval plus server echo
+    // latency so the completion notice can never appear above the last line.
+    private static final long PUBLIC_SEND_DONE_FALLBACK_NS = 8000000000L;
 
     public static final int SEND_OK = 0;
     public static final int SEND_FULL_STARTED = 1;

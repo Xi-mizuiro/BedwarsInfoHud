@@ -179,17 +179,18 @@ bwinfohud.gui.aliases.open=Custom aliases...
 bwinfohud.gui.aliases.open.tooltip.1=§7Add custom upgrade wording for Protection / Sharpness / Mining / Forge
 bwinfohud.gui.aliases.open.tooltip.2=§8Example: "Aegis"; optional fixed level 1-20; applies immediately
 bwinfohud.gui.aliases.title=Custom upgrade aliases
-bwinfohud.gui.aliases.hint=Applies immediately; blank level = auto; Ctrl+V pastes
-bwinfohud.gui.aliases.type=Type: %s
-bwinfohud.gui.aliases.alias.placeholder=Alias (at least 2 characters)
-bwinfohud.gui.aliases.level.placeholder=Fixed level (blank = auto)
+bwinfohud.gui.aliases.hint=Use the upgrade name from server chat (e.g. Aegis)
+bwinfohud.gui.aliases.hint2=Blank level: auto (no number = +1); 1-20: fixed
+bwinfohud.gui.aliases.type=Upgrade type: %s
+bwinfohud.gui.aliases.alias.placeholder=Alias, e.g. Aegis (2+ chars)
+bwinfohud.gui.aliases.level.placeholder=Fixed level (optional)
 bwinfohud.gui.aliases.add=Add alias
-bwinfohud.gui.aliases.formhint=Example: Protection + Aegis; fixed level 1-20
-bwinfohud.gui.aliases.list.header=Custom aliases (%d)
-bwinfohud.gui.aliases.list.empty=No custom aliases yet
+bwinfohud.gui.aliases.formhint=Click "Add alias" or press Enter; same name updates
+bwinfohud.gui.aliases.list.header=Custom aliases (%d total)
+bwinfohud.gui.aliases.list.empty=No aliases yet. Add one above.
 bwinfohud.gui.aliases.entry=§b%s §f%s §7[%s]
-bwinfohud.gui.aliases.level.auto=auto
-bwinfohud.gui.aliases.level.fixed=fixed %d
+bwinfohud.gui.aliases.level.auto=auto-detect
+bwinfohud.gui.aliases.level.fixed=fixed level %d
 bwinfohud.gui.aliases.delete=Delete
 bwinfohud.gui.aliases.prev=< Prev
 bwinfohud.gui.aliases.next=Next >
