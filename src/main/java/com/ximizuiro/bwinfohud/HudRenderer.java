@@ -22,6 +22,13 @@ public class HudRenderer {
     public static final int PADDING = 3;
     public static final int EDGE_MARGIN = 0;
 
+    /** Rows painted by a default-font glyph; its shadow adds one more row below. */
+    private static final int GLYPH_HEIGHT = 8;
+    /** The advance width of every default-font glyph includes one blank column on the right. */
+    private static final int GLYPH_TRAILING_BLANK = 1;
+    /** Centers the 8 px glyph ink inside a 10 px line box. */
+    private static final int TEXT_TOP_OFFSET = (LINE_HEIGHT - GLYPH_HEIGHT) / 2;
+
     private static final String ENTRY_GAP = "   ";
     private static final int SLIDE_PX = 4;
 
@@ -93,8 +100,8 @@ public class HudRenderer {
         // Keep the same layout padding whether the background is shown or not,
         // so toggling the background never shifts the HUD.
         int pad = PADDING;
-        int width = Math.round((textWidth + pad * 2) * scale);
-        int height = Math.round((lineCount * LINE_HEIGHT + pad * 2) * scale);
+        int width = boxWidth(textWidth, scale);
+        int height = boxHeight(lineCount, scale);
 
         int screenWidth = resolution.getScaledWidth();
         int screenHeight = resolution.getScaledHeight();
@@ -103,6 +110,24 @@ public class HudRenderer {
         int y = clampToViewport(anchorY(cfg.anchor, screenHeight, height, 0, cfg.offsetY),
                 height, screenHeight);
         return new int[]{x, y, width, height, pad};
+    }
+
+    /**
+     * Scaled width of the whole padded box. The last glyph's advance leaves one
+     * blank column to the right of the visible ink, so trim it before padding:
+     * otherwise the box looks shifted left inside its own border.
+     */
+    public static int boxWidth(float textWidth, float scale) {
+        return Math.round((visualTextWidth(textWidth) + PADDING * 2) * scale);
+    }
+
+    /** Scaled height of the whole padded box. */
+    public static int boxHeight(float lineCount, float scale) {
+        return Math.round((lineCount * LINE_HEIGHT + PADDING * 2) * scale);
+    }
+
+    private static int visualTextWidth(float textWidth) {
+        return Math.max(1, Math.round(textWidth) - GLYPH_TRAILING_BLANK);
     }
 
     /** 0/2/4 = left, 1/3 = right. */
@@ -240,16 +265,18 @@ public class HudRenderer {
         float scale = cfg.scale;
         int pad = PADDING;
         float visibleLines = vertical ? visibleLineCount(entries) : 1.0F;
-        int height = Math.round(visibleLines * LINE_HEIGHT);
-        int boxTextWidth = Math.round(textWidth);
+        int totalWidth = boxWidth(textWidth, scale);
+        int totalHeight = boxHeight(visibleLines, scale);
+
+        // Draw the backdrop in screen pixels so it matches geometry(), the
+        // settings outline and the drag hit box exactly, even at fractional scales.
+        if (cfg.background) {
+            Gui.drawRect(x, y, x + totalWidth, y + totalHeight, 0x60101010);
+        }
 
         GlStateManager.pushMatrix();
         GlStateManager.translate((float) x + pad * scale, (float) y + pad * scale, 0.0F);
         GlStateManager.scale(scale, scale, 1.0F);
-
-        if (cfg.background) {
-            Gui.drawRect(-pad, -pad, boxTextWidth + pad, height + pad, 0x60101010);
-        }
 
         // Alpha blended text is required for the cross fade.
         GlStateManager.enableBlend();
@@ -263,7 +290,8 @@ public class HudRenderer {
             float lineOffset = 0.0F;
             for (int i = 0; i < entries.size(); i++) {
                 HudText.Entry entry = entries.get(i);
-                drawEntry(fontRenderer, entry, 0, Math.round(lineOffset * LINE_HEIGHT), entry.reveal, true);
+                drawEntry(fontRenderer, entry, 0,
+                        TEXT_TOP_OFFSET + Math.round(lineOffset * LINE_HEIGHT), entry.reveal, true);
                 lineOffset += entry.reveal;
             }
         } else {
@@ -276,7 +304,7 @@ public class HudRenderer {
                 }
                 int width = entryWidth(fontRenderer, entry);
                 int drawX = Math.round(cursor - (1.0F - entry.reveal) * width);
-                drawEntry(fontRenderer, entry, drawX, 0, entry.reveal, false);
+                drawEntry(fontRenderer, entry, drawX, TEXT_TOP_OFFSET, entry.reveal, false);
                 cursor += width * entry.reveal;
             }
         }

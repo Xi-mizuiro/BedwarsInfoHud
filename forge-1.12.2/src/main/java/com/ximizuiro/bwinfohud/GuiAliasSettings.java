@@ -58,6 +58,7 @@ public class GuiAliasSettings extends GuiScreen {
     private int deleteWidth = 44;
 
     private String statusText = "";
+    private int cursorTicks;
 
     public GuiAliasSettings(GuiScreen parent) {
         this.parent = parent;
@@ -68,6 +69,7 @@ public class GuiAliasSettings extends GuiScreen {
         buttonList.clear();
         rowButtons.clear();
         rowEntries.clear();
+        cursorTicks = 0;
 
         formWidth = Math.max(200, Math.min(360, width - 30));
         formLeft = width / 2 - formWidth / 2;
@@ -168,6 +170,7 @@ public class GuiAliasSettings extends GuiScreen {
         if (levelField != null) {
             levelField.updateCursorCounter();
         }
+        cursorTicks++;
     }
 
     @Override
@@ -325,6 +328,13 @@ public class GuiAliasSettings extends GuiScreen {
         if (field.getText().isEmpty()) {
             String clipped = fontRenderer.trimStringToWidth(placeholder, Math.max(10, fieldWidthPx - 8));
             fontRenderer.drawString(clipped, x + 5, y + 5, 0x808080);
+            drawCaretOnTop(field, x, y, 18);
+        }
+    }
+
+    private void drawCaretOnTop(GuiTextField field, int x, int y, int height) {
+        if (field.isFocused() && cursorTicks / 6 % 2 == 0) {
+            fontRenderer.drawStringWithShadow("_", x + 4, y + (height - 8) / 2, 0xE0E0E0);
         }
     }
 

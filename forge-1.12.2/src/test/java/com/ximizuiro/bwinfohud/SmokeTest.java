@@ -123,6 +123,8 @@ public class SmokeTest {
         failures += check("anchor 4 is not bottom", 0, HudRenderer.isBottom(4) ? 1 : 0);
         failures += check("anchor 5 is not right", 0, HudRenderer.isRight(5) ? 1 : 0);
         failures += check("anchor 5 is not bottom", 0, HudRenderer.isBottom(5) ? 1 : 0);
+        failures += check("box width trims trailing glyph blank", 60, HudRenderer.boxWidth(15.0F, 3.0F));
+        failures += check("box height includes padding", 78, HudRenderer.boxHeight(2.0F, 3.0F));
         failures += check("default vertical anchor id", 4, HudConfig.ANCHOR_DEFAULT_VERTICAL);
         failures += check("default vertical x", 625, HudConfig.DEFAULT_VERTICAL_OFFSET_X);
         failures += check("default vertical y", 295, HudConfig.DEFAULT_VERTICAL_OFFSET_Y);

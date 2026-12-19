@@ -27,6 +27,7 @@ public class GuiSendPrefixSettings extends GuiScreen {
     private int fieldX;
     private int fieldY;
     private int fieldWidth;
+    private int cursorTicks;
 
     public GuiSendPrefixSettings(GuiScreen parent) {
         this.parent = parent;
@@ -36,6 +37,7 @@ public class GuiSendPrefixSettings extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
+        cursorTicks = 0;
         top = Math.max(18, Math.min(50, height / 2 - 90));
         fieldWidth = Math.min(300, Math.max(140, width - 40));
         fieldX = width / 2 - fieldWidth / 2;
@@ -63,6 +65,7 @@ public class GuiSendPrefixSettings extends GuiScreen {
         if (prefixField != null) {
             prefixField.updateCursorCounter();
         }
+        cursorTicks++;
     }
 
     @Override
@@ -83,6 +86,9 @@ public class GuiSendPrefixSettings extends GuiScreen {
             String placeholder = I18n.format("bwinfohud.gui.sendPrefix.placeholder");
             String clipped = fontRenderer.trimStringToWidth(placeholder, Math.max(10, fieldWidth - 10));
             fontRenderer.drawString(clipped, fieldX + 5, fieldY + 6, 0x808080);
+            if (prefixField.isFocused() && cursorTicks / 6 % 2 == 0) {
+                fontRenderer.drawStringWithShadow("_", fieldX + 4, fieldY + 6, 0xE0E0E0);
+            }
         }
         String previewPrefix = HudConfig.normalizeSendPrefix(prefixField.getText());
         String preview = fontRenderer.trimStringToWidth(

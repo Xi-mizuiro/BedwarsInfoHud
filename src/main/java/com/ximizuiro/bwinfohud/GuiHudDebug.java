@@ -115,9 +115,8 @@ public class GuiHudDebug extends GuiScreen {
         boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
         float textWidth = HudRenderer.contentWidth(fontRendererObj, entries, vertical);
         float lineCount = vertical ? HudRenderer.visibleLineCount(entries) : 1.0F;
-        int pad = cfg.background ? HudRenderer.PADDING : 0;
-        int boxWidth = Math.round((textWidth + pad * 2) * cfg.scale);
-        int boxHeight = Math.round((lineCount * HudRenderer.LINE_HEIGHT + pad * 2) * cfg.scale);
+        int boxWidth = HudRenderer.boxWidth(textWidth, cfg.scale);
+        int boxHeight = HudRenderer.boxHeight(lineCount, cfg.scale);
         int previewX = 16;
         int previewY = ROW_TOP;
 
