@@ -64,12 +64,14 @@ public final class DamageTracker {
     private final Map<String, CombatStats.Totals> totals = new HashMap<String, CombatStats.Totals>();
     private final ArrayDeque<CombatEvent> recent = new ArrayDeque<CombatEvent>(RECENT_CAPACITY);
     private final ArrayDeque<String> publicChatQueue = new ArrayDeque<String>();
+    private String publicChatSendPrefix = "";
     private long nextPublicChatSendNanos;
     private long lastPublicChatSendNanos;
     private boolean hasPublicChatSend;
     private int publicChatTotalLines;
     private boolean publicChatDonePending;
     private String publicChatDoneLine;
+    private String publicChatDoneLineNoPrefix;
     private int lastPublicSendTotal;
 
     private List<CombatEvent> lastDeathEvents;
@@ -207,7 +209,8 @@ public final class DamageTracker {
         if (publicChatDonePending && publicChatDoneLine != null
                 && event != null && event.message != null) {
             String echo = UpgradeParser.stripColor(event.message.getUnformattedText());
-            if (echo.contains(publicChatDoneLine)) {
+            if (echo.contains(publicChatDoneLine)
+                    || (publicChatDoneLineNoPrefix != null && echo.contains(publicChatDoneLineNoPrefix))) {
                 finishPublicChatSend(Minecraft.getMinecraft());
             }
         }
@@ -832,10 +835,16 @@ public final class DamageTracker {
      * first line immediately and queues the rest, one line per configured interval.
      */
     public int startPublicChatSend(boolean full) {
+        return startPublicChatSend(full, null);
+    }
+
+    public int startPublicChatSend(boolean full, String prefixOverride) {
         HudConfig cfg = BedwarsInfoHud.config;
         if (cfg == null || !cfg.combatLog) {
             return SEND_NOT_READY;
         }
+        String prefix = HudConfig.normalizeSendPrefix(
+                prefixOverride == null ? cfg.publicSendPrefix : prefixOverride);
         if (!publicChatQueue.isEmpty() || publicChatDonePending) {
             return SEND_BUSY;
         }
@@ -861,11 +870,12 @@ public final class DamageTracker {
                 if (lines.isEmpty()) {
                     return SEND_EMPTY;
                 }
-                mc.thePlayer.sendChatMessage(lines.get(0));
+                mc.thePlayer.sendChatMessage(CombatReport.publicSendText(prefix, lines.get(0)));
                 hasPublicChatSend = true;
                 lastPublicChatSendNanos = System.nanoTime();
                 lastPublicSendTotal = lines.size();
                 if (lines.size() > 1) {
+                    publicChatSendPrefix = prefix;
                     for (int i = 1; i < lines.size(); i++) {
                         publicChatQueue.addLast(lines.get(i));
                     }
@@ -881,7 +891,7 @@ public final class DamageTracker {
             if (line == null || line.isEmpty()) {
                 return SEND_EMPTY;
             }
-            mc.thePlayer.sendChatMessage(line);
+            mc.thePlayer.sendChatMessage(CombatReport.publicSendText(prefix, line));
             hasPublicChatSend = true;
             lastPublicChatSendNanos = System.nanoTime();
             lastPublicSendTotal = 1;
@@ -891,6 +901,8 @@ public final class DamageTracker {
             publicChatTotalLines = 0;
             publicChatDonePending = false;
             publicChatDoneLine = null;
+            publicChatDoneLineNoPrefix = null;
+            publicChatSendPrefix = "";
             return SEND_FAILED;
         }
     }
@@ -922,16 +934,20 @@ public final class DamageTracker {
         }
         try {
             String line = publicChatQueue.removeFirst();
-            mc.thePlayer.sendChatMessage(line);
+            HudConfig cfg = BedwarsInfoHud.config;
+            String prefix = publicChatSendPrefix == null ? "" : publicChatSendPrefix;
+            String sentText = CombatReport.publicSendText(prefix, line);
+            mc.thePlayer.sendChatMessage(sentText);
             hasPublicChatSend = true;
             long sentAt = System.nanoTime();
             lastPublicChatSendNanos = sentAt;
             if (publicChatQueue.isEmpty()) {
                 publicChatDonePending = true;
-                publicChatDoneLine = line;
+                publicChatDoneLine = sentText;
+                publicChatDoneLineNoPrefix = !prefix.isEmpty() && sentText.startsWith(prefix)
+                        ? sentText.substring(prefix.length()) : sentText;
                 nextPublicChatSendNanos = sentAt + PUBLIC_SEND_DONE_FALLBACK_NS;
             } else {
-                HudConfig cfg = BedwarsInfoHud.config;
                 nextPublicChatSendNanos = sentAt + publicSendIntervalNanos(cfg);
             }
         } catch (RuntimeException e) {
@@ -939,6 +955,8 @@ public final class DamageTracker {
             publicChatTotalLines = 0;
             publicChatDonePending = false;
             publicChatDoneLine = null;
+            publicChatDoneLineNoPrefix = null;
+            publicChatSendPrefix = "";
             CombatReport.notifyLocal(mc, "bwinfohud.combat.send.failed");
         }
     }
@@ -949,6 +967,8 @@ public final class DamageTracker {
         }
         publicChatDonePending = false;
         publicChatDoneLine = null;
+        publicChatDoneLineNoPrefix = null;
+        publicChatSendPrefix = "";
         int total = publicChatTotalLines;
         publicChatTotalLines = 0;
         if (mc != null && mc.thePlayer != null && mc.ingameGUI != null) {
@@ -965,6 +985,8 @@ public final class DamageTracker {
         publicChatTotalLines = 0;
         publicChatDonePending = false;
         publicChatDoneLine = null;
+        publicChatDoneLineNoPrefix = null;
+        publicChatSendPrefix = "";
         return true;
     }
 
@@ -1133,6 +1155,8 @@ public final class DamageTracker {
         publicChatTotalLines = 0;
         publicChatDonePending = false;
         publicChatDoneLine = null;
+        publicChatDoneLineNoPrefix = null;
+        publicChatSendPrefix = "";
         lastPublicSendTotal = 0;
         nextPublicChatSendNanos = 0L;
         lastPublicChatSendNanos = 0L;

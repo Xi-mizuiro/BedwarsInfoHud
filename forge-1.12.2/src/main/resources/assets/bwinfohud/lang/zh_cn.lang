@@ -64,6 +64,22 @@ bwinfohud.gui.combat.window.tooltip.1=§7统计死亡前最后多少秒内的受
 bwinfohud.gui.combat.window.tooltip.2=§8全局伤害模式下不生效，按整条命统计
 bwinfohud.gui.combat.sendInterval.tooltip.1=§7/bwih send full 逐行发送时的间隔时间
 bwinfohud.gui.combat.sendInterval.tooltip.2=§8范围 0.5 - 5.0 秒，默认 2 秒
+bwinfohud.gui.combat.sendPrefix=发送前缀...
+bwinfohud.gui.combat.sendPrefix.tooltip.1=§7/bwih send 和 send full 的每条消息前加上这段固定字符
+bwinfohud.gui.combat.sendPrefix.tooltip.2=§8例：填 ! 可发公屏；指令可临时指定，如 /bwih send full !
+bwinfohud.gui.combat.summarySend=摘要与发送...
+bwinfohud.gui.combat.summarySend.tooltip.1=§7摘要样式、摘要模块、公屏逐行间隔与发送前缀
+bwinfohud.gui.combat.summarySend.tooltip.2=§8摘要样式和模块只影响本地摘要；公屏发送始终包含全部模块
+bwinfohud.gui.summarySend.title=摘要与发送
+bwinfohud.gui.summarySend.hint1=摘要样式与模块仅影响本地摘要
+bwinfohud.gui.summarySend.hint2=公屏发送始终包含全部模块
+bwinfohud.gui.sendPrefix.title=公屏发送前缀
+bwinfohud.gui.sendPrefix.hint1=发送摘要时，在每条消息最前面加上这里填写的内容
+bwinfohud.gui.sendPrefix.hint2=部分服务器需要以 ! 开头才能发公屏；留空=不加前缀
+bwinfohud.gui.sendPrefix.placeholder=留空=不加前缀（例：!）
+bwinfohud.gui.sendPrefix.preview=发送效果：%s[战斗复盘] 死亡前 10 秒内...
+bwinfohud.gui.sendPrefix.clear=清空
+bwinfohud.gui.sendPrefix.back=返回
 bwinfohud.gui.tracking.tooltip.1=§7从聊天和侧边栏追踪队伍升级
 bwinfohud.gui.tracking.tooltip.2=§8保护、锋利、挖掘、熔炉；关闭后停止解析
 bwinfohud.gui.reset=重置设置

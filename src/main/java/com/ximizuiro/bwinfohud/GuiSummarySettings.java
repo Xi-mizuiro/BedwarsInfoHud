@@ -49,12 +49,15 @@ public class GuiSummarySettings extends GuiScreen {
                     I18n.format(LABEL_KEYS[i], state(false))));
         }
         int gap = 4;
-        int minWidth = 100;
-        int availableWidth = Math.max(minWidth, (width - gap) / 2 - 8);
-        int buttonWidth = Math.max(minWidth, Math.min(availableWidth, widest + 14));
+        int halfAvailable = Math.max(40, (width - gap) / 2 - 12);
+        int minWidth = Math.min(100, halfAvailable);
+        int buttonWidth = Math.max(minWidth, Math.min(halfAvailable, widest + 14));
         int left = width / 2 - buttonWidth - gap / 2;
         int right = width / 2 + gap / 2;
         int top = Math.max(38, (height - 112) / 2);
+        if (top + 68 > height - 2) {
+            top = Math.max(20, height - 70);
+        }
 
         btnOverview = new GuiButton(BTN_OVERVIEW, left, top, buttonWidth, 20, "");
         btnHits = new GuiButton(BTN_HITS, right, top, buttonWidth, 20, "");
@@ -110,8 +113,9 @@ public class GuiSummarySettings extends GuiScreen {
         drawDefaultBackground();
         drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.summary.title"),
                 width / 2, 12, 0xFFFFFF);
-        drawCenteredString(fontRendererObj, I18n.format("bwinfohud.gui.summary.hint"),
-                width / 2, 24, 0xA0A0A0);
+        String hint = fontRendererObj.trimStringToWidth(
+                I18n.format("bwinfohud.gui.summary.hint"), Math.max(20, width - 16));
+        drawCenteredString(fontRendererObj, hint, width / 2, 24, 0xA0A0A0);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 

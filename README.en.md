@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.3.0-beta2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.0-beta2) &nbsp;·&nbsp;
+[**Download v2.3.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.0) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -189,7 +189,7 @@ Page 1/1
 
 `/bwih copy` copies the complete latest death record as plain text (no color codes, no pagination), including the life overview, hits, damage totals and damage types. Simulated records keep the `[Combat (sim)]` marker, so the result can be pasted straight into chat or notes.
 
-`/bwih send` compresses the latest death summary into one public-chat message (life overview + top damage sources/types, stripped of color codes and kept within 100 characters); repeat sends within 3 seconds are blocked. `/bwih send full` sends the complete summary line by line (header, life overview, hits, damage totals, damage types) with 2 seconds between lines by default (adjustable from 0.5–5.0 s via the “Send interval” slider in settings or `combat.sendFullInterval` in the config), and `/bwih send cancel` stops an active broadcast. Sending always includes all modules regardless of the summary-module toggles; rapid sending may trigger a server's anti-spam limits.
+`/bwih send` compresses the latest death summary into one public-chat message (life overview + top damage sources/types, stripped of color codes and kept within 100 characters); repeat sends within 3 seconds are blocked. `/bwih send full` sends the complete summary line by line (header, life overview, hits, damage totals, damage types) with 2 seconds between lines by default (adjustable from 0.5–5.0 s via the “Send interval” slider in settings or `combat.sendFullInterval` in the config), and `/bwih send cancel` stops an active broadcast. Both send commands prepend the optional fixed prefix (“Send prefix...” in settings or `combat.sendPrefix` in the config; enter `!` on servers that require it to post publicly; blank = off, up to 16 characters, and the final message is still capped at 100 characters). You can also pass a one-time prefix directly in the command: `/bwih send !` or `/bwih send full !`; it applies to that send only and overrides the configured prefix, while omitting it uses the configured prefix. Sending always includes all modules regardless of the summary-module toggles; rapid sending may trigger a server's anti-spam limits.
 
 **CSV**
 
@@ -211,8 +211,8 @@ One file per match (one per server connection in global mode): `config/bwinfohud
 | `/bwih log <page>` | Show a specific timeline page (or click Prev / Next at the bottom) |
 | `/bwih log clear` | Clear current combat records, match totals and the death snapshot |
 | `/bwih copy` | Copy the complete latest death record as plain text (life overview, hits, damage totals and damage types) |
-| `/bwih send` | Send the latest death summary as one public-chat line (plain text, within 100 characters, 3 s cooldown) |
-| `/bwih send full` | Send the complete death summary line by line (configurable interval, default 2 s) |
+| `/bwih send [prefix]` | Send the latest death summary as one public-chat line (plain text, within 100 characters, 3 s cooldown); optional one-time prefix, e.g. `/bwih send !` |
+| `/bwih send full [prefix]` | Send the complete death summary line by line (configurable interval, default 2 s); optional one-time prefix, e.g. `/bwih send full !` |
 | `/bwih send cancel` | Cancel an active full-summary broadcast |
 | `/bwih combat on\|off` | Toggle combat review (no argument means `on`); when off, listeners are unregistered and no combat-related overhead remains |
 | `/bwih debug hit <damage> [attacker] [source]` | Simulate one hit (attacker is required before specifying a source) |
@@ -258,8 +258,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.0-beta2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0-beta2/BedwarsInfoHud-1.8.9-2.3.0-beta2.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.0-beta2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0-beta2/BedwarsInfoHud-1.12.2-2.3.0-beta2.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0/BedwarsInfoHud-1.8.9-2.3.0.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0/BedwarsInfoHud-1.12.2-2.3.0.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -286,14 +286,15 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
-- Combat review toggle, Global damage toggle (auto-enables Combat review and measures each whole life), CSV log toggle (requires Combat review), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), public send interval slider (0.5–5.0 s, default 2 s, used by `/bwih send full`), summary style button (Detailed / Compact), summary modules button (toggle Life overview / Hit details / Damage sources / Damage types in its subpage), Open Damage Logs Folder button, and Custom aliases button (add / delete Protection, Sharpness, Mining and Forge aliases in its subpage).
-- Hovering over **CSV log**, **Global damage**, **Summary style**, **Summary window**, **Summary modules**, **Team upgrade tracking** or **Custom aliases** shows a short tooltip (the Summary style tooltip uses plain white text).
+- The main panel is grouped: the HUD group holds Enable/Background, Anchor/Labels, Layout/Team upgrade tracking, the scale slider and the **Custom aliases...** subpage entry; the Combat review group holds Combat review/Global damage (auto-enables Combat review and measures each whole life), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), CSV log toggle (requires Combat review), Open Damage Logs Folder and the **Summary & sending...** subpage entry; **Reset** and **Done** sit at the bottom.
+- **Summary & sending...** collects summary style (Detailed / Compact), summary modules (toggle Life overview / Hit details / Damage sources / Damage types), public send interval (0.5–5.0 s, default 2 s, used by `/bwih send full`) and send prefix (fixed public-chat prefix, e.g. `!`; blank turns it off).
+- Hovering over **CSV log**, **Global damage**, **Summary window**, **Summary & sending**, **Team upgrade tracking** or **Custom aliases** on the main panel, or **Summary style**, **Summary modules**, **Send interval** or **Send prefix** in the subpage, shows a short tooltip (the Summary style tooltip uses plain white text).
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
 - Switch labels between Chinese, Short and English.
 - The settings screen follows Minecraft's language; English displays the English menu.
 - Reset all settings (next to **Done**, with a second-click confirmation within 3 seconds).
-- The control panel is centered. While dragging the HUD, it eases out; it eases back in when you release, so it does not cover the preview.
+- The control panel is centered, with subtle divider lines and spacing between groups; on short screens or high GUI scales it tightens row spacing and hides the bottom hint. While dragging the HUD, the panel eases out and eases back in when you release, so it does not cover the preview.
 - Changes are written to the config file immediately.
 - Debug entry: hold `Shift` and right-click **Done** to open the hidden debug page (see [Combat review](#combat)).
 
@@ -415,6 +416,7 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `combat.writeCsv` | true | Write hit records to `config/bwinfohud/combat` |
 | `combat.windowSeconds` | 10 | Death summary window, 3–30 seconds |
 | `combat.sendFullInterval` | 2 | Interval between lines for `/bwih send full`, 0.5–5.0 seconds |
+| `combat.sendPrefix` | "" | Fixed prefix prepended to each public-chat send (e.g. `!`); blank = none, up to 16 characters |
 | `combat.summaryStyle` | 0 | Death summary hit style: 0 = detailed (one line per hit), 1 = compact (grouped by attacker) |
 | `combat.summaryShowOverview` | true | Show the life overview in the death summary |
 | `combat.summaryShowHits` | true | Show hit details in the death summary |
@@ -433,7 +435,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.0-beta2.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.0.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -441,7 +443,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.0-beta2.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.0.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

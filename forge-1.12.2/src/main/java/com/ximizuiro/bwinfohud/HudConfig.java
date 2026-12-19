@@ -33,6 +33,24 @@ public class HudConfig {
     public static final float MIN_SEND_FULL_INTERVAL_SECONDS = 0.5F;
     public static final float MAX_SEND_FULL_INTERVAL_SECONDS = 5.0F;
     public static final float DEFAULT_SEND_FULL_INTERVAL_SECONDS = 2.0F;
+    public static final int MAX_SEND_PREFIX_LENGTH = 16;
+
+    /** Trims whitespace, drops control characters and caps a public-chat send prefix. */
+    public static String normalizeSendPrefix(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < trimmed.length() && out.length() < MAX_SEND_PREFIX_LENGTH; i++) {
+            char c = trimmed.charAt(i);
+            if (c < 0x20 || c == 0x7F) {
+                continue;
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
 
     /** Clamps and rounds a /bwih send full line interval to 0.1 second steps. */
     public static float snapSendFullInterval(float raw) {
@@ -76,6 +94,8 @@ public class HudConfig {
     public int combatWindowSeconds = 10;
     /** Interval between lines when /bwih send full broadcasts the summary. */
     public float sendFullIntervalSeconds = DEFAULT_SEND_FULL_INTERVAL_SECONDS;
+    /** Fixed prefix added before every public summary message, e.g. "!". */
+    public String publicSendPrefix = "";
     /** Death summary per-hit style: 0 = detailed timeline rows, 1 = compact grouped hits. */
     public int combatSummaryStyle = SUMMARY_DETAILED;
     /** Individual death-summary sections. */
@@ -109,6 +129,7 @@ public class HudConfig {
     private Property pCombatLogFile;
     private Property pCombatWindow;
     private Property pSendFullInterval;
+    private Property pPublicSendPrefix;
     private Property pCombatSummaryStyle;
     private Property pCombatSummaryShowOverview;
     private Property pCombatSummaryShowHits;
@@ -170,6 +191,8 @@ public class HudConfig {
                 "Seconds between lines for /bwih send full",
                 (double) MIN_SEND_FULL_INTERVAL_SECONDS,
                 (double) MAX_SEND_FULL_INTERVAL_SECONDS);
+        pPublicSendPrefix = configuration.get("combat", "sendPrefix", "",
+                "Fixed prefix placed before every public chat summary message (e.g. ! on servers that require it)");
         pCombatSummaryStyle = configuration.get("combat", "summaryStyle", SUMMARY_DETAILED,
                 "Death summary hit style: 0 = detailed timeline rows, 1 = compact grouped hits", 0, 1);
         pCombatSummaryShowOverview = configuration.get("combat", "summaryShowOverview", true,
@@ -205,6 +228,11 @@ public class HudConfig {
         combatLogFile = pCombatLogFile.getBoolean();
         combatWindowSeconds = clamp(pCombatWindow.getInt(), 3, 30);
         sendFullIntervalSeconds = snapSendFullInterval((float) pSendFullInterval.getDouble());
+        String storedSendPrefix = pPublicSendPrefix.getString();
+        publicSendPrefix = normalizeSendPrefix(storedSendPrefix);
+        if (!publicSendPrefix.equals(storedSendPrefix)) {
+            pPublicSendPrefix.set(publicSendPrefix);
+        }
         combatSummaryStyle = clamp(pCombatSummaryStyle.getInt(), SUMMARY_DETAILED, SUMMARY_COMPACT);
         summaryShowOverview = pCombatSummaryShowOverview.getBoolean();
         summaryShowHits = pCombatSummaryShowHits.getBoolean();
@@ -244,6 +272,7 @@ public class HudConfig {
         combatLogFile = true;
         combatWindowSeconds = 10;
         sendFullIntervalSeconds = DEFAULT_SEND_FULL_INTERVAL_SECONDS;
+        publicSendPrefix = "";
         combatSummaryStyle = SUMMARY_DETAILED;
         summaryShowOverview = true;
         summaryShowHits = true;
@@ -279,6 +308,7 @@ public class HudConfig {
         pCombatLogFile.set(combatLogFile);
         pCombatWindow.set(combatWindowSeconds);
         pSendFullInterval.set(sendFullIntervalSeconds);
+        pPublicSendPrefix.set(publicSendPrefix);
         pCombatSummaryStyle.set(combatSummaryStyle);
         pCombatSummaryShowOverview.set(summaryShowOverview);
         pCombatSummaryShowHits.set(summaryShowHits);

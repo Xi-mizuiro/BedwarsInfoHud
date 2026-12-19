@@ -90,8 +90,9 @@ public class HudRenderer {
      */
     public static int[] geometry(ScaledResolution resolution, HudConfig cfg, float textWidth, float lineCount) {
         float scale = cfg.scale;
-        int pad = cfg.background ? PADDING : 0;
-        // The padding is drawn inside the scaled matrix, so it grows with the HUD.
+        // Keep the same layout padding whether the background is shown or not,
+        // so toggling the background never shifts the HUD.
+        int pad = PADDING;
         int width = Math.round((textWidth + pad * 2) * scale);
         int height = Math.round((lineCount * LINE_HEIGHT + pad * 2) * scale);
 
@@ -237,7 +238,7 @@ public class HudRenderer {
         }
         boolean vertical = cfg.layout == HudConfig.LAYOUT_VERTICAL;
         float scale = cfg.scale;
-        int pad = cfg.background ? PADDING : 0;
+        int pad = PADDING;
         float visibleLines = vertical ? visibleLineCount(entries) : 1.0F;
         int height = Math.round(visibleLines * LINE_HEIGHT);
         int boxTextWidth = Math.round(textWidth);
@@ -248,8 +249,6 @@ public class HudRenderer {
 
         if (cfg.background) {
             Gui.drawRect(-pad, -pad, boxTextWidth + pad, height + pad, 0x60101010);
-            Gui.drawRect(-pad, -pad, boxTextWidth + pad, -pad + 1, 0x35FFFFFF);
-            Gui.drawRect(-pad, height + pad - 1, boxTextWidth + pad, height + pad, 0x35FFFFFF);
         }
 
         // Alpha blended text is required for the cross fade.

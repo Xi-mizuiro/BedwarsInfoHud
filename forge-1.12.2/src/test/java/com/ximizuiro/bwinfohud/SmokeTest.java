@@ -973,6 +973,25 @@ public class SmokeTest {
                 compact.contains("\u6765\u6e90") && compact.contains("\u7c7b\u578b") ? 1 : 0);
         failures += check("public compact marks clipping", 1,
                 compact.indexOf('\u2026') >= 0 ? 1 : 0);
+        failures += check("send prefix trim", 1,
+                "!".equals(HudConfig.normalizeSendPrefix("  !  ")) ? 1 : 0);
+        failures += check("send prefix strips control", 1,
+                "!!".equals(HudConfig.normalizeSendPrefix(" !\u0001! ")) ? 1 : 0);
+        StringBuilder longPrefix = new StringBuilder();
+        for (int i = 0; i < 30; i++) {
+            longPrefix.append('!');
+        }
+        failures += check("send prefix caps length", HudConfig.MAX_SEND_PREFIX_LENGTH,
+                HudConfig.normalizeSendPrefix(longPrefix.toString()).length());
+        failures += check("public send text no prefix", 1,
+                "hello".equals(CombatReport.publicSendText("", "hello")) ? 1 : 0);
+        failures += check("public send text prefix", 1,
+                "!hello".equals(CombatReport.publicSendText(" ! ", "hello")) ? 1 : 0);
+        String prefixedLong = CombatReport.publicSendText("!", longLine.toString());
+        failures += check("public send text caps prefixed length", CombatReport.PUBLIC_CHAT_LIMIT,
+                prefixedLong.length());
+        failures += check("public send text prefixed ellipsis", 1,
+                prefixedLong.startsWith("!") && prefixedLong.endsWith("\u2026") ? 1 : 0);
 
         CombatStats.Overview overview = CombatStats.overview(events, 0L, 4000L);
         failures += check("overview hits", 5, overview == null ? -1 : overview.hits);

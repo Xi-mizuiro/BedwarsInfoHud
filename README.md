@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.3.0-beta2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.0-beta2) &nbsp;·&nbsp;
+[**下载 v2.3.0**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.0) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -189,7 +189,7 @@ Alex 21.0(19%)
 
 `/bwih copy` 会把最近一次死亡的完整记录复制为纯文本（去掉颜色代码、不分页），包含本命概览、逐刀、总伤害与伤害类型；模拟记录会保留 `[战斗复盘(模拟)]` 标记，方便直接粘贴到聊天或笔记里。
 
-`/bwih send` 会把最近一次死亡摘要压缩成一条公屏消息（本命概览 + 主要伤害来源与类型，自动去色并限制在 100 字符内），3 秒内重复发送会被拦截；`/bwih send full` 逐行发送完整摘要（标题、本命概览、逐刀、总伤害、伤害类型），每行间隔默认 2 秒（可在设置界面「公屏逐行间隔」滑条或配置 `combat.sendFullInterval` 调整为 0.5–5.0 秒），发送期间可用 `/bwih send cancel` 取消。公屏发送始终包含全部模块，不受摘要模块开关影响；连续发送可能触发服务器的防刷屏限制。
+`/bwih send` 会把最近一次死亡摘要压缩成一条公屏消息（本命概览 + 主要伤害来源与类型，自动去色并限制在 100 字符内），3 秒内重复发送会被拦截；`/bwih send full` 逐行发送完整摘要（标题、本命概览、逐刀、总伤害、伤害类型），每行间隔默认 2 秒（可在设置界面「公屏逐行间隔」滑条或配置 `combat.sendFullInterval` 调整为 0.5–5.0 秒），发送期间可用 `/bwih send cancel` 取消。两条发送命令都会在每条消息前加上可选固定前缀（设置界面「发送前缀...」或配置 `combat.sendPrefix`，例如填 `!` 以适配要求 `!` 开头才能发公屏的服务器；留空=不添加，最多 16 字符，超出总长仍按 100 字符截断）。也可以直接在指令中临时指定本次发送的前缀：`/bwih send !` 或 `/bwih send full !`，仅对本次发送生效并覆盖设置里的固定前缀；省略时沿用设置中的前缀。公屏发送始终包含全部模块，不受摘要模块开关影响；连续发送可能触发服务器的防刷屏限制。
 
 **CSV**
 
@@ -211,8 +211,8 @@ Alex 21.0(19%)
 | `/bwih log <页码>` | 查看指定页的时间线（也可直接点击底部的上一页 / 下一页） |
 | `/bwih log clear` | 清空当前战斗记录、本局累计与死亡快照 |
 | `/bwih copy` | 将最近一次死亡的完整记录以纯文本复制到剪贴板（含本命概览、逐刀、总伤害与伤害类型） |
-| `/bwih send` | 将最近一次死亡摘要压缩为一条公屏消息发送（自动去色，100 字符内，3 秒冷却） |
-| `/bwih send full` | 逐行发送完整死亡摘要，每行间隔可配置（默认 2 秒） |
+| `/bwih send [前缀]` | 将最近一次死亡摘要压缩为一条公屏消息发送（自动去色，100 字符内，3 秒冷却）；可临时指定本次前缀，如 `/bwih send !` |
+| `/bwih send full [前缀]` | 逐行发送完整死亡摘要，每行间隔可配置（默认 2 秒）；可临时指定本次前缀，如 `/bwih send full !` |
 | `/bwih send cancel` | 取消正在进行的完整摘要公屏发送 |
 | `/bwih combat on\|off` | 开关战斗复盘（不写参数等同 `on`）；关闭后停止事件监听，不产生战斗相关开销 |
 | `/bwih debug hit <伤害> [攻击者] [来源]` | 模拟一次受击（填写来源前需先填攻击者） |
@@ -258,8 +258,8 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.0-beta2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0-beta2/BedwarsInfoHud-1.8.9-2.3.0-beta2.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.0-beta2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0-beta2/BedwarsInfoHud-1.12.2-2.3.0-beta2.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0/BedwarsInfoHud-1.8.9-2.3.0.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.0.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.0/BedwarsInfoHud-1.12.2-2.3.0.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -286,14 +286,15 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
-- 战斗复盘开关、全局伤害计算开关（开启时自动开启战斗复盘，按整条命统计）、CSV 日志开关（需开启战斗复盘才记录）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、公屏逐行间隔滑条（0.5–5.0 秒，默认 2 秒，用于 `/bwih send full`）、摘要样式按钮（详细 / 紧凑）、摘要模块按钮（子页面内分别开关本命概览 / 逐刀明细 / 伤害来源占比 / 伤害类型占比）、打开伤害记录目录按钮、自定义别名按钮（子页面内添加 / 删除保护、锋利、挖掘、熔炉别名）
-- 鼠标悬停在「CSV 日志」「全局伤害计算」「摘要样式」「统计窗口」「摘要模块」「队伍升级追踪」「自定义别名」按钮上会显示简短说明（摘要样式的提示统一使用白色文字）
+- 主面板按组排列：HUD 功能区包含启用/背景、锚点/标签、布局/队伍升级追踪、缩放滑条和「自定义别名...」子页入口；战斗复盘区包含战斗复盘/全局伤害计算（开启时自动开启战斗复盘，按整条命统计）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、CSV 日志开关（需开启战斗复盘才记录）、打开伤害记录目录按钮和「摘要与发送...」子页入口；底部为「重置设置」和「完成」
+- 「摘要与发送...」子页集中放置摘要样式（详细 / 紧凑）、摘要模块（分别开关本命概览 / 逐刀明细 / 伤害来源占比 / 伤害类型占比）、公屏逐行间隔滑条（0.5–5.0 秒，默认 2 秒，用于 `/bwih send full`）、发送前缀（设置公屏发送前缀，例 `!`；留空关闭）
+- 鼠标悬停在主面板的「CSV 日志」「全局伤害计算」「统计窗口」「摘要与发送」「队伍升级追踪」「自定义别名」，以及子页中的「摘要样式」「摘要模块」「公屏逐行间隔」「发送前缀」上会显示简短说明（摘要样式的提示统一使用白色文字）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
 - 切换中文 / 简称 / English 标签
 - 设置界面文字跟随 Minecraft 语言，英文语言下自动显示英文菜单
 - 重置全部设置（与「完成」并排，3 秒内再点一次确认）
-- 控制面板居中显示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览
+- 控制面板居中显示，分组之间用细线和间距分隔，矮屏幕或高 GUI 缩放时自动收紧行距并隐藏底部提示；按住 HUD 拖动时面板会以缓动曲线淡出，松手淡入，避免遮挡预览
 - 改动即时写入配置文件
 - 调试入口：按住 `Shift` 右键「完成」打开隐藏调试页（详见[战斗复盘](#combat)）
 
@@ -415,6 +416,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 | `combat.writeCsv` | true | 把受击记录写入 `config/bwinfohud/combat` |
 | `combat.windowSeconds` | 10 | 死亡摘要的统计窗口，3–30 秒 |
 | `combat.sendFullInterval` | 2 | `/bwih send full` 每行发送间隔，0.5–5.0 秒 |
+| `combat.sendPrefix` | "" | 公屏发送时每条消息前添加的固定前缀（例 `!`），留空=不添加，最多 16 字符 |
 | `combat.summaryStyle` | 0 | 死亡摘要逐刀样式：0 = 详细（每刀一行），1 = 紧凑（按攻击者合并） |
 | `combat.summaryShowOverview` | true | 死亡摘要是否显示本命概览 |
 | `combat.summaryShowHits` | true | 死亡摘要是否显示逐刀明细 |
@@ -433,7 +435,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.0-beta2.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.0.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -441,7 +443,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.0-beta2.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.0.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

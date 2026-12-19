@@ -625,6 +625,20 @@ public final class CombatReport {
         return sanitizePublicLine(result);
     }
 
+    /** Adds the optional fixed prefix and keeps the final chat packet within the limit. */
+    public static String publicSendText(String prefix, String line) {
+        String cleanedLine = sanitizePublicLine(line);
+        String cleanedPrefix = HudConfig.normalizeSendPrefix(prefix);
+        if (cleanedPrefix.isEmpty()) {
+            return cleanedLine;
+        }
+        String combined = cleanedPrefix + cleanedLine;
+        if (combined.length() > PUBLIC_CHAT_LIMIT) {
+            combined = clip(combined, PUBLIC_CHAT_LIMIT);
+        }
+        return combined;
+    }
+
     /** Removes formatting codes and unsafe characters, and caps packet length. */
     static String sanitizePublicLine(String text) {
         if (text == null) {

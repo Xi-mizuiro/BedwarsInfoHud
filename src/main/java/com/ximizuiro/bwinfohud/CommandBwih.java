@@ -33,7 +33,7 @@ public class CommandBwih extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|alias [list|add|remove|clear]|dump|log [clear|<page>]|copy|send [full|cancel]|combat <on|off>|debug ...]";
+        return "/bwih [status|set <prot|sharp|mining|forge> <level>|reset|track <on|off>|alias [list|add|remove|clear]|dump|log [clear|<page>]|copy|send [full] [prefix]|send cancel|combat <on|off>|debug ...]";
     }
 
     @Override
@@ -157,16 +157,24 @@ public class CommandBwih extends CommandBase {
                 return;
             }
             if (args.length >= 2 && "cancel".equalsIgnoreCase(args[1])) {
+                if (args.length > 2) {
+                    reply(sender, EnumChatFormatting.RED + "/bwih send [full] [prefix] | /bwih send cancel");
+                    return;
+                }
                 reply(sender, tr(tracker.cancelPublicChatSend()
                         ? "bwinfohud.combat.send.cancelled" : "bwinfohud.combat.send.none"));
                 return;
             }
             boolean full = args.length >= 2 && "full".equalsIgnoreCase(args[1]);
-            if (args.length >= 2 && !full) {
-                reply(sender, EnumChatFormatting.RED + "/bwih send [full|cancel]");
-                return;
+            String prefixOverride = null;
+            if (full) {
+                if (args.length >= 3) {
+                    prefixOverride = joinArgs(args, 2);
+                }
+            } else if (args.length >= 2) {
+                prefixOverride = joinArgs(args, 1);
             }
-            int result = tracker.startPublicChatSend(full);
+            int result = tracker.startPublicChatSend(full, prefixOverride);
             if (result == DamageTracker.SEND_FULL_STARTED) {
                 HudConfig config = BedwarsInfoHud.config;
                 float interval = config == null
@@ -498,6 +506,17 @@ public class CommandBwih extends CommandBase {
             return UpgradeParser.Type.FORGE;
         }
         return null;
+    }
+
+    private static String joinArgs(String[] args, int start) {
+        StringBuilder joined = new StringBuilder();
+        for (int i = start; i < args.length; i++) {
+            if (joined.length() > 0) {
+                joined.append(' ');
+            }
+            joined.append(args[i]);
+        }
+        return joined.toString();
     }
 
     private static String shorten(String text) {
