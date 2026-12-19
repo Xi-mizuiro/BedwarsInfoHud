@@ -2,7 +2,6 @@ package com.ximizuiro.bwinfohud;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 
 import java.io.IOException;
@@ -19,7 +18,7 @@ public class GuiSendPrefixSettings extends GuiScreen {
     private final GuiScreen parent;
     private final HudConfig cfg;
 
-    private GuiTextField prefixField;
+    private PlaceholderTextField prefixField;
     private GuiButton btnClear;
     private GuiButton btnBack;
 
@@ -27,7 +26,6 @@ public class GuiSendPrefixSettings extends GuiScreen {
     private int fieldX;
     private int fieldY;
     private int fieldWidth;
-    private int cursorTicks;
 
     public GuiSendPrefixSettings(GuiScreen parent) {
         this.parent = parent;
@@ -37,16 +35,15 @@ public class GuiSendPrefixSettings extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
-        cursorTicks = 0;
         top = Math.max(18, Math.min(50, height / 2 - 90));
         fieldWidth = Math.min(300, Math.max(140, width - 40));
         fieldX = width / 2 - fieldWidth / 2;
         fieldY = top + 54;
 
-        prefixField = new GuiTextField(FIELD_ID, fontRendererObj, fieldX, fieldY, fieldWidth, 20);
+        prefixField = new PlaceholderTextField(FIELD_ID, fontRendererObj, fieldX, fieldY, fieldWidth, 20);
         prefixField.setMaxStringLength(HudConfig.MAX_SEND_PREFIX_LENGTH);
-        prefixField.setFocused(true);
         prefixField.setText(cfg == null ? "" : HudConfig.normalizeSendPrefix(cfg.publicSendPrefix));
+        prefixField.setPlaceholder(I18n.format("bwinfohud.gui.sendPrefix.placeholder"), fieldWidth - 10);
 
         int gap = 4;
         int half = (fieldWidth - gap) / 2;
@@ -65,7 +62,6 @@ public class GuiSendPrefixSettings extends GuiScreen {
         if (prefixField != null) {
             prefixField.updateCursorCounter();
         }
-        cursorTicks++;
     }
 
     @Override
@@ -81,15 +77,7 @@ public class GuiSendPrefixSettings extends GuiScreen {
         drawCenteredString(fontRendererObj, hint2, width / 2, top + 30, 0xA0A0A0);
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        prefixField.drawTextBox();
-        if (prefixField.getText().isEmpty()) {
-            String placeholder = I18n.format("bwinfohud.gui.sendPrefix.placeholder");
-            String clipped = fontRendererObj.trimStringToWidth(placeholder, Math.max(10, fieldWidth - 10));
-            fontRendererObj.drawString(clipped, fieldX + 5, fieldY + 6, 0x808080);
-            if (prefixField.isFocused() && cursorTicks / 6 % 2 == 0) {
-                fontRendererObj.drawStringWithShadow("_", fieldX + 4, fieldY + 6, 0xE0E0E0);
-            }
-        }
+        prefixField.drawTextBoxWithPlaceholder();
         String previewPrefix = HudConfig.normalizeSendPrefix(prefixField.getText());
         String preview = fontRendererObj.trimStringToWidth(
                 I18n.format("bwinfohud.gui.sendPrefix.preview", previewPrefix),
@@ -104,8 +92,22 @@ public class GuiSendPrefixSettings extends GuiScreen {
                 && mouseY >= fieldY && mouseY < fieldY + 20;
         if (overField && prefixField != null) {
             prefixField.mouseClicked(mouseX, mouseY, mouseButton);
+        } else if (!isOverButton(mouseX, mouseY) && prefixField != null) {
+            prefixField.setFocused(false);
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    private boolean isOverButton(int mouseX, int mouseY) {
+        for (GuiButton button : buttonList) {
+            if (button.visible
+                    && mouseX >= button.xPosition && mouseY >= button.yPosition
+                    && mouseX < button.xPosition + button.width
+                    && mouseY < button.yPosition + button.height) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.ximizuiro.bwinfohud;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 
 import java.io.IOException;
@@ -27,8 +26,8 @@ public class GuiAliasSettings extends GuiScreen {
     private final GuiScreen parent;
 
     private UpgradeParser.Type selectedType = UpgradeParser.Type.PROTECTION;
-    private GuiTextField aliasField;
-    private GuiTextField levelField;
+    private PlaceholderTextField aliasField;
+    private PlaceholderTextField levelField;
     private GuiButton btnType;
     private GuiButton btnAdd;
     private GuiButton btnPrev;
@@ -58,7 +57,6 @@ public class GuiAliasSettings extends GuiScreen {
     private int deleteWidth = 44;
 
     private String statusText = "";
-    private int cursorTicks;
 
     public GuiAliasSettings(GuiScreen parent) {
         this.parent = parent;
@@ -69,7 +67,6 @@ public class GuiAliasSettings extends GuiScreen {
         buttonList.clear();
         rowButtons.clear();
         rowEntries.clear();
-        cursorTicks = 0;
 
         formWidth = Math.max(200, Math.min(360, width - 30));
         formLeft = width / 2 - formWidth / 2;
@@ -100,14 +97,14 @@ public class GuiAliasSettings extends GuiScreen {
         deleteWidth = Math.max(42,
                 fontRendererObj.getStringWidth(I18n.format("bwinfohud.gui.aliases.delete")) + 12);
 
-        aliasField = new GuiTextField(201, fontRendererObj, aliasX, aliasY, formWidth, 18);
+        aliasField = new PlaceholderTextField(201, fontRendererObj, aliasX, aliasY, formWidth, 18);
         aliasField.setMaxStringLength(64);
         aliasField.setCanLoseFocus(true);
-        aliasField.setFocused(true);
-        levelField = new GuiTextField(202, fontRendererObj, levelX, levelY, halfWidth, 18);
+        aliasField.setPlaceholder(I18n.format("bwinfohud.gui.aliases.alias.placeholder"), formWidth - 8);
+        levelField = new PlaceholderTextField(202, fontRendererObj, levelX, levelY, halfWidth, 18);
         levelField.setMaxStringLength(2);
         levelField.setCanLoseFocus(true);
-        levelField.setFocused(false);
+        levelField.setPlaceholder(I18n.format("bwinfohud.gui.aliases.level.placeholder"), halfWidth - 8);
 
         btnType = new GuiButton(BTN_TYPE, formLeft, formTop, halfWidth, 20, "");
         btnAdd = new GuiButton(BTN_ADD, formLeft, formTop + 49, formWidth, 20,
@@ -170,7 +167,6 @@ public class GuiAliasSettings extends GuiScreen {
         if (levelField != null) {
             levelField.updateCursorCounter();
         }
-        cursorTicks++;
     }
 
     @Override
@@ -288,12 +284,8 @@ public class GuiAliasSettings extends GuiScreen {
                 width / 2, 33, 0xA0A0A0);
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        aliasField.drawTextBox();
-        levelField.drawTextBox();
-        drawPlaceholder(aliasField, aliasX, aliasY, fieldWidth,
-                I18n.format("bwinfohud.gui.aliases.alias.placeholder"));
-        drawPlaceholder(levelField, levelX, levelY, levelWidth,
-                I18n.format("bwinfohud.gui.aliases.level.placeholder"));
+        aliasField.drawTextBoxWithPlaceholder();
+        levelField.drawTextBoxWithPlaceholder();
 
         List<UpgradeAliases.Entry> all = UpgradeAliases.snapshot();
         fontRendererObj.drawString(I18n.format("bwinfohud.gui.aliases.list.header",
@@ -324,36 +316,42 @@ public class GuiAliasSettings extends GuiScreen {
         fontRendererObj.drawStringWithShadow(message, messageX, statusY, hasStatus ? 0xFFFFFF : 0x909090);
     }
 
-    private void drawPlaceholder(GuiTextField field, int x, int y, int fieldWidthPx, String placeholder) {
-        if (field.getText().isEmpty()) {
-            String clipped = fontRendererObj.trimStringToWidth(placeholder, Math.max(10, fieldWidthPx - 8));
-            fontRendererObj.drawString(clipped, x + 5, y + 5, 0x808080);
-            drawCaretOnTop(field, x, y, 18);
-        }
-    }
-
-    private void drawCaretOnTop(GuiTextField field, int x, int y, int height) {
-        if (field.isFocused() && cursorTicks / 6 % 2 == 0) {
-            fontRendererObj.drawStringWithShadow("_", x + 4, y + (height - 8) / 2, 0xE0E0E0);
-        }
-    }
-
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         // Only route clicks inside a field to that field. Buttons keep the
-        // current text field focused (and its caret visible) after clicking.
+        // current text field focused; clicking blank space clears focus.
+        boolean clickedField = false;
         if (aliasField != null && levelField != null
                 && mouseX >= aliasX && mouseX < aliasX + fieldWidth
                 && mouseY >= aliasY && mouseY < aliasY + 18) {
             levelField.setFocused(false);
             aliasField.mouseClicked(mouseX, mouseY, mouseButton);
+            clickedField = true;
         } else if (aliasField != null && levelField != null
                 && mouseX >= levelX && mouseX < levelX + levelWidth
                 && mouseY >= levelY && mouseY < levelY + 18) {
             aliasField.setFocused(false);
             levelField.mouseClicked(mouseX, mouseY, mouseButton);
+            clickedField = true;
+        }
+        if (!clickedField && !isOverButton(mouseX, mouseY)
+                && aliasField != null && levelField != null) {
+            aliasField.setFocused(false);
+            levelField.setFocused(false);
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    private boolean isOverButton(int mouseX, int mouseY) {
+        for (GuiButton button : buttonList) {
+            if (button.visible
+                    && mouseX >= button.xPosition && mouseY >= button.yPosition
+                    && mouseX < button.xPosition + button.width
+                    && mouseY < button.yPosition + button.height) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
