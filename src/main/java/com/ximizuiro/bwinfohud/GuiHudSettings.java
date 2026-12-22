@@ -25,6 +25,7 @@ public class GuiHudSettings extends GuiScreen {
     private static final int FOOTER_GAP = 12;
     private static final int FOOTER_GAP_COMPACT = 4;
     private static final int SEPARATOR_COLOR = 0x30FFFFFF;
+    private static final int RESET_CONFIRM_TEXT_COLOR = 0xFF5555;
     private static final long BUTTON_FADE_TIME_MS = 200L;
     private static final long RESET_CONFIRM_TIME_MS = 3000L;
     private static final long WINDOW_TOOLTIP_RESUME_DELAY_MS = 600L;
@@ -192,6 +193,7 @@ public class GuiHudSettings extends GuiScreen {
         btnAliases.displayString = I18n.format("bwinfohud.gui.aliases.open");
         btnReset.displayString = I18n.format(resetPending
                 ? "bwinfohud.gui.reset.confirm" : "bwinfohud.gui.reset");
+        btnReset.packedFGColour = resetPending ? RESET_CONFIRM_TEXT_COLOR : 0;
         btnDone.displayString = I18n.format("bwinfohud.gui.done");
     }
 

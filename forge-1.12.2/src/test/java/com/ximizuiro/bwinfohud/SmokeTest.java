@@ -259,6 +259,12 @@ public class SmokeTest {
         for (String key : required) {
             failures += check("English menu key " + key, 1, en.containsKey(key) ? 1 : 0);
         }
+        String resetZh = zh.get("bwinfohud.gui.reset.confirm");
+        String resetEn = en.get("bwinfohud.gui.reset.confirm");
+        failures += check("reset confirm zh no question mark", 0,
+                resetZh == null ? -1 : (resetZh.contains("?") || resetZh.contains("\uFF1F") ? 1 : 0));
+        failures += check("reset confirm en no question mark", 0,
+                resetEn == null ? -1 : (resetEn.contains("?") || resetEn.contains("\uFF1F") ? 1 : 0));
 
         // A language file can look complete while a translation silently drops
         // a %s placeholder, which would make the button throw at runtime.
