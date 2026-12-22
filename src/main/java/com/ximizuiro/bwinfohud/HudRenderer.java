@@ -51,16 +51,18 @@ public class HudRenderer {
         // InputEvent.KeyInputEvent, but it does render the HUD.
         handleKeys(mc, cfg);
 
-        if (!cfg.enabled) {
-            return;
-        }
         if (mc.gameSettings == null || mc.gameSettings.hideGUI) {
             return;
         }
-        // The settings / debug screens draw their own preview.
-        if (mc.currentScreen instanceof GuiHudSettings
+        // The settings / debug screens draw their own previews.
+        boolean ownPreviewScreen = mc.currentScreen instanceof GuiHudSettings
                 || mc.currentScreen instanceof GuiHudDebug
-                || mc.currentScreen instanceof GuiCombatDebug) {
+                || mc.currentScreen instanceof GuiCombatDebug;
+        if (!ownPreviewScreen) {
+            HitHint.render(mc, event.resolution, cfg);
+        }
+
+        if (!cfg.enabled || ownPreviewScreen) {
             return;
         }
 

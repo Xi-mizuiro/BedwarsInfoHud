@@ -63,6 +63,16 @@ public class GuiHudSettings extends GuiScreen {
     private int previewWidth;
     private int previewHeight;
 
+    private boolean draggingHitHint;
+    private int hitHintDragOffsetX;
+    private int hitHintDragOffsetY;
+    private int hitHintPreviewX;
+    private int hitHintPreviewY;
+    private int hitHintPreviewWidth;
+    private int hitHintPreviewHeight;
+    private String hitHintPreviewText;
+    private int hitHintPreviewTextWidth;
+
     private int panelTop;
     private int panelHeight;
     private int contentLeft;
@@ -167,6 +177,11 @@ public class GuiHudSettings extends GuiScreen {
         buttonAlpha = 1.0F;
         lastFadeNanos = System.nanoTime();
         resetPending = false;
+        draggingHitHint = false;
+        hitHintPreviewWidth = 0;
+        hitHintPreviewHeight = 0;
+        hitHintPreviewText = HitHint.previewText();
+        hitHintPreviewTextWidth = HitHint.measureTextWidth(fontRenderer, hitHintPreviewText);
         applyButtonAlpha();
         updateLabels();
     }
@@ -318,6 +333,7 @@ public class GuiHudSettings extends GuiScreen {
                 }
                 resetPending = false;
                 cfg.resetToDefaults();
+                HitHint.clear();
                 if (!cfg.trackUpgrades) {
                     UpgradeTracker.reset();
                 }
@@ -333,6 +349,7 @@ public class GuiHudSettings extends GuiScreen {
                 if (!cfg.combatLog) {
                     cfg.globalDamageMode = false;
                     cfg.showHitHint = false;
+                    HitHint.clear();
                 }
                 break;
             case 14:
@@ -345,6 +362,8 @@ public class GuiHudSettings extends GuiScreen {
                 cfg.showHitHint = !cfg.showHitHint;
                 if (cfg.showHitHint) {
                     cfg.combatLog = true;
+                } else {
+                    HitHint.clear();
                 }
                 break;
             case 11:
@@ -377,8 +396,9 @@ public class GuiHudSettings extends GuiScreen {
 
         // Guard against a lost mouse-up (alt-tab, focus change) leaving the
         // controls invisible.
-        if (dragging && !Mouse.isButtonDown(0)) {
+        if ((dragging || draggingHitHint) && !Mouse.isButtonDown(0)) {
             dragging = false;
+            draggingHitHint = false;
             cfg.save();
         }
         updateButtonFade();
@@ -450,7 +470,33 @@ public class GuiHudSettings extends GuiScreen {
                 previewX + previewWidth + 1, previewY + previewHeight + 1, outline);
 
         HudRenderer.drawEntries(fontRenderer, cfg, entries, previewX, previewY, textWidth);
+        drawHitHintPreview(mouseX, mouseY, resolution);
         drawButtonTooltips(mouseX, mouseY);
+    }
+
+    private void drawHitHintPreview(int mouseX, int mouseY, ScaledResolution resolution) {
+        if (!cfg.showHitHint) {
+            hitHintPreviewWidth = 0;
+            hitHintPreviewHeight = 0;
+            return;
+        }
+        if (hitHintPreviewText == null) {
+            hitHintPreviewText = HitHint.previewText();
+            hitHintPreviewTextWidth = HitHint.measureTextWidth(fontRenderer, hitHintPreviewText);
+        }
+        String text = hitHintPreviewText;
+        int boxW = HitHint.boxWidth(hitHintPreviewTextWidth);
+        int boxH = HitHint.boxHeight();
+        hitHintPreviewX = HitHint.boxX(resolution.getScaledWidth(), boxW, cfg.hitHintX);
+        hitHintPreviewY = HitHint.boxY(resolution.getScaledHeight(), boxH, cfg.hitHintY);
+        hitHintPreviewWidth = boxW;
+        hitHintPreviewHeight = boxH;
+        boolean hovered = isInsideHitHint(mouseX, mouseY);
+        int outline = (hovered || draggingHitHint) ? 0x80FFD24A : 0x40FFFFFF;
+        drawRect(hitHintPreviewX - 1, hitHintPreviewY - 1,
+                hitHintPreviewX + hitHintPreviewWidth + 1,
+                hitHintPreviewY + hitHintPreviewHeight + 1, outline);
+        HitHint.drawText(fontRenderer, text, hitHintPreviewX, hitHintPreviewY);
     }
 
     /**
@@ -458,7 +504,7 @@ public class GuiHudSettings extends GuiScreen {
      * is not obvious from the label alone.
      */
     private void drawButtonTooltips(int mouseX, int mouseY) {
-        if (dragging || buttonAlpha < 0.95F) {
+        if (dragging || draggingHitHint || buttonAlpha < 0.95F) {
             return;
         }
         if (btnWindow != null && (btnWindow.isDragging()
@@ -494,6 +540,14 @@ public class GuiHudSettings extends GuiScreen {
                 && mouseY >= previewY - 2 && mouseY <= previewY + previewHeight + 2;
     }
 
+    private boolean isInsideHitHint(int mouseX, int mouseY) {
+        return cfg.showHitHint && hitHintPreviewWidth > 0
+                && mouseX >= hitHintPreviewX - 2
+                && mouseX <= hitHintPreviewX + hitHintPreviewWidth + 2
+                && mouseY >= hitHintPreviewY - 2
+                && mouseY <= hitHintPreviewY + hitHintPreviewHeight + 2;
+    }
+
     private boolean isOverResetButton(int mouseX, int mouseY) {
         return isOverButton(btnReset, mouseX, mouseY);
     }
@@ -516,7 +570,7 @@ public class GuiHudSettings extends GuiScreen {
         long elapsedNanos = Math.max(0L, Math.min(100000000L, now - lastFadeNanos));
         lastFadeNanos = now;
 
-        float target = dragging ? 0.0F : 1.0F;
+        float target = (dragging || draggingHitHint) ? 0.0F : 1.0F;
         float step = elapsedNanos / (BUTTON_FADE_TIME_MS * 1000000.0F);
         if (buttonFade < target) {
             buttonFade = Math.min(target, buttonFade + step);
@@ -572,7 +626,13 @@ public class GuiHudSettings extends GuiScreen {
             resetPending = false;
             updateLabels();
         }
-        if (dragging) {
+        if (dragging || draggingHitHint) {
+            return;
+        }
+        if (mouseButton == 0 && isInsideHitHint(mouseX, mouseY)) {
+            draggingHitHint = true;
+            hitHintDragOffsetX = mouseX - hitHintPreviewX;
+            hitHintDragOffsetY = mouseY - hitHintPreviewY;
             return;
         }
         if (mouseButton == 0 && isInside(mouseX, mouseY)) {
@@ -595,6 +655,10 @@ public class GuiHudSettings extends GuiScreen {
         return Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
     }
 
+    private static float clamp01(float value) {
+        return value < 0.0F ? 0.0F : (value > 1.0F ? 1.0F : value);
+    }
+
     @Override
     protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
         if (btnScale != null && btnScale.isDragging()) {
@@ -603,6 +667,22 @@ public class GuiHudSettings extends GuiScreen {
         }
         if (btnWindow != null && btnWindow.isDragging()) {
             btnWindow.dragTo(mouseX);
+            return;
+        }
+        if (draggingHitHint) {
+            ScaledResolution resolution = new ScaledResolution(mc);
+            int screenWidth = resolution.getScaledWidth();
+            int screenHeight = resolution.getScaledHeight();
+            int newX = HudRenderer.clampToViewport(mouseX - hitHintDragOffsetX,
+                    hitHintPreviewWidth, screenWidth);
+            int newY = HudRenderer.clampToViewport(mouseY - hitHintDragOffsetY,
+                    hitHintPreviewHeight, screenHeight);
+            hitHintPreviewX = newX;
+            hitHintPreviewY = newY;
+            if (screenWidth > 0 && screenHeight > 0) {
+                cfg.hitHintX = clamp01((newX + hitHintPreviewWidth / 2.0F) / screenWidth);
+                cfg.hitHintY = clamp01((newY + hitHintPreviewHeight / 2.0F) / screenHeight);
+            }
             return;
         }
         if (dragging) {
@@ -648,6 +728,10 @@ public class GuiHudSettings extends GuiScreen {
             btnWindow.stopDragging();
             windowTooltipHiddenUntil = System.currentTimeMillis() + WINDOW_TOOLTIP_RESUME_DELAY_MS;
         }
+        if (draggingHitHint) {
+            draggingHitHint = false;
+            cfg.save();
+        }
         if (dragging) {
             dragging = false;
             cfg.save();
@@ -667,6 +751,7 @@ public class GuiHudSettings extends GuiScreen {
     @Override
     public void onGuiClosed() {
         dragging = false;
+        draggingHitHint = false;
         resetPending = false;
         windowTooltipHiddenUntil = 0L;
         cfg.save();

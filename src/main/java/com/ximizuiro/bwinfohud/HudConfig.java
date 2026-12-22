@@ -105,8 +105,11 @@ public class HudConfig {
     public boolean summaryShowTypes = true;
     /** Global PvP mode: record every respawn-to-death life separately, ignoring Bedwars rounds. */
     public boolean globalDamageMode = false;
-    /** Short action-bar hint on each recorded hit; off by default. */
+    /** Short hit feedback on each recorded hit; off by default. */
     public boolean showHitHint = false;
+    /** Normalized hit-hint box centre (0..1); negative = default bottom-centre spot. */
+    public float hitHintX = -1.0F;
+    public float hitHintY = -1.0F;
 
     private final Configuration configuration;
     private Property pEnabled;
@@ -139,6 +142,8 @@ public class HudConfig {
     private Property pCombatSummaryShowTypes;
     private Property pCombatGlobal;
     private Property pCombatHitHint;
+    private Property pHitHintX;
+    private Property pHitHintY;
 
     public HudConfig(Configuration configuration) {
         this.configuration = configuration;
@@ -209,7 +214,13 @@ public class HudConfig {
         pCombatGlobal = configuration.get("combat", "globalDamageMode", false,
                 "Global PvP mode: record every hit from spawn to death as one life, ignoring Bedwars rounds");
         pCombatHitHint = configuration.get("combat", "showHitHint", false,
-                "Show a short action-bar hint for each damage event");
+                "Show a short hit hint for each damage event");
+        pHitHintX = configuration.get("combat", "hitHintX", -1.0D,
+                "Normalized hit hint horizontal centre, 0-1 (-1 = default bottom-centre)",
+                -1.0D, 1.0D);
+        pHitHintY = configuration.get("combat", "hitHintY", -1.0D,
+                "Normalized hit hint vertical centre, 0-1 (-1 = default above hotbar)",
+                -1.0D, 1.0D);
 
         enabled = pEnabled.getBoolean();
         background = pBackground.getBoolean();
@@ -253,6 +264,8 @@ public class HudConfig {
         if (storedHitHint && !showHitHint) {
             pCombatHitHint.set(false);
         }
+        hitHintX = clampFloat((float) pHitHintX.getDouble(), -1.0F, 1.0F);
+        hitHintY = clampFloat((float) pHitHintY.getDouble(), -1.0F, 1.0F);
 
         if (configuration.hasChanged()) {
             configuration.save();
@@ -290,6 +303,8 @@ public class HudConfig {
         summaryShowTypes = true;
         globalDamageMode = false;
         showHitHint = false;
+        hitHintX = -1.0F;
+        hitHintY = -1.0F;
         save();
     }
 
@@ -327,6 +342,8 @@ public class HudConfig {
         pCombatSummaryShowTypes.set(summaryShowTypes);
         pCombatGlobal.set(globalDamageMode);
         pCombatHitHint.set(showHitHint);
+        pHitHintX.set(hitHintX);
+        pHitHintY.set(hitHintY);
         configuration.save();
     }
 
@@ -346,6 +363,13 @@ public class HudConfig {
     }
 
     private static int clamp(int value, int min, int max) {
+        return value < min ? min : (value > max ? max : value);
+    }
+
+    private static float clampFloat(float value, float min, float max) {
+        if (Float.isNaN(value)) {
+            return min;
+        }
         return value < min ? min : (value > max ? max : value);
     }
 }

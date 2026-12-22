@@ -97,12 +97,29 @@ public class SmokeTest {
         failures += debugTests();
         failures += sliderTests();
         failures += anchorTests();
+        failures += hitHintTests();
         failures += combatTests();
 
         System.out.println(failures == 0 ? "SMOKE TEST PASSED" : ("SMOKE TEST FAILED: " + failures));
         if (failures != 0) {
             System.exit(1);
         }
+    }
+
+    private static int hitHintTests() {
+        int failures = 0;
+        int[] def = HitHint.position(640, 480, 100, 14, -1.0F, -1.0F);
+        failures += check("hit hint default x", 270, def[0]);
+        failures += check("hit hint default y", 409, def[1]);
+        int[] moved = HitHint.position(640, 480, 100, 14, 0.25F, 0.25F);
+        failures += check("hit hint moved x", 110, moved[0]);
+        failures += check("hit hint moved y", 113, moved[1]);
+        int[] low = HitHint.position(640, 480, 100, 14, 0.0F, 0.0F);
+        failures += check("hit hint clamps top-left", 0, low[0] + low[1]);
+        int[] high = HitHint.position(640, 480, 100, 14, 1.0F, 1.0F);
+        failures += check("hit hint clamps right", 540, high[0]);
+        failures += check("hit hint clamps bottom", 466, high[1]);
+        return failures;
     }
 
     private static int anchorTests() {

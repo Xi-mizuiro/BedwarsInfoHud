@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.3.3**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.3) &nbsp;·&nbsp;
+[**Download v2.3.4**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.4) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -140,7 +140,7 @@ Type /bwih log for the hit-by-hit timeline
 - The `Damage types` line shows the top 3 damage types in the window (melee, arrow, explosion, fire, fall, void, poison, etc.) with the rest grouped as `Other`.
 - The server already names the killer, so the summary omits killer and weapon and keeps only the damage data.
 - The four death-summary modules (Life overview, Hit details, Damage sources, Damage types) can each be toggled in the **Summary modules...** subpage from the settings screen.
-- **Hit hint** is off by default; when enabled, each incoming hit briefly shows the source, combo count and damage above the hotbar (no underline, no extra record) and also enables Combat review.
+- **Hit hint** is off by default; when enabled, each incoming hit briefly shows the source, combo count and damage (no underline, no extra record) and also enables Combat review; drag its preview in the settings screen to move it.
 
 **Match-end summary**
 
@@ -259,8 +259,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3/BedwarsInfoHud-1.8.9-2.3.3.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3/BedwarsInfoHud-1.12.2-2.3.3.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.4/BedwarsInfoHud-1.8.9-2.3.4.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.4/BedwarsInfoHud-1.12.2-2.3.4.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -424,7 +424,9 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `combat.summaryShowTotals` | true | Show damage source shares in the death summary |
 | `combat.summaryShowTypes` | true | Show damage type shares in the death summary |
 | combat.globalDamageMode | false | Global PvP mode: measure each respawn-to-death life, ignoring Bedwars round boundaries |
-| combat.showHitHint | false | Hit hint: briefly show source, combo and damage above the hotbar on each hit (requires Combat review) |
+| combat.showHitHint | false | Hit hint: briefly show source, combo and damage on each hit; drag its preview in settings to move it (requires Combat review) |
+| `combat.hitHintX` | -1 | Hit hint horizontal centre (0–1 screen ratio); -1 = default centre |
+| `combat.hitHintY` | -1 | Hit hint vertical centre (0–1 screen ratio); -1 = default above hotbar |
 
 > Legacy internal-test keys `compact / showArmor / showSword / showDamage / showTotal` have been removed; leftover keys are ignored.
 
@@ -437,7 +439,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.3.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.4.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -445,7 +447,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.3.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.4.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

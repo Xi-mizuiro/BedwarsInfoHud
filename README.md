@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.3.3**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.3) &nbsp;·&nbsp;
+[**下载 v2.3.4**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.4) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -140,7 +140,7 @@ Alex 21.0(19%)
 - `伤害类型` 一行显示统计窗口内占比最高的 3 类伤害（近战、弓箭、爆炸、火焰、摔落、虚空、中毒等），其余合并为「其他」。
 - 服务器本身会显示谁击杀了谁，所以摘要不重复击杀者和武器，只保留受击数据。
 - 死亡摘要的四个模块（本命概览、逐刀明细、伤害来源占比、伤害类型占比）可在设置界面的「摘要模块...」子页面分别开关。
-- 「受击提示」默认关闭；开启后每次受击会在快捷栏上方短暂显示来源、连击数与伤害（不加下划线、不写入记录），开启时会自动开启战斗复盘。
+- 「受击提示」默认关闭；开启后每次受击会短暂显示来源、连击数与伤害（不加下划线、不写入记录），开启时会自动开启战斗复盘；在设置界面预览中可拖动提示位置。
 
 **对局结束总结**
 
@@ -259,8 +259,8 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3/BedwarsInfoHud-1.8.9-2.3.3.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.3.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3/BedwarsInfoHud-1.12.2-2.3.3.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.4/BedwarsInfoHud-1.8.9-2.3.4.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.4.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.4/BedwarsInfoHud-1.12.2-2.3.4.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -424,7 +424,9 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 | `combat.summaryShowTotals` | true | 死亡摘要是否显示伤害来源占比 |
 | `combat.summaryShowTypes` | true | 死亡摘要是否显示伤害类型占比 |
 | combat.globalDamageMode | false | 全局伤害计算模式：按每次重生到死亡统计，忽略起床战争对局边界 |
-| combat.showHitHint | false | 受击提示：每次受击在快捷栏上方短暂显示来源、连击与伤害（需开启战斗复盘） |
+| combat.showHitHint | false | 受击提示：每次受击短暂显示来源、连击与伤害，可在设置预览中拖动位置（需开启战斗复盘） |
+| `combat.hitHintX` | -1 | 受击提示水平中心位置（0–1，屏幕比例）；-1 = 默认居中 |
+| `combat.hitHintY` | -1 | 受击提示垂直中心位置（0–1，屏幕比例）；-1 = 默认快捷栏上方 |
 
 > 早期内部测试版遗留的 `compact / showArmor / showSword / showDamage / showTotal` 已移除，残留键不会影响使用。
 
@@ -437,7 +439,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.3.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.4.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -445,7 +447,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.3.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.4.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 
