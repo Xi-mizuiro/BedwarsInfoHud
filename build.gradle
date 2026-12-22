@@ -10,7 +10,7 @@ buildscript {
 
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "2.3.2"
+version = "2.3.3-beta1"
 group = "com.ximizuiro.bwinfohud"
 archivesBaseName = "BedwarsInfoHud-1.8.9"
 

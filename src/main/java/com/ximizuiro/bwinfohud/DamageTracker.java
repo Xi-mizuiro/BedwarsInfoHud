@@ -694,15 +694,19 @@ public final class DamageTracker {
         // The fall signal is only valid for the landing itself; keeping it around
         // would mislabel unrelated damage a second later.
         maxFallDistance = 0.0F;
-        if (isFileEnabled()) {
-            int combo = 0;
-            if (event.attacker != null && event.isMelee()) {
-                CombatStats.Totals total = totals.get(event.attacker);
-                if (total != null) {
-                    combo = total.currentCombo;
-                }
+        int combo = 0;
+        if (event.attacker != null && event.isMelee()) {
+            CombatStats.Totals total = totals.get(event.attacker);
+            if (total != null) {
+                combo = total.currentCombo;
             }
+        }
+        if (isFileEnabled()) {
             log().hit(event, combo);
+        }
+        HudConfig cfg = BedwarsInfoHud.config;
+        if (cfg != null && cfg.combatLog && cfg.showHitHint) {
+            HitHint.show(Minecraft.getMinecraft(), event, combo);
         }
     }
 

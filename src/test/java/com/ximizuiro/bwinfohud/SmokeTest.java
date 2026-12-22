@@ -700,6 +700,17 @@ public class SmokeTest {
             failures += check("alias updated fixed level", 3,
                     UpgradeParser.parseLevel("Your team upgraded Aegis Blade", UpgradeParser.Type.SHARPNESS));
 
+            failures += check("alias replace rename result", 1,
+                    UpgradeAliases.replace(UpgradeParser.Type.PROTECTION, "铁壁核心",
+                            UpgradeParser.Type.PROTECTION, "铁壁核心改", 4)
+                            == UpgradeAliases.AddResult.UPDATED ? 1 : 0);
+            failures += check("alias replace new name parses", 4,
+                    UpgradeParser.parseLevel("队伍解锁了铁壁核心改", UpgradeParser.Type.PROTECTION));
+            failures += check("alias replace old name removed", -1,
+                    UpgradeParser.parseLevel("队伍解锁了铁壁核心", UpgradeParser.Type.PROTECTION));
+            failures += check("alias replace keeps count", beforeUpdate,
+                    UpgradeAliases.all().size());
+
             failures += check("alias validation empty", 1,
                     UpgradeAliases.add(UpgradeParser.Type.FORGE, "   ", 0)
                             == UpgradeAliases.AddResult.EMPTY ? 1 : 0);
@@ -792,6 +803,36 @@ public class SmokeTest {
             failures += check("alias clear count", savedCount - 1, cleared);
             failures += check("alias clear empties snapshot", 1,
                     UpgradeAliases.isEmpty() ? 1 : 0);
+
+            UpgradeAliases.ImportResult imported = UpgradeAliases.importText(
+                    "# exported aliases\r\n"
+                            + "protection=新护甲|4\r\n"
+                            + "sharpness=新锋刃|2\r\n"
+                            + "not a valid line\r\n"
+                            + "mining=深掘\r\n"
+                            + "mining=深掘|3\r\n");
+            failures += check("alias import added", 3, imported.added);
+            failures += check("alias import updated", 1, imported.updated);
+            failures += check("alias import ignored", 1, imported.ignored);
+            failures += check("alias import fixed parse", 4,
+                    UpgradeParser.parseLevel("xxx购买了新护甲", UpgradeParser.Type.PROTECTION));
+            failures += check("alias import duplicate update", 3,
+                    UpgradeParser.parseLevel("xxx购买了深掘", UpgradeParser.Type.MINING));
+            String exported = UpgradeAliases.exportText();
+            failures += check("alias export line count", 3, exported.split("\\r\\n").length);
+            failures += check("alias export format", 1,
+                    exported.contains("protection=新护甲|4")
+                            && exported.contains("mining=深掘|3") ? 1 : 0);
+            failures += check("alias replace rename type", 1,
+                    UpgradeAliases.replace(UpgradeParser.Type.MINING, "深掘",
+                            UpgradeParser.Type.FORGE, "新熔炉", 5)
+                            == UpgradeAliases.AddResult.UPDATED ? 1 : 0);
+            failures += check("alias replace old type removed", -1,
+                    UpgradeParser.parseLevel("xxx购买了深掘", UpgradeParser.Type.MINING));
+            failures += check("alias replace new type parses", 5,
+                    UpgradeParser.parseLevel("xxx购买了新熔炉", UpgradeParser.Type.FORGE));
+            failures += check("alias replace type keeps count", 3,
+                    UpgradeAliases.all().size());
         } finally {
             UpgradeAliases.load(null);
             UpgradeTracker.reset();

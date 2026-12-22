@@ -10,7 +10,7 @@ Per-hit damage logging added in 2.0.0 for easy review.
 [![Release](https://img.shields.io/github/v/release/Xi-mizuiro/BedwarsInfoHud?style=flat-square&label=release)](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=flat-square)](LICENSE)
 
-[**Download v2.3.2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.2) &nbsp;·&nbsp;
+[**Download v2.3.3-beta1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.3-beta1) &nbsp;·&nbsp;
 [Install](#install) &nbsp;·&nbsp;
 [Keys](#keys) &nbsp;·&nbsp;
 [Combat review](#combat) &nbsp;·&nbsp;
@@ -140,6 +140,7 @@ Type /bwih log for the hit-by-hit timeline
 - The `Damage types` line shows the top 3 damage types in the window (melee, arrow, explosion, fire, fall, void, poison, etc.) with the rest grouped as `Other`.
 - The server already names the killer, so the summary omits killer and weapon and keeps only the damage data.
 - The four death-summary modules (Life overview, Hit details, Damage sources, Damage types) can each be toggled in the **Summary modules...** subpage from the settings screen.
+- **Hit hint** is off by default; when enabled, each incoming hit briefly shows the source, combo count and damage above the hotbar (no underline, no extra record) and also enables Combat review.
 
 **Match-end summary**
 
@@ -258,8 +259,8 @@ Download the jar for your version, put it in the matching folder and restart the
 
 | Version | Download | Folder |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.2/BedwarsInfoHud-1.8.9-2.3.2.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.2/BedwarsInfoHud-1.12.2-2.3.2.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.3-beta1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3-beta1/BedwarsInfoHud-1.8.9-2.3.3-beta1.jar) | Lunar Client 1.8.9: `%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>Regular Forge 1.8.9: `%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.3-beta1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3-beta1/BedwarsInfoHud-1.12.2-2.3.3-beta1.jar) | Lunar Client 1.12.2: `%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>Regular Forge 1.12.2: `%APPDATA%\.minecraft\mods\` |
 
 Both 1.8.9 and 1.12.2 include combat review.
 
@@ -286,9 +287,9 @@ The settings screen supports:
 - **Default [Vertical]** switches back to the vertical layout and restores the built-in 625, 295 position.
 - **Default [Horizontal]** switches to the horizontal layout and restores the built-in 332, 352 position.
 - Scale slider (vanilla button textures, 0.3–3.0, draggable).
-- The main panel is grouped: the HUD group holds Enable/Background, Anchor/Labels, Layout/Team upgrade tracking, the scale slider and the **Custom aliases...** subpage entry; the Combat review group holds Combat review/Global damage (auto-enables Combat review and measures each whole life), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), CSV log toggle (requires Combat review), Open Damage Logs Folder and the **Summary & sending...** subpage entry; **Reset** and **Done** sit at the bottom.
+- The main panel is grouped: the HUD group holds Enable/Background, Anchor/Labels, Layout/Team upgrade tracking, the scale slider and the **Custom aliases...** subpage entry; the Combat review group holds Combat review/Global damage (auto-enables Combat review and measures each whole life), Hit hint (off by default; turning it on enables Combat review), summary window slider (3–30 s; shows “Scope: full life” and is disabled in global mode), CSV log toggle (requires Combat review), Open Damage Logs Folder and the **Summary & sending...** subpage entry; **Reset** and **Done** sit at the bottom.
 - **Summary & sending...** collects summary style (Detailed / Compact), summary modules (toggle Life overview / Hit details / Damage sources / Damage types), public send interval (0.5–5.0 s, default 2 s, used by `/bwih send full`) and send prefix (fixed public-chat prefix, e.g. `!`; blank turns it off).
-- Hovering over **CSV log**, **Global damage**, **Summary window**, **Summary & sending**, **Team upgrade tracking** or **Custom aliases** on the main panel, or **Summary style**, **Summary modules**, **Send interval** or **Send prefix** in the subpage, shows a short tooltip (the Summary style tooltip uses plain white text).
+- Hovering over **CSV log**, **Global damage**, **Hit hint**, **Summary window**, **Summary & sending**, **Team upgrade tracking** or **Custom aliases** on the main panel, or **Summary style**, **Summary modules**, **Send interval** or **Send prefix** in the subpage, shows a short tooltip (the Summary style tooltip uses plain white text).
 - Toggle the HUD background and team upgrade tracking.
 - Switch between horizontal and vertical layouts (defaults to vertical).
 - Switch labels between Chinese, Short and English.
@@ -354,7 +355,7 @@ This server does not include numbers in its upgrade messages; fixed item names r
 
 ### Custom upgrade aliases
 
-For server upgrade wording that is not built in, press `H` and open **Custom aliases...** to add, review or remove aliases in-game; or edit `config/bwinfohud/aliases.txt` directly (UTF-8, read once at startup; changes made in the settings screen or via commands apply immediately; Reset Settings does not clear aliases).
+For server upgrade wording that is not built in, press `H` and open **Custom aliases...** to add, review or remove aliases in-game; click a list row to load it into the form (the button becomes **Save changes**; rename, retype or re-level it, or press `Esc` to cancel editing), or use **Copy all** / **Paste import** to back up, share or batch import aliases in `aliases.txt` format (same type and name updates; `#` comments and blank lines are ignored); or edit `config/bwinfohud/aliases.txt` directly (UTF-8, read once at startup; changes made in the settings screen or via commands apply immediately; Reset Settings does not clear aliases).
 
 - **Four types**: Protection / Sharpness / Mining / Forge (`protection` / `sharpness` / `mining` / `forge` in the file).
 - **Auto level** (default): reads the level after the alias (Arabic / Roman / Chinese numerals); when the line is an upgrade message without a number, it adds +1. Example: `protection=圣盾` recognizes `队伍升级：圣盾 III` as Protection 3.
@@ -423,6 +424,7 @@ Location: `config/bwinfohud.cfg` in the client instance directory.
 | `combat.summaryShowTotals` | true | Show damage source shares in the death summary |
 | `combat.summaryShowTypes` | true | Show damage type shares in the death summary |
 | combat.globalDamageMode | false | Global PvP mode: measure each respawn-to-death life, ignoring Bedwars round boundaries |
+| combat.showHitHint | false | Hit hint: briefly show source, combo and damage above the hotbar on each hit (requires Combat review) |
 
 > Legacy internal-test keys `compact / showArmor / showSword / showDamage / showTotal` have been removed; leftover keys are ignored.
 
@@ -435,7 +437,7 @@ Requires **JDK 8**. 1.8.9 uses Gradle 2.14; 1.12.2 uses Gradle 4.10.3.
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.2.jar
+gradle build          # output: build/libs/BedwarsInfoHud-1.8.9-2.3.3-beta1.jar
 gradle smokeTest      # headless logic tests
 ```
 
@@ -443,7 +445,7 @@ gradle smokeTest      # headless logic tests
 
 ```powershell
 $env:JAVA_HOME = "<your JDK 8 directory>"
-gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.2.jar
+gradle -p forge-1.12.2 clean build   # output: forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.3-beta1.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

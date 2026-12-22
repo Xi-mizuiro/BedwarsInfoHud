@@ -105,6 +105,8 @@ public class HudConfig {
     public boolean summaryShowTypes = true;
     /** Global PvP mode: record every respawn-to-death life separately, ignoring Bedwars rounds. */
     public boolean globalDamageMode = false;
+    /** Short action-bar hint on each recorded hit; off by default. */
+    public boolean showHitHint = false;
 
     private final Configuration configuration;
     private Property pEnabled;
@@ -136,6 +138,7 @@ public class HudConfig {
     private Property pCombatSummaryShowTotals;
     private Property pCombatSummaryShowTypes;
     private Property pCombatGlobal;
+    private Property pCombatHitHint;
 
     public HudConfig(Configuration configuration) {
         this.configuration = configuration;
@@ -205,6 +208,8 @@ public class HudConfig {
                 "Show the damage-type summary in the death summary");
         pCombatGlobal = configuration.get("combat", "globalDamageMode", false,
                 "Global PvP mode: record every hit from spawn to death as one life, ignoring Bedwars rounds");
+        pCombatHitHint = configuration.get("combat", "showHitHint", false,
+                "Show a short action-bar hint for each damage event");
 
         enabled = pEnabled.getBoolean();
         background = pBackground.getBoolean();
@@ -243,6 +248,11 @@ public class HudConfig {
         if (storedGlobal && !globalDamageMode) {
             pCombatGlobal.set(false);
         }
+        boolean storedHitHint = pCombatHitHint.getBoolean();
+        showHitHint = combatLog && storedHitHint;
+        if (storedHitHint && !showHitHint) {
+            pCombatHitHint.set(false);
+        }
 
         if (configuration.hasChanged()) {
             configuration.save();
@@ -279,6 +289,7 @@ public class HudConfig {
         summaryShowTotals = true;
         summaryShowTypes = true;
         globalDamageMode = false;
+        showHitHint = false;
         save();
     }
 
@@ -315,6 +326,7 @@ public class HudConfig {
         pCombatSummaryShowTotals.set(summaryShowTotals);
         pCombatSummaryShowTypes.set(summaryShowTypes);
         pCombatGlobal.set(globalDamageMode);
+        pCombatHitHint.set(showHitHint);
         configuration.save();
     }
 

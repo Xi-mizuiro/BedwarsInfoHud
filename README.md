@@ -12,7 +12,7 @@
 
 **中文** &nbsp;·&nbsp; [English](README.en.md)
 
-[**下载 v2.3.2**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.2) &nbsp;·&nbsp;
+[**下载 v2.3.3-beta1**](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/tag/v2.3.3-beta1) &nbsp;·&nbsp;
 [安装](#install) &nbsp;·&nbsp;
 [按键](#keys) &nbsp;·&nbsp;
 [战斗复盘](#combat) &nbsp;·&nbsp;
@@ -140,6 +140,7 @@ Alex 21.0(19%)
 - `伤害类型` 一行显示统计窗口内占比最高的 3 类伤害（近战、弓箭、爆炸、火焰、摔落、虚空、中毒等），其余合并为「其他」。
 - 服务器本身会显示谁击杀了谁，所以摘要不重复击杀者和武器，只保留受击数据。
 - 死亡摘要的四个模块（本命概览、逐刀明细、伤害来源占比、伤害类型占比）可在设置界面的「摘要模块...」子页面分别开关。
+- 「受击提示」默认关闭；开启后每次受击会在快捷栏上方短暂显示来源、连击数与伤害（不加下划线、不写入记录），开启时会自动开启战斗复盘。
 
 **对局结束总结**
 
@@ -258,8 +259,8 @@ Alex 21.0(19%)
 
 | 版本 | 下载 | 安装目录 |
 |---|---|---|
-| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.2/BedwarsInfoHud-1.8.9-2.3.2.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
-| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.2.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.2/BedwarsInfoHud-1.12.2-2.3.2.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
+| **1.8.9** | [BedwarsInfoHud-1.8.9-2.3.3-beta1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3-beta1/BedwarsInfoHud-1.8.9-2.3.3-beta1.jar) | Lunar Client 1.8.9：`%USERPROFILE%\.lunarclient\profiles\1.8\mods\forge-1.8.9\`<br>普通 Forge 1.8.9：`%APPDATA%\.minecraft\mods\` |
+| **1.12.2** | [BedwarsInfoHud-1.12.2-2.3.3-beta1.jar](https://github.com/Xi-mizuiro/BedwarsInfoHud/releases/download/v2.3.3-beta1/BedwarsInfoHud-1.12.2-2.3.3-beta1.jar) | Lunar Client 1.12.2：`%USERPROFILE%\.lunarclient\profiles\1.12\mods\forge-1.12.2\`<br>普通 Forge 1.12.2：`%APPDATA%\.minecraft\mods\` |
 
 1.8.9 与 1.12.2 均已包含战斗复盘。
 
@@ -286,9 +287,9 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 - 「默认[竖排]」会切回竖排布局，并回到内置的 625, 295 位置
 - 「默认[横版]」会切到横排布局，并回到内置的 332, 352 位置
 - 缩放滑条（原版按钮材质，0.3–3.0，可拖动）
-- 主面板按组排列：HUD 功能区包含启用/背景、锚点/标签、布局/队伍升级追踪、缩放滑条和「自定义别名...」子页入口；战斗复盘区包含战斗复盘/全局伤害计算（开启时自动开启战斗复盘，按整条命统计）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、CSV 日志开关（需开启战斗复盘才记录）、打开伤害记录目录按钮和「摘要与发送...」子页入口；底部为「重置设置」和「完成」
+- 主面板按组排列：HUD 功能区包含启用/背景、锚点/标签、布局/队伍升级追踪、缩放滑条和「自定义别名...」子页入口；战斗复盘区包含战斗复盘/全局伤害计算（开启时自动开启战斗复盘，按整条命统计）、受击提示（默认关闭，开启时自动开启战斗复盘）、统计窗口滑条（3–30 秒；全局模式下显示为「统计范围: 整条命」且不可拖动）、CSV 日志开关（需开启战斗复盘才记录）、打开伤害记录目录按钮和「摘要与发送...」子页入口；底部为「重置设置」和「完成」
 - 「摘要与发送...」子页集中放置摘要样式（详细 / 紧凑）、摘要模块（分别开关本命概览 / 逐刀明细 / 伤害来源占比 / 伤害类型占比）、公屏逐行间隔滑条（0.5–5.0 秒，默认 2 秒，用于 `/bwih send full`）、发送前缀（设置公屏发送前缀，例 `!`；留空关闭）
-- 鼠标悬停在主面板的「CSV 日志」「全局伤害计算」「统计窗口」「摘要与发送」「队伍升级追踪」「自定义别名」，以及子页中的「摘要样式」「摘要模块」「公屏逐行间隔」「发送前缀」上会显示简短说明（摘要样式的提示统一使用白色文字）
+- 鼠标悬停在主面板的「CSV 日志」「全局伤害计算」「受击提示」「统计窗口」「摘要与发送」「队伍升级追踪」「自定义别名」，以及子页中的「摘要样式」「摘要模块」「公屏逐行间隔」「发送前缀」上会显示简短说明（摘要样式的提示统一使用白色文字）
 - 开关背景、开关队伍升级追踪
 - 切换横排 / 竖排布局（默认竖排）
 - 切换中文 / 简称 / English 标签
@@ -354,7 +355,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ### 自定义升级别名
 
-遇到未内置的服务器升级文案，按 `H` 打开设置，点「自定义别名...」即可在游戏内添加、查看和删除；也可直接编辑 `config/bwinfohud/aliases.txt`（UTF-8，启动时读取一次；设置界面或命令修改立即生效；重置设置不会清空别名）。
+遇到未内置的服务器升级文案，按 `H` 打开设置，点「自定义别名...」即可在游戏内添加、查看和删除；点击列表项可载入该条目（按钮变为「保存修改」，可改名称、类型或等级，按 `Esc` 取消编辑），配合「复制全部」「粘贴导入」可按 `aliases.txt` 格式备份、分享或批量导入（同名类型会更新，`#` 注释与空行忽略）；也可直接编辑 `config/bwinfohud/aliases.txt`（UTF-8，启动时读取一次；设置界面或命令修改立即生效；重置设置不会清空别名）。
 
 - **四种类型**：保护 / 锋利 / 挖掘 / 熔炉（文件名写 `protection` / `sharpness` / `mining` / `forge`）。
 - **自动等级**（默认）：读取别名后面的等级（阿拉伯 / 罗马 / 中文数字）；整行是升级文案但没有数字时按 +1 递增。例如 `protection=圣盾` 可识别 `队伍升级：圣盾 III` → 保护 3。
@@ -423,6 +424,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 | `combat.summaryShowTotals` | true | 死亡摘要是否显示伤害来源占比 |
 | `combat.summaryShowTypes` | true | 死亡摘要是否显示伤害类型占比 |
 | combat.globalDamageMode | false | 全局伤害计算模式：按每次重生到死亡统计，忽略起床战争对局边界 |
+| combat.showHitHint | false | 受击提示：每次受击在快捷栏上方短暂显示来源、连击与伤害（需开启战斗复盘） |
 
 > 早期内部测试版遗留的 `compact / showArmor / showSword / showDamage / showTotal` 已移除，残留键不会影响使用。
 
@@ -435,7 +437,7 @@ Lunar Client 只需把对应 jar 放进对应 Forge 模组目录即可，不需�
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.2.jar
+gradle build          # 产物：build/libs/BedwarsInfoHud-1.8.9-2.3.3-beta1.jar
 gradle smokeTest      # 无头逻辑测试
 ```
 
@@ -443,7 +445,7 @@ gradle smokeTest      # 无头逻辑测试
 
 ```powershell
 $env:JAVA_HOME = "<你的 JDK8 目录>"
-gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.2.jar
+gradle -p forge-1.12.2 clean build   # 产物：forge-1.12.2/build/libs/BedwarsInfoHud-1.12.2-2.3.3-beta1.jar
 gradle -p forge-1.12.2 smokeTest
 ```
 

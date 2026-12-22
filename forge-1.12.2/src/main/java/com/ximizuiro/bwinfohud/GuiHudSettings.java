@@ -41,6 +41,7 @@ public class GuiHudSettings extends GuiScreen {
     private FadingButton btnLabels;
     private FadingButton btnCombat;
     private FadingButton btnGlobal;
+    private FadingButton btnHitHint;
     private FadingButton btnCsv;
     private GuiScaleSlider btnScale;
     private GuiWindowSlider btnWindow;
@@ -138,7 +139,8 @@ public class GuiHudSettings extends GuiScreen {
         btnWindow = new GuiWindowSlider(12, contentLeft, top + windowOffset, contentWidth, buttonHeight, cfg);
         btnCsv = new FadingButton(11, left, top + csvOffset, buttonWidth, buttonHeight, "");
         btnOpen = new FadingButton(15, right, top + csvOffset, buttonWidth, buttonHeight, "");
-        btnSummarySend = new FadingButton(20, contentLeft, top + summaryOffset, contentWidth, buttonHeight, "");
+        btnHitHint = new FadingButton(21, left, top + summaryOffset, buttonWidth, buttonHeight, "");
+        btnSummarySend = new FadingButton(20, right, top + summaryOffset, buttonWidth, buttonHeight, "");
         btnReset = new FadingButton(7, left, top + footerOffset, buttonWidth, buttonHeight, "");
         btnDone = new FadingButton(0, right, top + footerOffset, buttonWidth, buttonHeight, "");
 
@@ -152,6 +154,7 @@ public class GuiHudSettings extends GuiScreen {
         buttonList.add(btnGlobal);
         buttonList.add(btnCsv);
         buttonList.add(btnOpen);
+        buttonList.add(btnHitHint);
         buttonList.add(btnSummarySend);
         buttonList.add(btnAliases);
         buttonList.add(btnReset);
@@ -182,6 +185,7 @@ public class GuiHudSettings extends GuiScreen {
                 I18n.format(labelStyleKey(cfg.labelStyle)));
         btnCombat.displayString = I18n.format("bwinfohud.gui.combat", state(cfg.combatLog));
         btnGlobal.displayString = I18n.format("bwinfohud.gui.combat.global", state(cfg.globalDamageMode));
+        btnHitHint.displayString = I18n.format("bwinfohud.gui.combat.hitHint", state(cfg.showHitHint));
         btnCsv.displayString = I18n.format("bwinfohud.gui.combat.csv", state(cfg.combatLogFile));
         btnOpen.displayString = I18n.format("bwinfohud.gui.combat.open");
         btnSummarySend.displayString = I18n.format("bwinfohud.gui.combat.summarySend");
@@ -229,6 +233,8 @@ public class GuiHudSettings extends GuiScreen {
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.global", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.global", state(false)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.hitHint", state(true)));
+        max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.hitHint", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(true)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.csv", state(false)));
         max = Math.max(max, buttonLabelWidth("bwinfohud.gui.combat.window", GuiWindowSlider.MIN_SECONDS));
@@ -324,11 +330,18 @@ public class GuiHudSettings extends GuiScreen {
                 cfg.combatLog = !cfg.combatLog;
                 if (!cfg.combatLog) {
                     cfg.globalDamageMode = false;
+                    cfg.showHitHint = false;
                 }
                 break;
             case 14:
                 cfg.globalDamageMode = !cfg.globalDamageMode;
                 if (cfg.globalDamageMode) {
+                    cfg.combatLog = true;
+                }
+                break;
+            case 21:
+                cfg.showHitHint = !cfg.showHitHint;
+                if (cfg.showHitHint) {
                     cfg.combatLog = true;
                 }
                 break;
@@ -455,6 +468,8 @@ public class GuiHudSettings extends GuiScreen {
             prefix = "bwinfohud.gui.combat.csv.tooltip";
         } else if (isOverButton(btnGlobal, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.global.tooltip";
+        } else if (isOverButton(btnHitHint, mouseX, mouseY)) {
+            prefix = "bwinfohud.gui.combat.hitHint.tooltip";
         } else if (isOverButton(btnWindow, mouseX, mouseY)) {
             prefix = "bwinfohud.gui.combat.window.tooltip";
         } else if (isOverButton(btnSummarySend, mouseX, mouseY)) {
