@@ -21,7 +21,7 @@ bwinfohud.forge.short=R
 
 bwinfohud.gui.title=Bedwars Info HUD
 bwinfohud.gui.rebind=Rebind: Options > Controls > Bedwars Info HUD
-bwinfohud.gui.hint=Drag the preview to reposition the HUD
+bwinfohud.gui.hint=Drag either preview to reposition the HUD or hit hint
 bwinfohud.gui.enabled=HUD: %s
 bwinfohud.gui.background=Background: %s
 bwinfohud.gui.on=ON

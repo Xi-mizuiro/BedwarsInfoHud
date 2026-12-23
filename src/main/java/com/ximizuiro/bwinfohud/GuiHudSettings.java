@@ -458,7 +458,9 @@ public class GuiHudSettings extends GuiScreen {
         // controls fade out underneath it.
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        int hintY = panelTop + panelHeight + 6;
+        // Prefer the gap just under the rebind line so the default bottom-centre
+        // hit-hint preview cannot cover the instruction on normal GUI heights.
+        int hintY = panelTop >= 50 ? 38 : panelTop + panelHeight + 6;
         if (hintY + 8 <= height) {
             drawFadingCenteredString(I18n.format("bwinfohud.gui.hint"), width / 2, hintY, 0xA0A0A0);
         }
